@@ -1,0 +1,454 @@
+import React, { useLayoutEffect, useRef, useState } from 'react'
+import Loader from '../components/loader/Loader';
+import Styles from "./ChatHistory.module.css"
+import { useLocation, useNavigate } from 'react-router-dom';
+import { RiSparkling2Line } from 'react-icons/ri';
+import Show from '../components/show/Show';
+import Descriptive from '../components/common_charts/descriptive_answer/Descriptive';
+import BarChart from '../components/common_charts/bar_chart/BarChart';
+import LineChart from '../components/common_charts/line_chart/LineChart';
+import PieChart from '../components/common_charts/pie_chart/PieChart';
+import DoubleStackBar from '../components/common_charts/double_stack_bar/DoubleStackBar';
+import DonutChart from '../components/common_charts/donut_chart/DonutChart';
+import expand_open from "../../assets/svgs/expand_open.svg"
+import expand_close from "../../assets/svgs/expand_close.svg"
+import BreadcrumbHeader from '../breadcrumb/BreadcrumbHeader';
+import { IoReturnUpBackOutline } from 'react-icons/io5';
+// import Loader from '../../../../shared/components/loader/Loader';
+import CopyToClipboard from 'react-copy-to-clipboard';
+import { MdOutlineCheck } from 'react-icons/md';
+import copyIcon from "../../assets/svgs/copy.svg";
+import { handleCopy } from '../../features/prompt_screen/pages/prompt_tab/PromptTab';
+import TableChart from '../components/common_charts/table_chart/TableChart';
+import MultiLine from '../components/common_charts/line_chart/MultiLine';
+
+
+export const toggleInsight = (i,setExpandedInsights) => {
+    setExpandedInsights((prevState) => ({
+        ...prevState,
+        [i]: !prevState[i], 
+    }));
+};
+
+const ChatHistory = () => {
+    const [isLoading, setIsLoading] = useState(false);
+    const location = useLocation();
+    const historyData = location?.state?.item;
+    const [showInsights, setShowInsights] = useState(false);
+    const navigate = useNavigate()
+    const scrollContainerRef = useRef(null);
+
+    const [copid, setCopied] = useState({
+        copiedId: null,
+        isClicked: false,
+        isQuestionClicked: false,
+        copiedIndex: null
+    })
+
+    useLayoutEffect(() => {
+        if (scrollContainerRef.current) {
+
+            scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+
+            setTimeout(() => {
+                scrollContainerRef.current.scrollTop += 1533;
+            }, 100);
+        }
+    }, [historyData]);
+
+
+
+    const navigateToPaths = [
+        "/main/prompt/loan-performance",
+        "/main/prompt/customer-service",
+        "/main/prompt/bank-reconciliation"
+    ];
+    const handleBackNavigation = () => {
+        const tabId = sessionStorage.getItem("tabId")
+
+        if (navigateToPaths[tabId - 1]) {
+            navigate(navigateToPaths[tabId - 1]); // Navigate to the corresponding path
+        } else {
+            navigate("/main/prompt/loan-performance"); // Optional: Fallback path if tabId doesn't match
+        }
+    };
+
+    const [expandedInsights, setExpandedInsights] = useState({});
+
+   
+
+
+    return (
+        <div className={Styles['main-container']}>
+            <div className={Styles["info-container"]}>
+                <div className={Styles["breadcrums"]}>
+                    <span
+                        data-testid="back-btn"
+                        style={{ all: 'unset', cursor: 'pointer', width: "40px" }}
+                        onClick={handleBackNavigation}
+                    >
+                        <IoReturnUpBackOutline size={22} />
+                    </span>
+
+                    <h1 style={{ fontSize: "18px", marginBottom: "3px" }}>History</h1>
+
+                    <button
+                        data-testid="back-bread"
+                        style={{ all: 'unset', cursor: 'pointer' }}
+                        onClick={handleBackNavigation}
+                    >
+                        History &gt; Users
+                    </button>
+                </div>
+            </div>
+            <div
+                ref={scrollContainerRef}
+                className={Styles["answer-wrapper"]}
+                style={{ overflowY: "auto", maxHeight: "90vh", scrollBehavior: "auto", margin: "15px" }}
+            >
+                {historyData?.map((item, i) => {
+                    console.log('chatitem', item);
+
+                    const date = new Date(item?.activity_timestamp);
+                    const responseText = item?.chat_answer_json;
+                    const visualizationType = responseText?.visualization_type;
+                    const chartDescription = responseText?.chart_description;
+                    const dataDescription = responseText?.data_description;
+                    const chartData = responseText?.data;
+                    const chartquestion = item?.chat_question;
+
+
+                    return (
+                        <div className={Styles["question-ans-block"]} key={i}>
+
+                            <div className={Styles['chatHistory-question-block']}>
+                                <div className={Styles['chatHistory-question']}>
+                                    <CopyToClipboard text={item?.chat_question} onCopy={() => handleCopy(setCopied, i, 'question')}>
+
+                                        {
+                                            copid.copiedIndex == i && copid.isQuestionClicked ? <MdOutlineCheck size={16} fill='#000' /> :
+                                                <img src={copyIcon} style={{ height: '15px', cursor: 'pointer' }} title='Copy' text={item?.question} onCopy={() => handleCopy(setCopied, i, 'question')}>
+                                                </img>
+
+                                        }
+                                    </CopyToClipboard>
+
+                                </div>
+
+                                <div className={Styles["question-tab"]}>
+                                    {item?.chat_question ? item?.chat_question : item?.activity_type}
+                                </div>
+                            </div>
+
+                            <div className={Styles['chatHistory-response-content']}>
+                                <div className={Styles["insights-container"]}>
+                                    {(item?.chat_answer_json?.insights && item?.chat_answer_json?.visualization_type !== "descriptive") && (
+                                        <>
+                                            <p
+                                                className={Styles['insights-title']}
+                                                onClick={() => setShowInsights(!showInsights)}
+                                                style={{ cursor: "pointer" }}
+                                            >
+                                                <span><RiSparkling2Line size={16} />&nbsp;</span>
+                                                <span style={{ fontWeight: "600" }}> {item?.chat_answer_json?.insight_title || ''}  </span>
+                                                {/* <span style={{ marginLeft: "8px", marginTop: "5px" }}>
+                                                {!showInsights ? (
+                                                    <img title="Expand" style={{ width: "13px" }} src={expand_open} alt="" />
+                                                ) : (
+                                                    <img title="Expand" style={{ width: "13px" }} src={expand_close} alt="" />
+                                                )}
+                                            </span> */}
+                                            </p>
+
+                                            {/* Remaining simple insights */}
+                                            {/* <ul>
+                                                {item?.chat_answer_json?.insights
+                                                    ?.filter((_, i) => i !== 0) // Skip the first insight (already displayed in the title)
+                                                    .map((insight, index) => (
+                                                        <li key={index}>{insight}</li>
+                                                    ))}
+                                            </ul> */}
+                                            <p>{item?.chat_answer_json?.insights}</p>
+
+
+                                            {/* Expandable insights with smooth transition */}
+                                            <div
+                                                // className={`${Styles['expandable-wrapper']} ${showInsights ? Styles['open'] : ''}`}
+                                                className={`${Styles['expandable-wrapper']} ${expandedInsights[i] ? Styles['open'] : ''}`}
+
+                                            >
+                                                {/* <ul>
+                                                    {item?.chat_answer_json?.expandable_insights?.map((insight, index) => (
+                                                        <li key={index}>{insight}</li>
+                                                    ))}
+                                                </ul> */}
+                                                <p>{item?.chat_answer_json?.expandable_insights}</p>
+
+                                            </div>
+                                            {/* <div style={{ marginLeft: "-20px", marginBottom: "8px" }}>
+                                                {!showInsights ? (
+                                                    <span className={Styles['read_more']} onClick={() => setShowInsights(!showInsights)}>Read More...</span>
+                                                ) : (
+                                                    <span className={Styles['read_more']} onClick={() => setShowInsights(!showInsights)}>Read less...</span>
+                                                )}
+                                            </div> */}
+                                            <div style={{ marginLeft: "-20px", marginBottom: "8px" }}>
+                                                {expandedInsights[i] ? (
+                                                    <span
+                                                        className={Styles['read_more']}
+                                                        onClick={() => toggleInsight(i,setExpandedInsights)} 
+                                                    >
+                                                        Read Less...
+                                                    </span>
+                                                ) : (
+                                                    <span
+                                                        className={Styles['read_more']}
+                                                        onClick={() => toggleInsight(i,setExpandedInsights)} 
+                                                    >
+                                                        Read More...
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+
+                                {visualizationType === "simple bar chart" && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        <div style={{ width: "550px" }} className={Styles["chartBorder"]}>
+                                            <BarChart
+                                                chartWidth={550}
+                                                columnWidth="30%"
+                                                bgWhite
+                                                chartQuestion={chartquestion}
+                                                chartData={chartData}
+                                                chartName={chartDescription}
+                                                dataLabels
+                                                legends
+                                                showLabels
+                                                zoomFeature
+                                                download
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {visualizationType === "comparison bar chart" && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        <div style={{ width: "550px" }} className={Styles["chartBorder"]}>
+                                            <BarChart
+                                                chartWidth={550}
+                                                columnWidth="30%"
+                                                bgWhite
+                                                chartQuestion={chartquestion}
+                                                chartData={chartData}
+                                                chartName={chartDescription}
+                                                dataLabels
+                                                legends
+                                                showLabels
+                                                zoomFeature
+                                                reduceMinHeight
+                                                download
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {visualizationType === "trend chart" && !responseText?.multiLine && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        <div style={{ width: "530px" }} className={Styles["chartBorder"]}>
+                                            <LineChart
+                                                chartWidth={530}
+                                                bgWhite
+                                                chartQuestion={chartquestion}
+                                                chartData={chartData}
+                                                chartName={chartDescription}
+                                                legends
+                                                showLabels
+                                                zoomFeature
+                                                reduceMinHeight
+                                                download
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {visualizationType === "trend chart" && responseText?.multiLine && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        <div style={{ width: "530px" }} className={Styles["chartBorder"]}>
+                                            <MultiLine
+                                                chartWidth={530}
+                                                bgWhite
+                                                chartQuestion={chartquestion}
+                                                chartData={chartData}
+                                                chartName={chartDescription}
+                                                legends
+                                                showLabels
+                                                zoomFeature
+                                                reduceMinHeight
+                                                download
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {visualizationType === "pie chart" && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        <div style={{ width: "450px" }} className={Styles["chartBorder"]}>
+                                            <PieChart
+                                                chartData={chartData}
+                                                bgWhite
+                                                chartQuestion={chartquestion}
+                                                chartName={chartDescription}
+                                                dataLabels
+                                                legends
+                                                showLabels
+                                                zoomFeature
+                                                reduceMinHeight
+                                                download
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {visualizationType === "Stacked bar chart" && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        <div style={{ widht: "530px" }} className={Styles["chartBorder"]}>
+                                            <DoubleStackBar
+                                                chartData={chartData}
+                                                bgWhite
+                                                chartQuestion={chartquestion}
+                                                chartName={chartDescription}
+                                                dataLabels
+                                                legends
+                                                showLabels
+                                                zoomFeature
+                                                reduceMinHeight
+                                                download
+
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {visualizationType === "doughnut chart" && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        <div style={{ width: "450px" }} className={Styles["chartBorder"]}>
+                                            <DonutChart
+                                                chartWidth={450}
+                                                chartHeight={300}
+                                                chartQuestion={chartquestion}
+                                                chartData={chartData}
+                                                bgWhite
+                                                chartName={chartDescription}
+                                                dataLabels
+                                                legends
+                                                showLabels
+                                                zoomFeature
+                                                reduceMinHeight
+                                                download
+                                            />
+                                        </div>
+                                    </>
+                                )}
+
+                                {visualizationType === "table" && (
+                                    <>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <Descriptive
+                                            fontWeight="400"
+                                            width="80%"
+                                            content={dataDescription}
+                                        />
+                                        {/* <div style={{ width: "450px" }} className={Styles["chartBorder"]}> */}
+                                        <TableChart
+                                            chartData={chartData}
+                                            chartQuestion={chartquestion}
+                                        />
+                                        {/* </div> */}
+                                    </>
+                                )}
+
+                                {visualizationType === "descriptive" && (
+                                    <Descriptive
+                                        fontWeight="400"
+                                        width="80%"
+                                        content={dataDescription}
+                                        showIcon
+                                    />
+                                )}
+
+                                {visualizationType === "No Visualization" && (
+                                    <div className={Styles["chartDescription"]}>
+                                        {responseText?.message}
+                                    </div>
+                                )}
+
+                            </div>
+
+                            <div className={Styles['chatHistory-response-copy']}>
+                                <CopyToClipboard
+                                    text={`${item?.chat_answer_json?.insight_title}  :\n${item?.chat_answer_json?.insights}\n${item?.chat_answer_json?.expandable_insights}`}
+                                    onCopy={() => handleCopy(setCopied, i, 'response')}
+                                >
+                                    {
+                                        copid.copiedIndex == i && copid.isClicked ? <MdOutlineCheck size={16} fill='#000' className={Styles['response-icon']} style={{ padding: '0px' }} /> :
+                                            <img title='Copy' src={copyIcon} text={item?.question} onCopy={() => handleCopy(setCopied, i, 'response')}
+                                                style={{ cursor: 'pointer', color: copid.isClicked && "#000", height: '15px' }}
+                                            />
+                                    }
+                                </CopyToClipboard>
+                            </div>
+                        </div>
+
+                    );
+                })}
+                <Loader loading={isLoading} />
+            </div>
+        </div>
+    )
+}
+
+export default ChatHistory

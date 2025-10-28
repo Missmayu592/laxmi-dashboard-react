@@ -1,0 +1,429 @@
+.main-container {
+    width: calc(85vw - 13.5vw);
+    margin: 0 auto;
+    height: calc(96vh - 10px);
+    padding: 0px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+
+.Welcome-msg {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 14pt;
+    line-height: 108%;
+    text-align: center;
+    letter-spacing: 0px;
+    margin-bottom: 10px;
+
+}
+
+.prompt-scroll-container {
+    overflow-y: auto;
+    transition: all ease-in-out 1s;
+}
+
+.answer-container {
+    margin: 0 auto;
+    /* margin-bottom: 50px; */
+    width: 60vw;
+    margin-bottom: 50px;
+}
+
+.question-container-main {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.question-container {
+    padding: 10px;
+    font-size: var(--global-10pt);
+    font-weight: 600;
+    color: rgba(63, 63, 63, 1);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    background: rgba(241, 241, 241, 1);
+    gap: 5px;
+    max-width: 62%;
+    justify-self: end;
+    border-radius: 18px;
+    /* margin-bottom: 20px; */
+    position: relative;
+}
+
+
+.insights-container {
+    margin-bottom: 8px;
+    transform: translateY(10px);
+    transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+    width: 80%;
+    margin-left: 10px;
+
+}
+
+.insights-container p {
+    font-weight: 500;
+    margin: 5px 0px 0px 0px;
+    font-size: 10pt;
+    margin-bottom: 0.6em;
+    overflow-wrap: anywhere;
+}
+
+.insights-container ul {
+    padding-left: 21px;
+}
+
+.insights-container li {
+    font-weight: 500;
+    margin-left: 15px;
+    margin-bottom: 0.6em;
+    font-size: 10pt;
+    overflow-wrap: break-word;
+}
+
+
+.insights-title {
+    display: flex;
+    justify-content: flex-start;
+    gap: 5px;
+}
+
+.insights-title svg {
+    width: 15px;
+    font-size: 126pt !important;
+    color: rebeccapurple;
+}
+
+
+.expandable-wrapper {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease-in-out, opacity 0.3s ease-in-out;
+    opacity: 0;
+}
+
+.expandable-wrapper.open {
+    max-height: 500px;
+    /* Adjust based on your content */
+    opacity: 1;
+}
+
+
+.chartTitle {
+    font-weight: 600;
+    width: 80%;
+    font-size: 10pt;
+    margin-bottom: 3px;
+    padding-left: 10px;
+    margin-top: 10px;
+}
+
+
+.chartDescription {
+    font-weight: 400;
+    width: 80%;
+    margin-bottom: 20px;
+    padding-left: 21px;
+}
+
+
+.chart-border {
+    border: 1px solid rgba(209, 209, 209, 1);
+    padding: 10px;
+    border-radius: 20px;
+}
+
+
+
+.response-icon {
+    background-color: transparent;
+    padding: 0px;
+}
+
+
+#top-input-container {
+    width: 90%;
+}
+
+#bottom-input-container {
+    width: 90%;
+}
+
+.loader {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 57vw;
+    margin: 0 auto;
+}
+
+
+.messageWrapper {
+    overflow: hidden;
+    width: 100%;
+    text-align: left;
+    /* margin-top: 10px; */
+}
+
+.animatedMessage {
+    display: inline-block;
+    font-size: 12px;
+    color: #555;
+    animation: slideIn 1.5s ease-in-out;
+    white-space: nowrap;
+}
+
+@keyframes slideIn {
+    0% {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+
+    60% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.toolbar-container1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    /* Adjust spacing between icons */
+}
+
+.toolbar-container1 span {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Tooltip Styling */
+.tooltip {
+    visibility: hidden;
+    opacity: 0;
+    color: black;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    position: absolute;
+    top: 120%;
+    /* Push the tooltip below the icon */
+    left: 50%;
+    transform: translateX(-50%);
+    /* Center align */
+    white-space: nowrap;
+    font-size: 10px;
+    transition: opacity 0.3s ease-in-out;
+    /* background: rgba(255, 255, 255, 0.9); */
+    /* border: 1px solid #ddd; */
+    /* box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1); */
+}
+
+/* Show Tooltip on Hover */
+.toolbar-container1 span:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+.toolbar-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: nowrap;
+    width: 10px;
+    margin-left: 10px;
+    margin-top: 5px;
+}
+
+.toolbar-container button,
+.toolbar-container span {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 10px;
+}
+
+/* Tooltip Styling */
+.tooltip {
+    visibility: hidden;
+    opacity: 0;
+    color: black;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    position: absolute;
+    top: 130%;
+    /* Moves the tooltip below the icon */
+    left: 50%;
+    transform: translateX(-50%);
+    /* Centers the tooltip */
+    white-space: nowrap;
+    font-size: 10px;
+    transition: opacity 0.3s ease-in-out;
+    /* background: rgba(255, 255, 255, 0.9); */
+    /* border: 1px solid #ddd; */
+    /* box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1); */
+    z-index: 10;
+}
+
+/* Show Tooltip on Hover */
+.toolbar-container button:hover .tooltip,
+.toolbar-container span:hover .tooltip {
+    visibility: visible;
+    opacity: 1;
+}
+
+
+.recent-trending-container {
+    position: absolute;
+    width: 100%;
+    padding: 10px 10px 10px 15px;
+    min-height: 17vh;
+    max-height: 45vh;
+    background: rgba(255, 255, 255, 1);
+    /* backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%); */
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
+        rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
+    overflow-y: auto;
+    z-index: 12;
+}
+
+
+.top-recent-trending {
+    top: 9vh;
+}
+
+.bottom-recent-trending {
+    bottom: 9vh;
+}
+
+
+
+.question-type {
+    font-weight: 600;
+    padding: 5px 0;
+    margin-top: 10px;
+    text-align: left;
+}
+
+.tre-recent-question {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    /* all: unset; */
+    padding: 4px 5px;
+    cursor: pointer;
+    /* border: 1px solid red;*/
+    transition: all ease-in-out 0.3s;
+}
+
+.tre-recent-question:hover {
+    /* color: #7A2C8B;
+    border: 1px solid red;
+    /* padding: 3px 5px; */
+    /* border-radius: 5px; */
+    background: #ccc;
+    border-radius: 5px;
+}
+
+.favourite-btn {
+    all: unset;
+}
+
+.view-all-button {
+    all: unset;
+    float: right;
+    font-weight: 600;
+    color: #7A2C8B;
+    /* text-decoration: underline; */
+    font-size: 7pt;
+}
+
+.view-all-button:hover {
+    cursor: pointer;
+}
+
+.question-list-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 5px;
+    font-size: 10pt;
+}
+
+.question-list-text {
+    text-align: left;
+    font-size: 9pt;
+}
+
+
+.read_more {
+    border: none;
+    background-color: transparent;
+    text-align: end;
+    /* color: rgb(170 170 170); */
+    font-size: 7.5pt;
+    /* margin-top: -5px; */
+    font-weight: 500;
+    padding-left: 21px;
+    cursor: pointer;
+    color: #651FFB
+}
+
+.scroll-button-container{
+    position: absolute;
+    top: -42px;
+    right: 140px;
+    width: 29px;
+    height: 29px;
+    border-radius: 50px;
+    border: transparent;
+    background: transparent;
+    background: #FFFFFF;
+    background-color: rgba(255, 255, 255, 1);
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+}
+
+.upArrow{
+    margin-top: 5px;
+    color: black;
+}
+.scroll-hover-title{
+    visibility:hidden;
+    position: absolute;
+    top: 8px;
+    right:-30px;
+    font-size:8px;
+    width:30px;
+
+}
+
+.scroll-button-container:hover .scroll-hover-title{
+    visibility: visible;
+}
+

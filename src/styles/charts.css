@@ -1,0 +1,75 @@
+.apexcharts-yaxis-label tspan,
+.apexcharts-xaxis-label tspan {
+    font-size: 8pt !important;
+    color: var(--global-black-to-white-color) !important;
+    width: 10px !important;
+    overflow: hidden !important;
+}
+
+.apexcharts-legend-text {
+    font-size: 8pt !important;
+    color: var(--global-black-to-white-color) !important;
+}
+
+.apexcharts-yaxis-texts-g .apexcharts-yaxis {
+    color: red !important;
+}
+
+.apexcharts-legend-marker {
+    width: 10px !important;
+    height: 10px !important;
+}
+
+.apexcharts-title-text {
+    font-size: 8px !important;
+    margin-right: 10px !important;
+}
+
+.apexcharts-datalabel,
+.apexcharts-datalabel-label,
+.apexcharts-datalabel-value,
+.apexcharts-datalabels,
+.apexcharts-pie-label {
+    font-size: 6pt !important;
+}
+
+.apexcharts-xaxis-texts-g text tspan {
+    width: 50px !important;
+    background-color: lime !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.apexcharts-yaxis-title text,
+.apexcharts-xaxis-title text {
+    font-size: 7pt !important;
+    font-weight: 500 !important;
+    text-transform: capitalize !important;
+    color: var(--global-black-to-white-color) !important;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Apply the animation to each ID */
+#abfl-wrapper1,
+#abfl-wrapper2,
+#abfl-wrapper3,
+#abfl-wrapper4,
+#abfl-wrapper5,
+#abfl-wrapper6 {
+    animation: fadeIn 1s ease-in-out forwards;
+    opacity: 0;
+}
+
+/* ===========================================Actual chart css============================================= */
+.chart-min-height-wrapper {
+    position: relative;
+}

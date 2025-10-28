@@ -1,0 +1,67 @@
+.modal-main-container {
+    width: 400px;
+    height: 251px;
+    background: transparent linear-gradient(157deg, #FFFDFFFC 0%, #DFF9F5 100%) 0% 0% no-repeat padding-box;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.header-container {
+    height: 37px;
+    padding: 0 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #08A05C;
+}
+
+.smiley-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    color: white;
+}
+
+.close-container {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    outline: none;
+    border: none;
+}
+
+.close-container svg {
+    font-size: 20pt;
+    fill: white;
+}
+
+.content-message-container {
+    margin: 0 0 10px 0;
+}
+
+.message {
+    text-align: center;
+    padding: 0 10px;
+}
+
+.ok-close-btn-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ok-close-btn-container button {
+    padding: 8px 30px;
+    background: transparent;
+    border: 1.5px solid rgb(181, 173, 173);
+    box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+    outline: none;
+    border-radius: 5px;
+    cursor: pointer;
+}

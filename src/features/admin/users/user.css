@@ -1,0 +1,187 @@
+.table-container {
+    margin-top: 0px !important;
+    font-family: Arial, sans-serif;
+    border-radius: 5px;
+    position: relative;
+
+}
+
+.search-bar {
+    margin-bottom: 15px;
+    text-align: right;
+}
+
+.search-bar input {
+    padding: 8px;
+    width: 200px;
+    height: 7vh;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.search-bar input:focus {
+    outline: none;
+    border-color: #C9182D;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+    border-radius: 5px;
+}
+
+
+.table-container {
+    padding-bottom: 2px;
+}
+
+.table-container,
+.table-header-container {
+    overflow-y: auto;
+    max-height: calc(89vh - (14vh + 35px));
+    box-shadow: rgba(14, 63, 126, 0.04) 0px 0px 0px 1px, rgba(42, 51, 69, 0.04) 0px 1px 1px -0.5px, rgba(42, 51, 70, 0.04) 0px 3px 3px -1.5px, rgba(42, 51, 70, 0.04) 0px 6px 6px -3px, rgba(14, 63, 126, 0.04) 0px 12px 12px -6px, rgba(14, 63, 126, 0.04) 0px 24px 24px -12px;
+}
+
+.table {
+    max-height: calc(89vh - (11vh + 35px));
+    width: 100%;
+    border-collapse: collapse;
+    min-height: 100px;
+    border-radius: 5px;
+    border: none;
+}
+
+.table-header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.table-header {
+    background-color: white;
+    color: #C9182D;
+    padding: 12px 6px;
+    text-align: left;
+    border: none;
+}
+
+.table-data {
+    padding: 10px 6px;
+    text-align: left;
+    border: none;
+
+}
+
+.even {
+    background-color: #fff;
+}
+
+.odd {
+    background-color: #F5F5F5;
+}
+
+.no-data-placeholder {
+    text-align: center;
+    color: #888;
+    padding: 20px;
+    font-size: 15px;
+}
+
+.pagination {
+    margin-top: 15px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.pagination button {
+    padding: 2px 4px;
+    background-color: #C9182D;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 0 5px;
+    transition: background-color 0.3s;
+}
+
+.pagination button:disabled {
+    background-color: #ddd;
+    cursor: not-allowed;
+}
+
+.pagination button:hover:not(:disabled) {
+    background-color: #a20f1c;
+}
+
+.pagination span {
+    font-size: 13px;
+    margin: 0 10px;
+}
+
+.pagination button svg {
+    width: 10px;
+    height: 10px;
+}
+
+.download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    cursor: pointer;
+}
+
+.table-header-container {
+    width: 100%;
+    border-radius: 7px;
+    overflow: hidden;
+    height: 7vh;
+}
+
+tbody tr td:nth-child(1) {
+    width: 10%;
+}
+
+tbody tr td:nth-child(2) {
+    width: 26.66%;
+}
+
+tbody tr td:nth-child(3) {
+    width: 26.66%;
+}
+
+tbody tr td:nth-child(4) {
+    width: 26.66%;
+}
+
+tbody tr td:nth-child(5) {
+    width: 10%;
+}
+
+.table-header-container .table-header:nth-child(1) {
+    width: 10%;
+}
+
+.table-header-container .table-header:nth-child(2) {
+    width: 26.66%;
+}
+
+.table-header-container .table-header:nth-child(3) {
+    width: 26.66%;
+}
+
+.table-header-container .table-header:nth-child(4) {
+    width: 26.66%;
+}
+
+.table-header-container .table-header:nth-child(5) {
+    width: 10%;
+}
+
+/* DatePicker */
+.rs-picker-daterange>.rs-input-group.rs-input-group-inside .rs-input {
+    font-size: 8pt;
+    font-family: 'Open Sans', sans-serif;
+    outline: none;
+}

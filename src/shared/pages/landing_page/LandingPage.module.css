@@ -1,0 +1,495 @@
+.main-container {
+    width: 100vw;
+    height: calc(100vh - 5vh);
+}
+ 
+ 
+.logoImg {
+    width: 127px;
+    margin: 5px;
+}
+ 
+.profile-div {
+    margin: 5px;
+    position: relative;
+}
+ 
+.profile-div-icon:hover {
+    cursor: pointer;
+}
+ 
+.profile-p-name2:hover {
+    cursor: pointer;
+}
+ 
+.profile-subDiv {
+    /* width: 110px; */
+    position: absolute;
+    top: 30px;
+    right: 10px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+    border-radius: 4px;
+}
+ 
+hr {
+    width: 90%;
+    margin: 0px auto;
+    background: #BABABA;
+}
+ 
+ 
+.profile-p-name1 {
+    font-size: 12px;
+    white-space: nowrap;
+}
+ 
+.profile-p-name2 {
+    font-size: 10px;
+}
+ 
+.none {
+    display: none;
+}
+ 
+.block {
+    display: block;
+}
+ 
+.profile-subDiv-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 5px;
+ 
+}
+ 
+.profile-subDiv-logout {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 7px 5px;
+ 
+}
+ 
+.profile_icons {
+    display: flex;
+    align-items: center;
+}
+ 
+.profile-subDiv-logoutIcon {
+    width: 15px;
+    height: 15px;
+    display: flex;
+    align-items: center;
+}
+ 
+.tab-info {
+    display: flex;
+    flex-direction: row-reverse;
+    padding-right: 13px;
+}
+ 
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+ 
+.tab {
+    width: 23rem;
+    box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 1);
+    height: 22vh;
+    display: grid;
+    transition: transform 0.3s ease-in-out;
+}
+ 
+.tab:hover {
+    cursor: pointer;
+}
+ 
+ 
+.tab-text {
+    padding: 10px;
+    font-size: 12pt;
+    font-weight: 600;
+    cursor: pointer;
+ 
+    display: grid;
+    justify-content: center;
+}
+ 
+ 
+.tab:hover {
+    transform: scale(1.02);
+}
+ 
+.tab-logo {
+    padding: 10px;
+    width: 25px;
+}
+ 
+.module-tabs {
+   display: grid;
+    grid-template-columns: 1fr 1fr 676px;
+    gap: 40px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0px 0px 0px 245px;
+}
+ 
+.tabs-div {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    margin-top: 3rem;
+    position: relative;
+}
+ 
+.no-datasets {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 14pt;
+    color: #666;
+    padding: 60px 40px;
+    font-weight: 500;
+    position: absolute;
+    top: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+}
+ 
+.colliding-div {
+   width: 90vw;
+    max-width: 1200px;
+    height: 32vh;
+    border-radius: 10px;
+    display: flex
+;
+    align-items: center;
+    justify-content: center;
+    /* margin-top: 4rem; */
+    position: relative;
+}
+ 
+.landingPage_image {
+    /* width: 80%; */
+    height: 292px;
+}
+ 
+.logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+}
+ 
+.span-text {
+    font-size: 11pt;
+    color: rgba(197, 197, 197, 1);
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 5px;
+    background: #651FFB;
+    width: 200px;
+    text-align: center;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+ 
+.span-text-button {
+    background-color: transparent;
+    padding: 8px 16px;
+    color: #FFFFFF;
+    border: none;
+    font-size: 11pt;
+    cursor: pointer;
+    white-space: nowrap;
+}
+ 
+.message-div {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 3rem;
+}
+ 
+.welcome-div {
+    font-size: 20pt;
+    font-weight: 600;
+    background: linear-gradient(89.95deg, #6A2280 27.55%, #000000 99.95%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+ 
+.hello-user {
+    font-size: 15pt;
+    color: linear-gradient(89.95deg, #6A2280 27.55%, #000000 99.95%);
+    font-weight: 600;
+}
+ 
+.hello-msg {
+    font-size: 9pt;
+    color: #111111;
+    font-weight: 600;
+}
+ 
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+ 
+.modalContent {
+    background-color: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 700px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+ 
+.modalHeader {
+    background: linear-gradient(90deg, #a074ff, #7434ff, #e51ffb);
+    color: white;
+    padding: 24px 32px;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+ 
+.modalTitle {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0;
+}
+ 
+.modalBody {
+    padding: 32px;
+}
+ 
+.uploadFormGroup {
+    margin-bottom: 28px;
+}
+ 
+.uploadLabel {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+}
+ 
+.uploadInput {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.3s;
+    box-sizing: border-box;
+}
+ 
+.uploadHint {
+    font-size: 12px;
+    color: #666;
+    margin-top: 6px;
+}
+ 
+.fileInputWrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+ 
+.fileInputLabel {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #666;
+    background-color: #f8f9fa;
+    border: 2px dashed #d0d0d0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+ 
+.fileInputLabel:hover {
+    border-color: #1e6fff;
+    background-color: #f0f5ff;
+}
+ 
+.fileInput {
+    display: none;
+}
+ 
+.submitButton {
+    width: 100%;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #651ffb;
+    border: 1px solid #8a2be2;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background-color 0.3s;
+}
+ 
+.submitButton:hover {
+    color: whitesmoke;
+    background-color: #8a2be2;
+}
+ 
+.closeButton {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    background-color: transparent;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 0.3s;
+}
+ 
+.closeButton:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+ 
+ 
+/* --- ADDED --- Pagination Styles */
+ 
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2rem; /* Adds space between the grid and the controls */
+    width: 100%;
+}
+ 
+.pagination button {
+    background-color: #f0f0f0;
+    border: 1px solid #ddd;
+    color: #651FFB; /* Using your app's theme color */
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s, color 0.3s;
+    font-size: 14px;
+}
+ 
+.pagination button:hover:not(:disabled) {
+    background-color: #e6e6e6;
+}
+ 
+.pagination button:disabled {
+    color: #aaa;
+    cursor: not-allowed;
+    background-color: #f9f9f9;
+}
+ 
+/* This is the style for the active page number button */
+.pagination button.active {
+    background-color: #651FFB;
+    color: white;
+    border-color: #651FFB;
+    font-weight: 700;
+}
+ 
+.fade-transition {
+  animation: fadeIn 0.5s ease-in-out;
+}
+ 
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+ 
+/* Pagination */
+.pagination-controls {
+  position: relative;
+  width: 100%;
+  text-align: center;
+  margin-top: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+ 
+.arrow-left,
+.arrow-right {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: white;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  z-index: 1000;
+  padding: 0.5rem 1rem;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s;
+}
+ 
+.arrow-left:hover,
+.arrow-right:hover {
+  background-color: #e2e1e1;
+}
+ 
+.arrow-left {
+  left: 14%;
+}
+ 
+.arrow-right {
+  right: 12%;
+}
+ 
+.page-info {
+  font-weight: 500;
+  color: #444;
+  margin: 0 1rem;
+}
+ 

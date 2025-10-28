@@ -1,0 +1,969 @@
+/* * @media (min-width: 1024px) { */
+.mobilebg {
+    height: 40vh;
+    width: 100%;
+    /* background-image: url('../../../../assets/images/loginMobilebg.png'); */
+    /* background-position: 100% 0%; */
+    /* background-size: 100% 112%; */
+    position: relative;
+    /* background-repeat: no-repeat; */
+}
+
+.loginWrapper {
+    /* background-image: url('../../../../assets/svgs/login-bg.svg'); */
+    /* background-image: url('../../../../assets/images/loginMobilebg.png'); */
+    /* background-repeat: no-repeat; */
+    /* background-size: 100%; */
+    /* background-position: center; */
+    width: 100vw;
+    /* background-repeat: no-repeat; */
+    /* background-size: cover; */
+}
+
+.loginPageWrapper {
+    height: 100vh;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    /* background-color: rgba(0, 0, 0, 0.1); */
+    background-color: #FFFFFF;
+}
+
+.logo {
+    margin: 0 4rem 4rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 10px;
+    width: 64%;
+}
+
+.login-VerticalLine {
+    height: 50px;
+    padding: 0px;
+    background-color: #C3C3C3;
+}
+
+.logo img:nth-child(1),
+.logo img:nth-child(3) {
+    width: 50%;
+}
+
+/* .logo img:nth-child(2) {
+        width: 170px;    
+    } */
+
+.loginField {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+.loginField span {
+    display: inline-block;
+    /* margin-bottom: 5px; */
+    padding-left: 2px;
+}
+
+.text-wrapper {
+    display: none;
+    height: 78vh;
+    /* display: flex; */
+    align-items: flex-start;
+    margin-top: 90px;
+    flex-direction: column;
+    gap: 185px;
+}
+
+.text-wrapper h1 {
+    font-size: 38pt;
+    text-align: left;
+    color: #FAFAFA;
+}
+
+.formArea {
+    width: 100vw;
+    margin-top: -22rem;
+    height: 78vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 99;
+    /* background-color: rgba(255, 255, 255, 0.83); */
+    /* backdrop-filter: blur(6px);
+        border-radius: 49px;
+        background-color: #FFFFFF; */
+}
+
+.loginField input {
+    width: calc(100% - 16px);
+    height: 35px;
+    border: 0.5px solid rgba(88, 88, 88, 1);
+    border-radius: 5px;
+    padding: 0 8px;
+    background: transparent !important;
+    outline: none;
+    background-color: transparent !important;
+    font-size: 9pt;
+}
+
+.loginBtn {
+    margin-block: 23px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.loginBtn button {
+    /* background: rgb(253, 152, 29); */
+    /* background: linear-gradient(90deg, rgba(253, 152, 29, 1) 50%, rgba(234, 227, 227, 1) 100%); */
+    /* background: linear-gradient(90deg, rgba(213, 21, 17, 0.94), rgba(249, 188, 3, 1)); */
+    /* background: linear-gradient(90deg, #7B288A, #200A24); */
+    color: #FAFAFA;
+    background-color: #651FFB;
+    border: none;
+    width: 100%;
+    height: 35px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.formContent {
+    width: 73%;
+}
+
+.formContent h1 {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.error {
+    color: red;
+    font-size: 9pt;
+}
+
+.show-password {
+    position: absolute;
+    right: 10px;
+    top: 40px;
+    transform: translate(0%, -50%);
+    cursor: pointer;
+}
+
+/* } */
+
+
+.login-message {
+    font-size: 25pt;
+    line-height: 35px !important;
+}
+
+.login-message-sub {
+
+    letter-spacing: 3px;
+    font-weight: 300;
+    font-size: 13pt;
+
+}
+
+
+.login-message-sub-p {
+    letter-spacing: 1px;
+    font-weight: 300;
+    font-size: 13pt;
+    color: #FAFAFA;
+
+}
+
+.mobilelogin-message {
+    width: 73%;
+    margin: 0 auto;
+    font-size: 15px;
+}
+
+@media(min-width: 320px) and (max-width:374px) {
+
+    .loginBtn {
+        margin-block: 13px;
+    }
+
+
+    .logo {
+        margin: 0 0rem 3rem 0rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+
+    .loginPageWrapper {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        align-items: center;
+        background-color: #FFFFFF;
+    }
+
+    .login-VerticalLine {
+        height: 50px;
+    }
+
+    .formArea {
+        width: 100vw;
+        margin-top: 1rem;
+        height: 100vh;
+        display: flex;
+        justify-content: start;
+        align-items: center;
+        z-index: 99;
+    }
+
+    .formArea {
+        width: 100vw;
+    }
+
+    .login-message {
+        font-size: 19pt;
+    }
+
+    .loginPage_image {
+        height: 250px;
+    }
+
+    .login-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 86%;
+        margin-bottom: 20px;
+    }
+
+    .login-text-one {
+        font-size: 20px;
+        font-weight: bolder;
+    }
+
+    .login-text-two {
+        font-size: 14px;
+    }
+
+    .label-container-span {
+        font-weight: bold;
+    }
+
+    .loginPage_image {
+        display: none;
+    }
+
+    .mobilelogin-message {
+        font-size: 14px;
+        width: 86%;
+        margin-bottom: 12px;
+    }
+
+
+    .login-input-label {
+        font-weight: bolder;
+        font-size: 11px;
+    }
+
+    .show-password {
+        top: 45px;
+    }
+
+    .logo img:nth-child(1),
+    .logo img:nth-child(3) {
+        width: 45%;
+    }
+
+    .formContent {
+        width: 86%;
+
+    }
+
+    .loginField input {
+        height: 40px;
+        font-size: 9pt;
+        margin-bottom: 5px;
+        margin-top: 5px;
+    }
+
+    .loginBtn button{
+        height: 50px;
+        font-size: 17px;
+    }
+}
+
+@media(min-width: 375px) and (max-width:424px) {
+
+    .loginBtn {
+        margin-block: 13px;
+    }
+
+
+    .logo {
+        margin: 0 0rem 3rem 0rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+
+    .loginPageWrapper {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        align-items: center;
+        background-color: #FFFFFF;
+    }
+
+    .login-VerticalLine {
+        height: 50px;
+    }
+
+    .formArea {
+        width: 100vw;
+        margin-top: 1rem;
+        height: 100vh;
+        display: flex;
+        justify-content: start;
+        align-items: center;
+        z-index: 99;
+    }
+
+    .formArea {
+        width: 100vw;
+    }
+
+    .login-message {
+        font-size: 19pt;
+    }
+
+    .loginPage_image {
+        height: 250px;
+    }
+
+    .login-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 86%;
+        margin-bottom: 30px;
+    }
+
+    .login-text-one {
+        font-size: 20px;
+        font-weight: bolder;
+    }
+
+    .login-text-two {
+        font-size: 12px;
+    }
+
+    .label-container-span {
+        font-weight: bold;
+    }
+
+    .loginPage_image {
+        display: none;
+    }
+
+    .mobilelogin-message {
+        font-size: 13px;
+        width: 86%;
+        margin-bottom: 25px;
+    }
+
+
+    .login-input-label {
+        font-weight: bolder;
+        font-size: 13px;
+    }
+
+    .show-password {
+        top: 45px;
+    }
+
+    .logo img:nth-child(1),
+    .logo img:nth-child(3) {
+        width: 50%;
+    }
+
+    .formContent {
+        width: 86%;
+
+    }
+
+    .loginField input {
+        height: 40px;
+        font-size: 9pt;
+        margin-bottom: 5px;
+        margin-top: 5px;
+    }
+
+    .loginBtn button{
+        height: 50px;
+        font-size: 17px;
+    }
+
+}
+
+@media(min-width: 425px) and (max-width:767px) {
+
+    .loginBtn {
+        margin-block: 13px;
+    }
+
+
+    .logo {
+        margin: 0 0rem 3rem 0rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+    }
+
+
+    .loginPageWrapper {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        align-items: center;
+        background-color: #FFFFFF;
+    }
+
+    .login-VerticalLine {
+        height: 50px;
+    }
+
+    .formArea {
+        width: 100vw;
+        margin-top: 1rem;
+        height: 100vh;
+        display: flex;
+        justify-content: start;
+        align-items: center;
+        z-index: 99;
+    }
+
+    .formArea {
+        width: 100vw;
+    }
+
+    .login-message {
+        font-size: 19pt;
+    }
+
+    .loginPage_image {
+        height: 250px;
+    }
+
+    .login-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 86%;
+        margin-bottom: 30px;
+    }
+
+    .login-text-one {
+        font-size: 20px;
+        font-weight: bolder;
+    }
+
+    .login-text-two {
+        font-size: 12px;
+    }
+
+    .label-container-span {
+        font-weight: bold;
+    }
+
+    .loginPage_image {
+        display: none;
+    }
+
+    .mobilelogin-message {
+        font-size: 14px;
+        width: 86%;
+        margin-bottom: 20px;
+    }
+
+
+    .login-input-label {
+        font-weight: bolder;
+        font-size: 14px;
+    }
+
+    .show-password {
+        top: 45px;
+    }
+
+    .logo img:nth-child(1),
+    .logo img:nth-child(3) {
+        width: 50%;
+    }
+
+    .formContent {
+        width: 86%;
+
+    }
+
+    .loginField input {
+        height: 45px;
+        font-size: 9pt;
+        margin-bottom: 10px;
+        margin-top: 5px;
+    }
+
+    .loginBtn button{
+        height: 50px;
+        font-size: 17px;
+    }
+
+}
+
+@media(min-width: 576px) {
+
+    /* .logo img:nth-child(1),
+        .logo img:nth-child(3) {
+            width: 30%;
+        } */
+
+    .mobilelogin-message {
+        font-size: 11px;
+    }
+}
+
+@media(min-width: 768px) {
+
+    .logo img:nth-child(1),
+        .logo img:nth-child(3) {
+            width: 60%;
+        }
+    .loginBtn {
+        margin-block: 15px;
+
+    }
+
+    .login-VerticalLine {
+        height: 45px;
+    }
+
+    .formArea {
+        width: 100vw;
+        margin-top: 0.4rem;
+        height: 90vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 99;
+    }
+
+    .logo {
+        margin: 0 0rem 2rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: 75%;
+    }
+
+    .formArea {
+        width: 50vw;
+    }
+
+    .login-message {
+        font-size: 19pt;
+    }
+
+    .loginPage_image {
+        height: 420px;
+    }
+
+    .login-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 5px;
+        width: 72%;
+        margin-bottom: 40px;
+    }
+
+    .login-text-one {
+        font-size: 22px;
+        font-weight: bolder;
+    }
+
+    .login-text-two {
+        font-size: 14px;
+    }
+
+    .label-container-span {
+        font-weight: bold;
+    }
+
+    .login-input-label {
+        font-weight: bolder;
+        font-size: 14px;
+    }
+
+    .mobilelogin-message {
+        font-size: 15px;
+    }
+
+    .show-password {
+        top: 35px;
+    }
+
+}
+
+@media (min-width: 992px) {
+    .mobilelogin-message {
+        display: none;
+    }
+
+    .formArea {
+        width: 35%;
+        backdrop-filter: blur(6px);
+        border-radius: 49px;
+        background-color: #FFFFFF;
+        margin-top: 0px;
+    }
+
+    .text-wrapper {
+        display: flex;
+    }
+
+    .mobilebg {
+        display: none;
+    }
+
+    .loginField span {
+        margin-bottom: 5px;
+    }
+
+    .loginWrapper {
+        /* background-image: url('../../../../assets/svgs/login-bg.svg'); */
+        background-image: url('../../../../assets/images/login-background.png');
+        background-size: contain;
+        background-position: center;
+        width: 100vw;
+        background-repeat: no-repeat;
+        /* background-size: cover; */
+    }
+
+    /* .logo img:nth-child(1),
+    .logo img:nth-child(3) {
+        width: 41%;
+    } */
+
+      .logo img:nth-child(1),
+    .logo img:nth-child(3) {
+        width: 60%;
+    }
+
+    .logo img:nth-child(2) {
+        margin: 0;
+    }
+
+    /* .logo {
+        justify-content: space-between;
+    } */
+
+    .loginPage_image {
+        height: 450px;
+    }
+
+    .login-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 5px;
+        width: 72%;
+        margin-bottom: 30px;
+    }
+
+    .login-text-one {
+        font-size: 16px;
+        font-weight: bolder;
+    }
+
+    .login-text-two {
+        font-size: 10px;
+    }
+
+    .label-container-span {
+        font-weight: bold;
+    }
+
+    .logo {
+        margin: 0 2.7rem 4rem 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 64%;
+    }
+
+    .login-input-label {
+        font-weight: bolder;
+        font-size: 11px;
+    }
+
+    .show-password {
+        top: 40px;
+    }
+}
+
+/* Large devices (Desktops, large screens) */
+@media (min-width: 1200px) {
+    .loginWrapper {
+        background-size: cover;
+    }
+
+    .formArea {
+        width: 42vw;
+    }
+
+    .login-message {
+        font-size: 19pt;
+    }
+
+    .loginPage_image {
+        height: 550px;
+    }
+
+    .login-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 5px;
+        width: 72%;
+        margin-bottom: 35px;
+    }
+
+    .login-text-one {
+        font-size: 20px;
+        font-weight: bolder;
+    }
+
+    .login-text-two {
+        font-size: 11px;
+    }
+
+    .label-container-span {
+        font-weight: bold;
+    }
+
+    .logo {
+        /* margin: 0 4rem 4rem 0; */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 70%;
+    }
+
+    .login-input-label {
+        font-weight: bolder;
+        font-size: 12px;
+    }
+
+    .show-password {
+        top: 40px;
+    }
+
+    .login-VerticalLine {
+        height: 50px;
+    }
+}
+
+/* Medium devices (Laptops, tablets in landscape) */
+/* @media (min-width: 992px) and (max-width: 1199px) {
+        .formArea {
+            width: 40vw;
+        }
+    
+        .loginPageWrapper {
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 0;
+        }
+    
+        .login-message {
+            font-size: 17pt;
+        }
+    
+        .loginField input {
+            height: 40px;
+            font-size: 10pt;
+        }
+    
+        .loginBtn button {
+            height: 40px;
+            font-size: 15px;
+        }
+    } */
+
+/* Small devices (Tablets, large phones in landscape) */
+/* @media (min-width: 768px) and (max-width: 991px) {
+      
+        .formArea {
+            width: 55vw;
+            height: auto;
+            padding: 20px;
+            border-radius: 30px;
+        }
+    
+        .loginPageWrapper {
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 0;
+        }
+    
+        .login-message {
+            font-size: 16pt;
+            text-align: center;
+            line-height: 30px;
+        }
+    
+        .text-wrapper {
+            height: auto;
+            padding: 10px 0;
+            text-align: center;
+        }
+    
+        .text-wrapper h1 {
+            font-size: 16pt;
+            line-height: 30px;
+        }
+    
+        .formContent {
+            width: 85%;
+            margin-top: 10px;
+        }
+    
+        .loginField input {
+            height: 40px;
+            font-size: 10pt;
+            padding: 5px 8px;
+        }
+    
+        .loginBtn {
+            margin-top: 20px;
+        }
+    
+        .loginBtn button {
+            height: 45px;
+            font-size: 14px;
+        } */
+
+/* .show-password {
+            top: 38px; */
+/* } */
+/* } */
+
+/* Extra small devices (Phones) */
+/* @media (min-width: 576px) and (max-width: 767px) {
+        .formArea {
+            width: 70vw;
+            padding: 20px;
+            border-radius: 20px;
+        }
+    
+        .loginPageWrapper {
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 0;
+        }
+    
+        .text-wrapper h1 {
+            font-size: 14pt;
+            line-height: 28px;
+        }
+    
+        .formContent {
+            width: 90%;
+        }
+    
+        .loginField input {
+            height: 38px;
+            font-size: 10pt;
+        }
+    
+        .loginBtn {
+            margin-top: 15px;
+        }
+    
+        .loginBtn button {
+            font-size: 13px;
+            height: 42px;
+        } */
+
+/* .show-password {
+            top: 36px;
+        } */
+/* } */
+
+/* Extra extra small devices (Very small phones) */
+/* @media (max-width: 575px) {
+        .formArea {
+            width: 85vw;
+            height: auto;
+            padding: 15px;
+            border-radius: 15px;
+        }
+    
+        .loginPageWrapper {
+            flex-direction: column;
+            padding: 15px 0;
+        }
+    
+        .text-wrapper {
+            height: auto;
+            padding-bottom: 15px;
+            text-align: center;
+        }
+    
+        .text-wrapper h1 {
+            font-size: 13pt;
+            line-height: 25px;
+        }
+    
+        .formContent {
+            width: 95%;
+        }
+    
+        .loginField input {
+            height: 35px;
+            font-size: 10pt;
+        }
+    
+        .loginBtn {
+            margin-top: 10px;
+        }
+    
+        .loginBtn button {
+            height: 40px;
+            font-size: 12px;
+        } */
+
+/* .show-password {
+            top: 32px;
+        } */
+/* } */

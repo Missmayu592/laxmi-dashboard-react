@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+
+* {
+    font-family: "Montserrat", sans-serif;
+    font-style: normal;
+    font-size: small;
+}
+
+.LoaderModal {
+    outline: none;
+    /* Removes the default focus border */
+    border: none;
+    /* Ensures there's no border */
+}
+
+:root {
+    /*fonts */
+    --global-7pt: 7pt;
+    --global-8pt: 8pt;
+    --global-9pt: 9pt;
+    --global-10pt: 10pt;
+    --global-11pt: 11pt;
+    --global-12pt: 12pt;
+    --global-13pt: 13pt;
+    /*colors */
+    --global-white-to-black-color: #fff;
+    --global-fafa-to-gray-color: #FAFAFA;
+    --global-abfl-to-black-color: #C9182D;
+    --global-black-to-white-color: #000;
+    --global-white-to-gray-color: #fff;
+    --global-gray-to-transparent-color: #e5e4e4e8;
+
+    /* graph-colors */
+    --global-abfl1-color: #C91429;
+    --global-abfl2-color: #FF4D56;
+    --global-abfl3-color: #FFA3AE;
+    --global-abfl5-color: #FADD5E;
+    --global-abfl6-color: #FFE6A2;
+    --global-abfl4-color: #FCB71D;
+
+
+    /*background-colors */
+    --global-linear-black-to-white-backgroundcolor: linear-gradient(to bottom, #FAFAFA 40%, #F4E2B7);
+    ;
+    --global-linear-white-to-black-bg-color: white;
+    --global-white-to-gray-bg-color: #fff;
+    --global-white-gray-to-black-gray-bg-color: #F4F4F4;
+    --globalgray-todark-gray-bg-color: #1f26871a;
+    --global-white-to-dark-gray-bg-color: #fff;
+    --global-gray-to-dark-gray-bg-color: #EEE;
+
+    /* shadows */
+    --global-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px,
+        rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
+    --global-black-to-white-shadow: 0px 1px 4px rgba(0, 0, 0, 0.16);
+    --global-black-to-gray-shadow: 0px 1px 4px rgba(73, 70, 70, 0.815);
+}
+
+[data-theme='dark'] {
+    /*fonts */
+    --global-7pt: 7pt;
+    --global-8pt: 8pt;
+    --global-9pt: 9pt;
+    --global-10pt: 10pt;
+    --global-11pt: 11pt;
+    --global-12pt: 12pt;
+    --global-13pt: 13pt;
+
+    /*colors */
+    --global-abfl-to-black-color: #C9182D;
+    --global-white-to-black-color: #000;
+    --global-fafa-to-gray-color: #838383;
+    --global-black-to-white-color: #ECECEC;
+    --global-white-to-gray--color: #838383;
+    --global-gray-to-transparent-color: transparent;
+
+    /*background-colors */
+    --global-linear-black-to-white-backgroundcolor: linear-gradient(0deg, rgba(10, 10, 10, 0.93), rgba(3, 6, 23, 0.88));
+    -webkit-background: linear-gradient(0deg, rgba(10, 10, 10, 0.93), rgba(3, 6, 23, 0.88));
+    -moz-background: linear-gradient(0deg, rgba(10, 10, 10, 0.93), rgba(3, 6, 23, 0.88));
+    ;
+    --global-linear-white-to-black-bg-color: linear-gradient(rgba(25, 24, 24, .9), rgba(25, 24, 24, .1));
+    --global-white-to-gray-bg-color: #424141;
+    --global-white-gray-to-black-gray-bg-color: #2F2F2F;
+    --globalgray-todark-gray-bg-color: #2F2F2F;
+    --global-white-to-dark-gray-bg-color: #2F2F2F;
+    --global-gray-to-dark-gray-bg-color: #2F2F2F;
+
+    /* shadows */
+    --global-shadow: rgb(115 115 115) 0px 2px 1px -1px,
+        rgba(0, 0, 0, 0.7) 0px 1px 3px -1px;
+    --global-black-to-white-shadow: 0px 1px 4px rgb(223, 218, 218);
+    --global-black-to-gray-shadow: 0px 1px 6px rgb(119 115 115);
+}
+
+button {
+    cursor: pointer;
+}
+
+/* New Scrollbar design */
+::-webkit-scrollbar {
+    height: 3px;
+    width: 3px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 10px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    /* background: var(--global-gradient-light-to-dark-border); */
+    background-color: transparent;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:horizontal {
+    background: var(--global-gradient-light-to-dark-border);
+    border-radius: 10px;
+}
+
+.Typewriter__wrapper {
+    color: var(--global-black-to-white-color);
+    font-size: 9pt;
+}
+
+.Overlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 9999;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    animation: show 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: scale(1);
+}
