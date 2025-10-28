@@ -217,7 +217,7 @@ export const handleClickFavourite = async ({
   setFavouriteStars,
   onSuccess,
 }) => {
-  setIsLoading(true);
+  // setIsLoading(true);
   try {
     const token = sessionStorage.getItem("token");
     const favouriteRespo = await fetchApi("POST", url.prompt.favourite, token, {
@@ -225,9 +225,10 @@ export const handleClickFavourite = async ({
         ChatHistory_id: item?.chat_history_id,
     });
 
-    if (favouriteRespo.message) {
+    if (favouriteRespo.success) {
       setIsLoading(false);
       if (onSuccess) {
+         setIsLoading(false);
         onSuccess();
       }
     }
@@ -266,7 +267,7 @@ export const handleSubmiQuery = async (
     };
   });
 
-  setLoaderState(true);
+  // setLoaderState(true);
   setHitQuestion((prevQuestion) => ({
     ...prevQuestion,
     queryToHit: question || "",
@@ -896,19 +897,24 @@ const PromptTab = () => {
   }, [tabId]);
 
   const getFavoritesList = async ({ empId, setfavoriteList }) => {
+    
     try {
-
+debugger
         const favouriteRespo = await fetchApi(
             "POST",
             url.favorites.favorite_chat,
             false,
              {"username":"PN1758" }
         );
+
+        // if(favouriteRespo){
+        //    console.log("favouriteRespo filterData->", favouriteRespo);
+        // }
         if (Array.isArray(favouriteRespo)) {
-            const tabId = parseInt(sessionStorage.getItem("tabId"), 10);
-            const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
-            setfavoriteList(filteredData);
-            console.log("favouriteRespo filterData->", filteredData);
+            // const tabId = parseInt(sessionStorage.getItem("tabId"), 10);
+            // const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
+            setfavoriteList(favouriteRespo);
+            console.log("favouriteRespo filterData->", favouriteRespo);
         } else {
             setfavoriteList([]);
         }

@@ -60,10 +60,10 @@ export const handleFavorites = (setToggleDataSet, navigate, tabId, paths) => {
   setToggleDataSet(false);
   const favouritesObj = {
     1: paths.loanPerformance.favorites,
-    2: paths.customerService.favorites,
-    3: paths.bankRecol.favorites,
+    // 2: paths.customerService.favorites,
+    // 3: paths.bankRecol.favorites,
   };
-  navigate(favouritesObj[tabId]);
+  navigate(favouritesObj[1]);
 };
 
 export const handleCharts = (navigate, stateValue) => {
@@ -170,8 +170,6 @@ const FeatureBar = () => {
   const tabId = parseInt(sessionStorage.getItem("tabId"));
   const location = useLocation();
   const path = location?.pathname;
-  // console.log("PAth->",location)
-  const userName = "PN1758";
   const [modalIsOpen, setIsOpenn] = useState(false);
   const [message, setMessage] = useState("");
   const [isOpen, setIsOpen] = useState({
@@ -196,8 +194,9 @@ const FeatureBar = () => {
   const [toggleDataSet, setToggleDataSet] = useState(false);
 
   const toggleSwitch = () => {
-    navigate("/landing-page");
+    
     setToggleDataSet(!toggleDataSet);
+    navigate("/landing-page");
   };
 
   // if(toggleDataSet==true)
