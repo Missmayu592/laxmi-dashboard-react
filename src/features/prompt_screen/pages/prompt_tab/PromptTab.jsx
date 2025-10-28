@@ -221,7 +221,8 @@ export const handleClickFavourite = async ({
   try {
     const token = sessionStorage.getItem("token");
     const favouriteRespo = await fetchApi("POST", url.prompt.favourite, token, {
-      chat_history_id: item?.chat_history_id,
+      // chat_history_id: item?.chat_history_id,
+        ChatHistory_id: item?.chat_history_id,
     });
 
     if (favouriteRespo.message) {

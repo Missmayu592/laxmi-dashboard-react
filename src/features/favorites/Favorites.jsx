@@ -18,8 +18,8 @@ export const getFavorites = async ({ empId, setIsLoading, setFavList, setFiltere
         const favouriteRespo = await fetchApi(
             "POST",
             url.favorites.favorite_chat,
-            sessionStorage.getItem("token"),
-            { emp_id: empId }
+            // sessionStorage.getItem("token"),
+            {username:"SG1755" }
         );
 
         console.log("favouriteRespo", favouriteRespo);
