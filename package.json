@@ -1,6 +1,6 @@
 {
   "name": "abfl-poc-react",
-  "homepage": "https://bot.rntsecops.com/ABFL-Intelligent-Assistant_UAT/",
+  "homepage": "http://18.191.106.28/laxmi-dashboard-react/#/",
   "version": "0.1.0",
   "jest": {
     "moduleNameMapper": {

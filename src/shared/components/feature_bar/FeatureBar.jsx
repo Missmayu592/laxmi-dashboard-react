@@ -23,7 +23,7 @@ import { url } from "../../../environments/api_urls";
 import { fetchApi } from "../../services/http/HttpMethod";
 import divider from "../../../assets/svgs/logout-divider.svg";
 import LogoutModal from "../../modals/logout/LogoutModal";
-import abflLogoICon from "../../../assets/svgs/aditya-birla-capital -icon.svg";
+// import abflLogoICon from "../../../assets/svgs/aditya-birla-capital -icon.svg";
 import loanPerformanceTab from "../../../assets/svgs/loanperformanceTab-icon.svg";
 import customerTab from "../../../assets/svgs/Customer-Services.svg";
 import customerTab_active from "../../../assets/svgs/Customer-Services-active.svg";
@@ -196,6 +196,7 @@ const FeatureBar = () => {
   const [toggleDataSet, setToggleDataSet] = useState(false);
 
   const toggleSwitch = () => {
+    navigate("/landing-page");
     setToggleDataSet(!toggleDataSet);
   };
 
@@ -249,10 +250,10 @@ const FeatureBar = () => {
         <button
           data-testid="handleHome"
           className={`${isActive(paths.loanPerformance.module) ||
-              isActive(paths.customerService.module) ||
-              isActive(paths.bankRecol.module)
-              ? Styles["feature-container-active"]
-              : Styles["feature-container"]
+            isActive(paths.customerService.module) ||
+            isActive(paths.bankRecol.module)
+            ? Styles["feature-container-active"]
+            : Styles["feature-container"]
             }`}
           onClick={() => handleHome(navigate, 1, paths)}
         >
@@ -278,7 +279,7 @@ const FeatureBar = () => {
             )}
         </button>
 
-        {/* <button data-testid='chartClick' className={`${isActive(paths?.chart?.charts) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
+        <button data-testid='chartClick' className={`${isActive(paths?.chart?.charts) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
           onClick={() => handleCharts(navigate, true)}>
           {
             (isActive(paths?.chart?.charts)) ?
@@ -291,7 +292,7 @@ const FeatureBar = () => {
           {(isActive(paths?.chart?.charts)) && <span className={Styles["acitvesidebar-span"]} >
             <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
           </span>}
-        </button> */}
+        </button>
 
         <button onClick={toggleSwitch} ref={menuRef}
           className={`
@@ -301,7 +302,7 @@ const FeatureBar = () => {
           <img className={Styles["feature-image"]} src={dataSet} alt="" style={{ height: '24px' }} />
           <p className={Styles['hoverTab-name']}>Dataset</p>
 
-          <Show when={toggleDataSet}>
+          {/* <Show when={toggleDataSet}>
             <ul className={Styles["dataset-list-container"]}>
 
 
@@ -355,7 +356,7 @@ const FeatureBar = () => {
               </li>
             </ul>
 
-          </Show>
+          </Show> */}
         </button>
 
         <button data-testid="handleFavs" className={`${isActive(paths.loanPerformance.favorites) || isActive(paths.customerService.favorites) || isActive(paths.bankRecol.favorites) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
@@ -373,20 +374,7 @@ const FeatureBar = () => {
           </span>}
         </button>
 
-        {/* <button data-testid="handleUser" className={`${isActive(paths.admin.archive) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
-          onClick={() => navigate('/main/admin/users')}>
-          {
-            isActive(paths.admin.archive) ?
-              <img className={Styles["feature-image"]} src={active_archive} alt="" />
-              :
-              <img className={Styles["feature-image"]} src={Archieve} alt="" />
-          }
-          <p className={Styles['hoverTab-name']}>Archive</p>
-
-          {isActive(paths.admin.archive) && <span>
-            <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
-          </span>}
-        </button> */}
+      
 
 
         <button
@@ -401,8 +389,8 @@ const FeatureBar = () => {
             )
           }
           className={`${isActive(paths.loanPerformance.analyze)
-              ? Styles["feature-container-active"]
-              : Styles["feature-container"]
+            ? Styles["feature-container-active"]
+            : Styles["feature-container"]
             }`}
         >
           {isActive(paths.loanPerformance.analyze) ? (
@@ -427,26 +415,41 @@ const FeatureBar = () => {
           )}
         </button>
 
+          <button data-testid="handleUser" className={`${isActive(paths.admin.archive) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
+          onClick={() => navigate('/main/admin/users')}>
+          {
+            isActive(paths.admin.archive) ?
+              <img className={Styles["feature-image"]} src={active_archive} alt="" />
+              :
+              <img className={Styles["feature-image"]} src={Archieve} alt="" />
+          }
+          <p className={Styles['hoverTab-name']}>Archive</p>
+
+          {isActive(paths.admin.archive) && <span>
+            <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
+          </span>}
+        </button>
+
         {/* <button
-                    data-testid="handleAnalyze"
-                    onClick={() => handleActivityNavigate(setToggleDataSet, setAnalyzePrompt, navigate, tabId, paths)}
-                    className={`${(isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
-                >
-                    {
-                        (isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) ?
-                            // <img className={Styles["feature-image"]} src={active_analyze} alt="" />
-                            <FiActivity color='#651FFB' size={18}/>
-                            :
-                            // <img className={Styles["feature-image"]} src={Analyze} alt="" />
-                            <FiActivity color='#6a6969' size={18}/>
+          data-testid="handleAnalyze"
+          onClick={() => handleActivityNavigate(setToggleDataSet, setAnalyzePrompt, navigate, tabId, paths)}
+          className={`${(isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
+        >
+          {
+            (isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) ?
+              // <img className={Styles["feature-image"]} src={active_analyze} alt="" />
+              <FiActivity color='#651FFB' size={18} />
+              :
+              // <img className={Styles["feature-image"]} src={Analyze} alt="" />
+              <FiActivity color='#6a6969' size={18} />
 
-                    }
-                    <p className={Styles['hoverTab-name']}>Activity</p>
+          }
+          <p className={Styles['hoverTab-name']}>Activity</p>
 
-                    {(isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) && <span>
-                        <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
-                    </span>}
-                </button> */}
+          {(isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) && <span>
+            <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
+          </span>}
+        </button> */}
       </div>
       {/* <img src={divider} alt="" /> */}
       <div

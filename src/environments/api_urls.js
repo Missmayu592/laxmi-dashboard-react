@@ -17,7 +17,7 @@ const url = {
     prompt: {
          hitQuery: `${baseUrl}/get_llm_ans/id/`,
         // hitQuery: `${baseUrl}/get_llm_ans/`,
-        favourite: `${baseUrl}/toggle_favorite/`,
+        favourite: `${baseUrl}/toggle_question/`,
         getDefaultCharts: `${baseUrl}/get_default_insights`,
         newChat: `${baseUrl}/new_chat/`,
         getAllQuestions: `${baseUrl}/get_all_questions/?tab_id=tabId&emp_id=empId`,

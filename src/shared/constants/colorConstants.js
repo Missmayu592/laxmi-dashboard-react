@@ -1,19 +1,40 @@
+// export const colors1 = [
+//     "rgb(252, 183, 29)",
+//     "#FFE6A2",
+//     '#FCA12C', // Golden Orange
+//     '#C91429', // Red
+//     '#EED833', // Yellow
+//     '#FCB71D', // Orange (base color)
+//     '#FF4D56', // Pinkish Red
+//     '#E86C30', // Deep Orange
+//     '#FCA636', // Lighter Orange
+//     '#FCA046', // Warm Orange
+//     '#FCB02F', // Muted Orange
+//     '#FCAB19', // Vibrant Orange
+//     "#FFBB2A",
+//     "#FFE9AB",
+//     "#FFC57F"
+// ];
+
 export const colors1 = [
-    "rgb(252, 183, 29)",
-    "#FFE6A2",
-    '#FCA12C', // Golden Orange
-    '#C91429', // Red
-    '#EED833', // Yellow
-    '#FCB71D', // Orange (base color)
-    '#FF4D56', // Pinkish Red
-    '#E86C30', // Deep Orange
-    '#FCA636', // Lighter Orange
-    '#FCA046', // Warm Orange
-    '#FCB02F', // Muted Orange
-    '#FCAB19', // Vibrant Orange
-    "#FFBB2A",
-    "#FFE9AB",
-    "#FFC57F"
+  "#28A745", // ✅ Green (for High)
+  "#FF4D4D", // 🔴 Red (for Low)
+  "#FFA500", // 🟠 Orange (for Average)
+  "rgb(252, 183, 29)",
+  "#FFE6A2",
+  "#FCA12C", // Golden Orange
+  "#C91429", // Red
+  "#EED833", // Yellow
+  "#FCB71D", // Orange (base color)
+  "#FF4D56", // Pinkish Red
+  "#E86C30", // Deep Orange
+  "#FCA636", // Lighter Orange
+  "#FCA046", // Warm Orange
+  "#FCB02F", // Muted Orange
+  "#FCAB19", // Vibrant Orange
+  "#FFBB2A",
+  "#FFE9AB",
+  "#FFC57F",
 ];
 
 

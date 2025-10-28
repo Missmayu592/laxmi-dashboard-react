@@ -8,7 +8,7 @@ import Show from '../show/Show';
 import { decryptData } from '../../Encryptions/EncryptDecrypt';
 import { fetchApi } from '../../services/http/HttpMethod';
 import { url } from '../../../environments/api_urls';
-import abflLogo from "../../../assets/svgs/aditya-birla-capital 2.svg"
+// import abflLogo from "../../../assets/svgs/aditya-birla-capital 2.svg"
 import activetabICon from "../../../assets/svgs/sidebar/acitveTavbicon-sidebar.svg"
 import starsIcon from "../../../assets/svgs/sidebar/starsIcon.svg"
 import hiImage from "../../../assets/svgs/hello.svg"
@@ -58,8 +58,11 @@ export const fetchHistory = async (fetchApi, url, allPaths, path, tabId, setHist
     const token = sessionStorage.getItem('token');
     const emp = sessionStorage.getItem("userId");
     const bodytoSend = {
-        "emp_id": emp,
-        "tab_id": allPaths[path] || tabId
+        // "emp_id": emp,
+        // "tab_id": allPaths[path] || tabId
+
+        "dataset_id": tabId,
+        "username": emp
     };
     try {
         const response = await fetchApi("POST", url?.history.getpastHistory, token, bodytoSend);
@@ -92,7 +95,7 @@ export const handleHistoryView = (item, navigate, allPaths, path) => {
 
 
 const Sidebar = () => {
-    
+
     const navigate = useNavigate();
     const tabId = parseInt(sessionStorage.getItem('tabId'));
 
@@ -102,7 +105,7 @@ const Sidebar = () => {
     const location = useLocation();
     const path = location?.pathname;
     setCurrentTab(currentTab)
-    console.log("Location->",location)
+    console.log("Location->", location)
 
     const dataSetName = sessionStorage.getItem("datasetName")
     const allPaths = {
@@ -111,7 +114,7 @@ const Sidebar = () => {
         // "/main/prompt/bank-reconciliation": 3,
     }
     const tabNames = {
-        "/main/prompt/loan-performance":"loan-performance",
+        "/main/prompt/loan-performance": "loan-performance",
         // "/main/prompt/customer-service": "Customer Services",
         // "/main/prompt/bank-reconciliation": "Bank Reconciliation",
     }
@@ -119,7 +122,7 @@ const Sidebar = () => {
 
     const currentPath = Object.keys(allPaths).find((key) => allPaths[key] === tabId);
     // const currentTabName = currentPath ? tabNames[currentPath] : "Default Tab";
-     const currentTabName = currentTab;
+    const currentTabName = currentTab;
 
 
     const role = JSON.parse(sessionStorage.getItem('role'));
@@ -185,7 +188,7 @@ const Sidebar = () => {
         )
     }
 
- const userName = sessionStorage.getItem("userName");
+    const userName = sessionStorage.getItem("userName");
 
     // const userName = sessionStorage.getItem("user_name")
 
