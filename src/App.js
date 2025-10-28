@@ -16,7 +16,7 @@ const App = () => {
             <Route  path="/login" element={<Login />} />
             <Route  path="/main/*" element={<Main />} />
             <Route  path="/landing-page" element={<LandingPage />} />
-            <Route path="*" element={<Navigate to="/not-found" />} />
+            <Route path="**" element={<Navigate to="/not-found" />} />
             <Route path="/not-found" element={<NotFound />} />
           </Routes>
         </HashRouter>

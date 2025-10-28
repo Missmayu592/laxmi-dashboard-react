@@ -19,7 +19,8 @@ export const getFavorites = async ({ empId, setIsLoading, setFavList, setFiltere
             "POST",
             url.favorites.favorite_chat,
             // sessionStorage.getItem("token"),
-            {username:"SG1755" }
+            null,
+            {username:"PN1758" }
         );
 
         console.log("favouriteRespo", favouriteRespo);

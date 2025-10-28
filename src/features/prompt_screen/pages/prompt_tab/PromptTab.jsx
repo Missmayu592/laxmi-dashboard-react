@@ -896,25 +896,26 @@ const PromptTab = () => {
   }, [tabId]);
 
   const getFavoritesList = async ({ empId, setfavoriteList }) => {
-    // try {
-    //     const favouriteRespo = await fetchApi(
-    //         "POST",
-    //         url.favorites.favorite_chat,
-    //         sessionStorage.getItem("token"),
-    //         { emp_id: empId }
-    //     );
-    //     if (Array.isArray(favouriteRespo)) {
-    //         const tabId = parseInt(sessionStorage.getItem("tabId"), 10);
-    //         const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
-    //         setfavoriteList(filteredData);
-    //         console.log("favouriteRespo filterData->", filteredData);
-    //     } else {
-    //         setfavoriteList([]);
-    //     }
-    // } catch (error) {
-    //     console.error("Error fetching favorites:", error);
-    //     setfavoriteList([]);
-    // }
+    try {
+
+        const favouriteRespo = await fetchApi(
+            "POST",
+            url.favorites.favorite_chat,
+            false,
+             {"username":"PN1758" }
+        );
+        if (Array.isArray(favouriteRespo)) {
+            const tabId = parseInt(sessionStorage.getItem("tabId"), 10);
+            const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
+            setfavoriteList(filteredData);
+            console.log("favouriteRespo filterData->", filteredData);
+        } else {
+            setfavoriteList([]);
+        }
+    } catch (error) {
+        console.error("Error fetching favorites:", error);
+        setfavoriteList([]);
+    }
   };
 
   useEffect(() => {
