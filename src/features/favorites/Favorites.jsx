@@ -12,29 +12,40 @@ import { useNavigate } from "react-router-dom";
 import Loader from "../../shared/components/loader/Loader";
 
 export const getFavorites = async ({ empId, setIsLoading, setFavList, setFilteredFavList }) => {
-    setIsLoading(true);
+   
     console.log("Fetching favorites for:", empId);
     try {
+        debugger
+        
+         setIsLoading(true);
         const favouriteRespo = await fetchApi(
             "POST",
             url.favorites.favorite_chat,
             // sessionStorage.getItem("token"),
-            null,
+            false,
             {username:"PN1758" }
         );
 
         console.log("favouriteRespo", favouriteRespo);
+        // if(favouriteRespo.success){
+
+        //     setIsLoading(false)
+        // }else{
+        //     setIsLoading(false)
+        // }
 
         if (Array.isArray(favouriteRespo)) {
             setIsLoading(false);
-            const tabId = parseInt(sessionStorage.getItem("tabId"), 10); // Convert to number
-            const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
-            setFilteredFavList(filteredData);
+            // const tabId = parseInt(sessionStorage.getItem("tabId"), 10); // Convert to number
+            // const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
+            setFilteredFavList(favouriteRespo);
+            console.log("filteredFavList->",favouriteRespo)
         } else {
             setIsLoading(false);
             setFavList([]);
             setFilteredFavList([]);
         }
+        setIsLoading(false)
     } catch (error) {
         setIsLoading(false);
         console.error("Error fetching favorites:", error);
@@ -72,7 +83,7 @@ export const handleClickFavourite = async ({
 }) => {
     const chat_history_id = { chat_history_id: item.chat_history_id };
     try {
-        setIsLoading(true)
+        setIsLoading(true);
         const UnfavoriteResp = await fetchApi("POST", url.prompt.favourite, token, chat_history_id);
         if (UnfavoriteResp) {
             setIsLoading(false)
@@ -118,7 +129,7 @@ const Favorites = () => {
     const [filteredFavList, setFilteredFavList] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [isFavorite, setIsFavorite] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
     // const { setViewData } = useContext(contextData);
 
     const navigate = useNavigate();
@@ -141,10 +152,10 @@ const Favorites = () => {
     const backPath = getBackPathFromHash(window.location.hash, currentPaths, navigateToPaths);
 
     useEffect(() => {
-        if (empId) {
+        // if (empId) {
             getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
-        }
-    }, [empId]);
+        // }
+    }, []);
 
 
     const handleClickFavouriteView = (item) => {
@@ -183,7 +194,7 @@ const Favorites = () => {
                     {filteredFavList.length > 0 ? (
                         filteredFavList.map((item) => (
                             <div key={item.chat_question} className={styles.listItem} >
-                                <p className={styles.queryText} onClick={() => handleClickFavouriteView(item)}>{item.chat_question}</p>
+                                <p className={styles.queryText} onClick={() => handleClickFavouriteView(item)}>{item.question}</p>
                                 <span className={styles.date}>{item.date}</span>
 
                                 <Show when={item.isFavorite}>
