@@ -1,0 +1,19 @@
+.main-container {
+    width: 100vw;
+    height: 100vh;
+    background: #FAFAFA;
+    /* background: linear-gradient(to bottom, #FFFFFF, #F8E08E4D, #F277C640) */
+}
+
+.layout {
+    display: flex;
+    height: 100vh;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.content-main-container {
+    width: calc(79vw - 10px);
+    border-radius: 10px;
+    height: calc(100vh - (4vh + 5px));
+}

@@ -1,0 +1,37 @@
+.main-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    background-color: transparent;
+    overflow: auto;
+    height: calc(100vh - (4vh + 5px));
+}
+
+
+.content {
+    width: 90%;
+    max-width: 1200px;
+    margin: 10px auto;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    height: calc(100vh - (4vh + 5px));
+    overflow-y: scroll;
+}
+
+.backWrapper {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-left: 6rem;
+}
+
+.breadcrums {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 5px;
+}

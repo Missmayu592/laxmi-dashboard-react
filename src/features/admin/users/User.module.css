@@ -1,0 +1,212 @@
+.main-container {
+    width: calc(85vw - 10vw);
+    margin: 0 auto;
+    height: calc(100vh - (4vh + 5px));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 5px 5px 0px 5px;
+    gap: 10px;
+    overflow: hidden;
+}
+
+
+.filter-container {
+    background-color: white;
+    border-radius: 20px;
+    padding: 4px 6px;
+    box-shadow: rgba(0, 0, 0, 0.02) 0px 1px 3px 0px, rgba(27, 31, 35, 0.15) 0px 0px 0px 1px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 5vh;
+    width: 97.5%;
+    z-index: 0;
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #fff0f0;
+    border-radius: 16px;
+    background-color: #fafafa;
+}
+
+.search-inp {
+    background-color: transparent;
+    padding: 5px;
+    /* width: 25rem; */
+    border: none;
+    font-size: 11pt;
+    outline: none;
+}
+
+.search-logo {
+    width: 30px;
+}
+
+.filter-dropdown-container {
+    position: relative;
+}
+
+
+.module-drop-btn {
+    all: unset;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.modules-container {
+    top: 30px;
+    left: 38px;
+    z-index: 12;
+    width: 133px;
+    width: 155px;
+    padding: 4px 0px;
+    border-radius: 5px;
+    position: absolute;
+    background-color: #fff;
+    border: 1px solid #fff0f0;
+    box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+}
+
+.modules-container p {
+    font-size: 9pt;
+    text-align: center;
+    padding: 2px 0;
+    cursor: pointer;
+}
+
+.modules-container p:hover {
+    background-color: #fff0f0;
+    color: black;
+}
+
+.active-module-name {
+    color: whitesmoke;
+    background-color: #9F0EBC;
+}
+
+.date-picker-container {
+    top: 30px;
+    left: -2px;
+    z-index: 12;
+    width: 125px;
+    padding: 5px;
+    overflow: hidden;
+    position: absolute;
+    background-color: white;
+    box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+}
+
+.date-picker-container input {
+    width: 100%;
+    border: none;
+    outline: none;
+}
+
+.apply-clear-filter-container {
+    gap: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.apply-btn {
+    all: unset;
+    color: white;
+    cursor: pointer;
+    font-family: 9pt;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background-color: #9F0EBC;
+}
+
+.clear-filters-btn {
+    all: unset;
+    width: 23px;
+    padding: 3px;
+    height: 23px;
+    display: flex;
+    cursor: pointer;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    background-color: #fff0f0;
+}
+
+.clear-filters-btn svg {
+    fill: #9F0EBC;
+}
+
+
+.module-drop-btn input {
+    border: none;
+    display: none;
+    color: transparent;
+    background-color: transparent;
+    /* Keep the input hidden */
+}
+
+.date-picker-button {
+    /* Customize the button's background color */
+    cursor: pointer;
+    padding: 5px 10px;
+    border: 1px solid #ccc;
+    /* Customize the border style */
+    background-color: #f0f0f0;
+}
+
+/* ===========================================New Users List========================================== */
+.users-list-container {
+    overflow-y: auto;
+    height: calc(100vh - (9vh + 15px));
+}
+
+.user-list-item {
+    width: 97%;
+    display: flex;
+    margin-top: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    align-items: center;
+    border: 1px solid rgba(214, 214, 214, 1);
+    justify-content: space-between;
+}
+
+.prifile-image-container {
+    width: 25px;
+    height: 25px;
+    display: flex;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(214, 214, 214, 1);
+}
+
+.prifile-image-container svg {
+    font-size: 16px;
+}
+
+.user-name-container {
+    gap: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.user-click-btn {
+    all: unset;
+}
+
+.breadcrums {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 5px;
+}

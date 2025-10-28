@@ -1,0 +1,26 @@
+.main-container {
+    /* height: calc(89vh - (10px)); */
+    height: calc(100vh - (4vh + 5px));
+}
+
+
+.module {
+    all: unset;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+}
+
+.module p {
+    /* padding: 4px 25px; */
+    color: var(--global-black-to-white-color);
+    font-size: 10pt;
+}
+
+.active {
+    background-color: var(--global-white-to-gray-bg-color);
+}
+
+.normal {
+    background-color: transparent;
+}

@@ -1,0 +1,70 @@
+{
+  "name": "abfl-poc-react",
+  "homepage": "https://bot.rntsecops.com/ABFL-Intelligent-Assistant_UAT/",
+  "version": "0.1.0",
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "<rootDir>/src/__mocks__/react-router-dom.js"
+    }
+  },
+  "private": true,
+  "dependencies": {
+    "@testing-library/dom": "^10.4.1",
+    "ag-grid-react": "^32.3.3",
+    "aos": "^2.3.4",
+    "apexcharts": "^4.1.0",
+    "crypto-js": "^4.2.0",
+    "exceljs": "^4.4.0",
+    "file-saver": "^2.0.5",
+    "history": "^5.3.0",
+    "html2canvas": "^1.4.1",
+    "jest-canvas-mock": "^2.5.2",
+    "lottie-react": "^2.4.0",
+    "moment": "^2.30.1",
+    "react": "^18.3.1",
+    "react-apexcharts": "^1.6.0",
+    "react-copy-to-clipboard": "^5.1.0",
+    "react-debounce-input": "^3.3.0",
+    "react-dom": "^18.3.1",
+    "react-icons": "^5.3.0",
+    "react-modal": "^3.16.1",
+    "react-router-dom": "^7.0.1",
+    "react-scripts": "5.0.1",
+    "react-select": "^5.8.3",
+    "react-textarea-autosize": "^8.5.6",
+    "typewriter-effect": "^2.21.0",
+    "web-vitals": "^2.1.4",
+    "xlsx": "^0.18.5"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "jest": "^27.5.1",
+    "jest-fetch-mock": "^3.0.3"
+  }
+}

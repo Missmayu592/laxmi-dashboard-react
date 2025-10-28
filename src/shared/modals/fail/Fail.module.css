@@ -1,0 +1,133 @@
+
+.modal-main-container {
+    width: 320px;
+    height: 260px;
+    /* background: transparent linear-gradient(157deg, #FFFDFFFC 0%, #DFF9F5 100%) 0% 0% no-repeat padding-box; */
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.modal-main-container img {
+    width: 50px;
+}
+
+.header-container {
+    height: 37px;
+    padding: 0px 12px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    background: transparent;
+}
+
+.smiley-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+    color: white;
+}
+
+.close-container {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    outline: none;
+    border: none;
+}
+
+.close-container:hover {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    background: rgb(208, 206, 206);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.close-container svg {
+    font-size: 15pt;
+    fill: #777777;
+}
+
+.content-message-container {
+    /* margin: 0 0 10px 0; */
+    width: 80%;
+    margin: 0 auto 10px auto;
+}
+
+.message {
+    text-align: center;
+    padding: 0 10px;
+    font-size: 10pt;
+    margin: 10px 0;
+    font-weight: 600;
+}
+
+.ok-close-btn-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ok-close-btn-container-logout {
+    width: 65%;
+    margin: 0 auto 20px auto;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 10px;
+}
+
+.ok-close-btn-container-logout button {
+    padding: 8px 30px;
+    outline: none;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 10pt;
+}
+
+.ok-close-btn-container-logout .logoutYes {
+    border: 1px solid;
+    /* background: linear-gradient(180deg, #B600BD, #8A2BE2); */
+    background-color: #651FFB;
+    color: white;
+    font-weight: 600;
+
+}
+
+.ok-close-btn-container-logout .logoutNo {
+    border: 1px solid #8A2BE2;
+    background-color: transparent;
+    font-weight: 600;
+    color: #651FFB;
+}
+
+.ok-close-btn-container button {
+    background-color: #FCB71D;
+    padding: 5px 54px;
+    outline: none;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.logoutModal-submessage{
+    text-align: center;
+    color:#919191;
+    width: 80%;
+    display: flex;
+    margin: 0px auto;
+    font-size: 12px;
+}
