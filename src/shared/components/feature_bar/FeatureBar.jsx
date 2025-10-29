@@ -414,7 +414,7 @@ const FeatureBar = () => {
           )}
         </button>
 
-          <button data-testid="handleUser" className={`${isActive(paths.admin.archive) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
+          {/* <button data-testid="handleUser" className={`${isActive(paths.admin.archive) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
           onClick={() => navigate('/main/admin/users')}>
           {
             isActive(paths.admin.archive) ?
@@ -427,7 +427,7 @@ const FeatureBar = () => {
           {isActive(paths.admin.archive) && <span>
             <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
           </span>}
-        </button>
+        </button> */}
 
         {/* <button
           data-testid="handleAnalyze"

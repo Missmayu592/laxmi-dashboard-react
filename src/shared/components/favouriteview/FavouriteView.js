@@ -22,7 +22,30 @@ const FavouriteView = () => {
     // const { viewData } = useContext(contextData);
     const [showInsights, setShowInsights] = useState(false);
 
-console.log('viewData',viewData);
+    // Normalize data structure to handle both old and new API formats
+    const normalizeViewData = (data) => {
+        if (!data) return null;
+        
+        return {
+            chat_question: data.question || data.chat_question || '',
+            chat_answer_json: {
+                insights: data.visualization?.insights?.[0] || data.chat_answer_json?.insights || '',
+                expandable_insights: data.visualization?.insights?.[1] || data.chat_answer_json?.expandable_insights || '',
+                insight_title: data.chat_answer_json?.insight_title || 'Key Insights',
+                visualization_type: data.visualization?.type || data.chat_answer_json?.visualization_type || 'No Visualization',
+                chart_description: data.visualization?.reason || data.chat_answer_json?.chart_description || '',
+                data: data.visualization?.data || data.chat_answer_json?.data || data.data_preview,
+                data_description: data.response || data.chat_answer_json?.data_description || '',
+                message: data.response || data.chat_answer_json?.message || '',
+                multiLine: data.visualization?.multiLine || data.chat_answer_json?.multiLine || false
+            }
+        }
+    }
+
+    const normalizedData = normalizeViewData(viewData);
+
+    console.log('viewData', normalizedData);
+
     return (
         <div className={StylesView.viewDataMain}>
             <Show when={preference == "sidebar"}>
@@ -42,51 +65,28 @@ console.log('viewData',viewData);
 
             <div className={StylesView.viewDataSub}>
                 <div className={StylesView.viewQuestion} >
-                    {viewData?.chat_question}
-
+                    {normalizedData?.chat_question}
                 </div>
+
                 <div className={StylesView["insights-container"]}>
-                    {(viewData?.chat_answer_json?.insights && viewData?.chat_answer_json?.visualization_type !== "descriptive") && (
+                    {(normalizedData?.chat_answer_json?.insights && normalizedData?.chat_answer_json?.visualization_type !== "descriptive") && (
                         <>
                             <p
                                 className={StylesView['insights-title']}
-                                // onClick={() => setShowInsights(!showInsights)}
                                 style={{ cursor: "pointer" }}
                             >
                                 <span><RiSparkling2Line size={16} />&nbsp;</span>
-                                <span style={{fontWeight:"600"}}>{viewData?.chat_answer_json?.insight_title || ''} </span> 
-                                {/* <span style={{ marginLeft: "8px", marginTop: "5px" }}>
-                                                {!showInsights ? (
-                                                    <img title="Expand" style={{ width: "13px" }} src={expand_open} alt="" />
-                                                ) : (
-                                                    <img title="Expand" style={{ width: "13px" }} src={expand_close} alt="" />
-                                                )}
-                                            </span> */}
+                                <span style={{fontWeight:"600"}}>{normalizedData?.chat_answer_json?.insight_title || ''} </span> 
                             </p>
 
-                            {/* Remaining simple insights */}
-                            {/* <ul>
-                                                {item?.chat_answer_json?.insights
-                                                    ?.filter((_, i) => i !== 0) // Skip the first insight (already displayed in the title)
-                                                    .map((insight, index) => (
-                                                        <li key={index}>{insight}</li>
-                                                    ))}
-                                            </ul> */}
-                            <p>{viewData?.chat_answer_json?.insights}</p>
+                            <p>{normalizedData?.chat_answer_json?.insights}</p>
 
-
-                            {/* Expandable insights with smooth transition */}
                             <div
                                 className={`${StylesView['expandable-wrapper']} ${showInsights ? StylesView['open'] : ''}`}
                             >
-                                {/* <ul>
-                                                    {item?.chat_answer_json?.expandable_insights?.map((insight, index) => (
-                                                        <li key={index}>{insight}</li>
-                                                    ))}
-                                                </ul> */}
-                                <p>{viewData?.chat_answer_json?.expandable_insights}</p>
-
+                                <p>{normalizedData?.chat_answer_json?.expandable_insights}</p>
                             </div>
+
                             <div style={{ marginLeft: "-20px", marginBottom: "8px" }}>
                                 {!showInsights ? (
                                     <span className={StylesView['read_more']} onClick={() => setShowInsights(!showInsights)}>Read More...</span>
@@ -97,73 +97,80 @@ console.log('viewData',viewData);
                         </>
                     )}
                 </div>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "simple bar chart"} >
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
 
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "simple bar chart" || normalizedData?.chat_answer_json?.visualization_type === "bar"} >
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "550px" }}>
-                        <BarChart chartWidth={550} columnWidth={'30%'} bgWhite={true}  chartData={viewData?.chat_answer_json?.data} chartName={viewData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} download={false} />
+                        <BarChart chartWidth={550} columnWidth={'30%'} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} chartName={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} download={false} />
                     </div>
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "comparison bar chart"}>
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
 
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "comparison bar chart" || normalizedData?.chat_answer_json?.visualization_type === "comparison_bar"}>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "550px" }}>
-                        <BarChart chartWidth={550} columnWidth={'30%'} bgWhite={true} chartData={viewData?.chat_answer_json?.data} chartName={viewData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
+                        <BarChart chartWidth={550} columnWidth={'30%'} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} chartName={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
                     </div>
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "trend chart" && !viewData?.chat_answer_json?.multiLine}>
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
 
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "trend chart" && !normalizedData?.chat_answer_json?.multiLine}>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "530px" }}>
-                        <LineChart chartWidth={530} bgWhite={true} chartData={viewData?.chat_answer_json?.data} chartName={viewData?.chat_answer_json?.chart_description} dataLabels={false} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
+                        <LineChart chartWidth={530} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} chartName={normalizedData?.chat_answer_json?.chart_description} dataLabels={false} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
                     </div>
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "pie chart"}>
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
 
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "pie chart"|| normalizedData?.chat_answer_json?.visualization_type === "pie"}>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "560px" }}>
-                        <PieChart chartData={viewData?.chat_answer_json?.data} bgWhite={true} chartName={viewData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
+                        <PieChart chartData={normalizedData?.chat_answer_json?.data} bgWhite={true} chartName={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
                     </div>
                 </Show>
 
-                <Show when={viewData?.chat_answer_json?.visualization_type === "Stacked bar chart"}>
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
-
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "Stacked bar chart" || normalizedData?.chat_answer_json?.visualization_type === "stacked_bar"}>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "530px" }}>
-                        <DoubleStackBar chartWidth={530} columnWidth={'30%'} bgWhite={true} chartData={viewData?.chat_answer_json?.data} content={viewData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
+                        <DoubleStackBar chartWidth={530} columnWidth={'30%'} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} content={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
                     </div>
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "trend chart" && viewData?.chat_answer_json?.multiLine}>
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
 
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "trend chart" && normalizedData?.chat_answer_json?.multiLine}>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "530px" }}>
-                        <MultiLine chartWidth={530} bgWhite={true} chartData={viewData?.chat_answer_json?.data} content={viewData?.chat_answer_json?.chart_description} dataLabels={false} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
+                        <MultiLine chartWidth={530} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} content={normalizedData?.chat_answer_json?.chart_description} dataLabels={false} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
                     </div>
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "doughnut chart"}>
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
 
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "doughnut chart" || normalizedData?.chat_answer_json?.visualization_type === "doughnut"}>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "450px" }}>
-                        <DonutChart chartHeight={300} chartWidth={450} bgWhite={true} chartData={viewData?.chat_answer_json?.data} content={viewData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
+                        <DonutChart chartHeight={300} chartWidth={450} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} content={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
                     </div>
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "table"}>
-                    <div className={StylesView.chartTitle}>{viewData?.chat_answer_json?.chart_description}</div>
 
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "table" || normalizedData?.chat_answer_json?.visualization_type === null  }>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <TableChart
-                        chartData={viewData?.chat_answer_json?.data}
-                        chartDescription={viewData?.chat_answer_json?.chart_description}
-                        dataDescription={viewData?.chat_answer_json?.data_description}
+                        chartData={normalizedData?.chat_answer_json?.data}
+                        chartDescription={normalizedData?.chat_answer_json?.chart_description}
+                        dataDescription={normalizedData?.chat_answer_json?.data_description}
                     />
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "descriptive"}>
-                    <Descriptive fontWeight={'400'} width={'80%'} content={viewData?.chat_answer_json?.data_description} showIcon={true} />
+
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "descriptive"}>
+                    <Descriptive fontWeight={'400'} width={'80%'} content={normalizedData?.chat_answer_json?.data_description} showIcon={true} />
                 </Show>
-                <Show when={viewData?.chat_answer_json?.visualization_type === "No Visualization"}>
-                    <div className={Styles["chartDescription"]}>{viewData?.chat_answer_json?.message}</div>
+
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "gauge" || normalizedData?.chat_answer_json?.visualization_type === null }>
+                    <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
+                    <div className={StylesView.graphWrapper} style={{ width: "550px" }}>
+                        <BarChart chartWidth={550} columnWidth={'30%'} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} chartName={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} download={false} />
+                    </div>
+                </Show>
+
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "No Visualization"}>
+                    <div className={Styles["chartDescription"]}>{normalizedData?.chat_answer_json?.message}</div>
                 </Show>
             </div>
-
         </div>
     )
 }

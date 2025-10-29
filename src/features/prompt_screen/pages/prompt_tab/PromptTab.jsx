@@ -217,18 +217,18 @@ export const handleClickFavourite = async ({
   setFavouriteStars,
   onSuccess,
 }) => {
-  // setIsLoading(true);
+  setIsLoading(true);
   try {
+
+    console.log("ChatHistory_id->", item)
     const token = sessionStorage.getItem("token");
     const favouriteRespo = await fetchApi("POST", url.prompt.favourite, token, {
-      // chat_history_id: item?.chat_history_id,
-        ChatHistory_id: item?.chat_history_id,
+      "ChatHistory_id": item?.chat_history_id,
     });
-
     if (favouriteRespo.success) {
       setIsLoading(false);
       if (onSuccess) {
-         setIsLoading(false);
+        setIsLoading(false);
         onSuccess();
       }
     }
@@ -255,7 +255,8 @@ export const handleSubmiQuery = async (
   setLoaderState
 ) => {
   setAnswers((prevAnswers) => {
-    const key = `answerTab${allPaths[currentPath]}`;
+    // const key = `answerTab${allPaths[currentPath]}`;
+    const key = `answerTab${1}`;
     return {
       ...prevAnswers,
       [key]: [
@@ -281,7 +282,7 @@ export const handleSubmiQuery = async (
 
 export const handleClearChat = (setAnswers, allPaths, currentPath) => {
   setAnswers((prevAnswers) => {
-    const key = `answerTab${allPaths[currentPath]}`;
+    const key = `answerTab${1}`;
     return {
       ...prevAnswers,
       [key]: [],
@@ -337,7 +338,7 @@ export const fetchQueryResponse = async ({
     const responseQuestion =
       raw.question ?? raw.Question ?? bodyToSend.question;
     const new_chat_id = raw.new_chat_id ?? raw.newChatId ?? null;
-    const chat_history_id = raw.chat_history_id ?? raw.chatHistoryId ?? null;
+    const chat_history_id = raw.chat_history_id ?? raw.ChatHistory_id ?? null;
     const returned_query =
       raw.returned_query ?? raw.sql_query ?? raw.returnedQuery ?? "";
     const query_status = raw.query_status ?? raw.queryStatus ?? null;
@@ -455,7 +456,7 @@ export const fetchQueryResponse = async ({
           case "pie":
             return "pie chart";
           case "stacked_bar":
-            return "Stacked bar chart";
+            return "stacked_bar";
           case "doughnut":
             return "doughnut chart";
           case "table":
@@ -584,7 +585,7 @@ export const fetchQueryResponse = async ({
     console.error("Error in fetchQueryResponse:", error);
 
     setAnswers((prevAnswers) => {
-      const key = `answerTab${tabId}`;
+      const key = `answerTab${1}`;
       const prevData = { ...prevAnswers };
       const lastIndex = prevData[key]?.length - 1;
 
@@ -610,7 +611,7 @@ export const handleScrollBtn = (
   setScrollPosition
 ) => {
   let targetElement;
- 
+
   if (direction === "bottom") {
     // Scroll to bottom
     targetElement = document.getElementById("last-answer");
@@ -694,7 +695,7 @@ const PromptTab = () => {
   // ----------------------------------------------------------------Usable Constants----------------------------------------------------------------
   const currentPath = useLocation()?.pathname;
   const location = useLocation();
- 
+
   const userName = sessionStorage.getItem("userName");
   // Guard location.state which can be null when navigating directly or on page refresh
   const tabId = (parseInt(sessionStorage.getItem('tabId')))
@@ -725,6 +726,7 @@ const PromptTab = () => {
   };
 
   const currentTabAnswers = answers[`answerTab${allPaths[currentPath]}`] || [];
+  console.log("currentTabAnswers->", currentTabAnswers)
 
   const style = {
     width: "80px",
@@ -809,20 +811,19 @@ const PromptTab = () => {
             currentTabAnswers?.length === 0 && showDashboard
               ? "58vw"
               : currentTabAnswers?.length === 0 && !showDashboard
-              ? "47.8vw"
-              : "58vw",
+                ? "47.8vw"
+                : "58vw",
           left:
             currentTabAnswers?.length === 0 && showDashboard
               ? "5.2vw"
               : currentTabAnswers?.length === 0 && !showDashboard
-              ? "4.3vw"
-              : "5.2vw",
+                ? "4.3vw"
+                : "5.2vw",
         }}
-        className={`${Styles["recent-trending-container"]} ${
-          currentTabAnswers?.length === 0
-            ? Styles["top-recent-trending"]
-            : Styles["bottom-recent-trending"]
-        }`}
+        className={`${Styles["recent-trending-container"]} ${currentTabAnswers?.length === 0
+          ? Styles["top-recent-trending"]
+          : Styles["bottom-recent-trending"]
+          }`}
       >
         {questionsObj?.map((ques, index) => {
           const isExpanded = expandedSections[ques.key];
@@ -892,35 +893,33 @@ const PromptTab = () => {
   useEffect(() => {
     if (tabId) {
       sessionStorage.setItem("tabId", tabId);
-      
+
     }
   }, [tabId]);
 
   const getFavoritesList = async ({ empId, setfavoriteList }) => {
-    
-    try {
-debugger
-        const favouriteRespo = await fetchApi(
-            "POST",
-            url.favorites.favorite_chat,
-            false,
-             {"username":"PN1758" }
-        );
 
-        // if(favouriteRespo){
-        //    console.log("favouriteRespo filterData->", favouriteRespo);
-        // }
-        if (Array.isArray(favouriteRespo)) {
-            // const tabId = parseInt(sessionStorage.getItem("tabId"), 10);
-            // const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
-            setfavoriteList(favouriteRespo);
-            console.log("favouriteRespo filterData->", favouriteRespo);
-        } else {
-            setfavoriteList([]);
-        }
-    } catch (error) {
-        console.error("Error fetching favorites:", error);
+    try {
+
+      const favouriteRespo = await fetchApi(
+        "POST",
+        url.favorites.favorite_chat,
+        false,
+        { "username": "PN1758" }
+      );
+
+      
+      if (Array.isArray(favouriteRespo)) {
+        // const tabId = parseInt(sessionStorage.getItem("tabId"), 10);
+        // const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
+        setfavoriteList(favouriteRespo);
+        console.log("favouriteRespo filterData->", favouriteRespo);
+      } else {
         setfavoriteList([]);
+      }
+    } catch (error) {
+      console.error("Error fetching favorites:", error);
+      setfavoriteList([]);
     }
   };
 
@@ -1035,26 +1034,26 @@ debugger
 
 
   useEffect(() => {
-  const handleScroll = () => {
+    const handleScroll = () => {
+      const scrollContainer = document.querySelector(`.${Styles["prompt-scroll-container"]}`);
+      if (scrollContainer) {
+        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
+        const isAtBottom = scrollTop + clientHeight >= scrollHeight - 50;
+        const isAtTop = scrollTop < 50;
+        if (isAtBottom) {
+          setScrollPosition("bottom");
+        } else if (isAtTop) {
+          setScrollPosition("top");
+        }
+      }
+    };
+
     const scrollContainer = document.querySelector(`.${Styles["prompt-scroll-container"]}`);
     if (scrollContainer) {
-      const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
-      const isAtBottom = scrollTop + clientHeight >= scrollHeight - 50;
-      const isAtTop = scrollTop < 50;
-      if (isAtBottom) {
-        setScrollPosition("bottom");
-      } else if (isAtTop) {
-        setScrollPosition("top");
-      }
+      scrollContainer.addEventListener("scroll", handleScroll);
+      return () => scrollContainer.removeEventListener("scroll", handleScroll);
     }
-  };
- 
-  const scrollContainer = document.querySelector(`.${Styles["prompt-scroll-container"]}`);
-  if (scrollContainer) {
-    scrollContainer.addEventListener("scroll", handleScroll);
-    return () => scrollContainer.removeEventListener("scroll", handleScroll);
-  }
-}, [currentTabAnswers]);
+  }, [currentTabAnswers]);
 
 
   // -----------------------------------------------------------------------------JSX started-------------------------------------------------------
@@ -1119,11 +1118,13 @@ debugger
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
 
+          console.log("item->", item)
+
           return (
             <div
               className={Styles["answer-container"]}
               key={`${i} ${currentPath} answerTab${allPaths[currentPath]} ${item?.question} ${currentTabAnswers.length}`}
-               id={lastAnswer ? "last-answer" : ""}
+              id={lastAnswer ? "last-answer" : ""}
             >
               <div
                 style={{ position: "relative" }}
@@ -1134,9 +1135,9 @@ debugger
                   <Show
                     when={
                       item?.message ===
-                        "Failed to Visualize, Please refer Analyse for the details." ||
+                      "Failed to Visualize, Please refer Analyse for the details." ||
                       item?.message ===
-                        "Sorry, No data found for the requested query. Please try a different question."
+                      "Sorry, No data found for the requested query. Please try a different question."
                     }
                   >
                     <span
@@ -1190,7 +1191,7 @@ debugger
                 {item?.insights &&
                   item?.visualization_type !== "descriptive" &&
                   item?.message !==
-                    "Failed to Visualize, Please refer Analyse for the details." && (
+                  "Failed to Visualize, Please refer Analyse for the details." && (
                     <>
                       <p
                         className={Styles["insights-title"]}
@@ -1226,9 +1227,8 @@ debugger
                       {/* Expandable insights with smooth transition */}
                       <div
                         // className={`${Styles['expandable-wrapper']} ${showInsightsID == item?.item?.chat_history_id && showInsights ? Styles['open'] : ''}`}
-                        className={`${Styles["expandable-wrapper"]} ${
-                          expandedInsights[i] ? Styles["open"] : ""
-                        }`}
+                        className={`${Styles["expandable-wrapper"]} ${expandedInsights[i] ? Styles["open"] : ""
+                          }`}
                       >
                         {/* <ul>
                                                     {item.expandable_insights?.map((insight) => (
@@ -1417,7 +1417,7 @@ debugger
                 </div>
               </Show>
 
-              <Show when={item?.visualization_type === "Stacked bar chart"}>
+              <Show when={item?.visualization_type === "Stacked bar chart" || item?.visualization_type === "stacked_bar"}>
                 <div className={Styles["chartTitle"]}>
                   {/* {item?.chart_description} */}
                 </div>
@@ -1583,53 +1583,72 @@ debugger
                   {item?.message}
                 </div>
               </Show>
-              <Show
+              {/* <Show
                 when={
-                  item?.chat_history_id &&
-                  item?.message !==
-                    "Failed to Visualize, Please refer Analyse for the details."
+                 
                 }
+              > */}
+              {/* Toolbar - Only show AFTER answer is received */}
+              <div
+                className={`${Styles["toolbar-container"]} ${loading && lastAnswer ? Styles["toolbarHidden"] : ""
+                  }`}
+                style={{
+                  display: loading && lastAnswer ? "none" : "flex"
+                }}
               >
-                {/* <div className={`${Styles["toolbar-container"]} ${loading ? Styles["toolbarHidden"] : ""}`}
-                                    >
-                                        <button
-                                            title='Favorite'
-                                            className={Styles['favourite-btn']}
-                                            onClick={() =>
-                                                handleClickFavourite({
-                                                    item,
-                                                    fetchApi,
-                                                    url,
-                                                    setIsLoading,
-                                                    setFavouriteStars,
-                                                })
-                                            }
-                                        >
-                                            {favouriteStars[item.chat_history_id] ? <img src={fillStar} alt='star' style={{ height: '14px' }} /> : <img src={starIcon} alt='star' style={{ height: '14px' }} />}
-                                        </button>
+                <button
+                  title='Favorite'
+                  className={Styles['favourite-btn']}
+                  onClick={() =>
+                    handleClickFavourite({
+                      item,
+                      fetchApi,
+                      url,
+                      setIsLoading,
+                      setFavouriteStars,
+                    })
+                  }
+                >
+                  
+                  {favouriteStars[item.chat_history_id || item.ChatHistory_id] ? (
+                    <img src={fillStar} alt='star' style={{ height: '14px' }} />
+                  ) : (
+                    <img src={starIcon} alt='star' style={{ height: '14px' }} />
+                  )}
+                </button>
 
-                                        <CopyToClipboard
-                                            text={`
-                                                    ${item?.insights?.map((insight, index) => (
-                                                `${insight}${index < item?.insights?.length - 1 ? '\n' : ''}`
-                                            )).join('')}\n${item?.expandable_insights?.map((expandableInsight, index) => (
-                                                `${expandableInsight}${index < item?.expandable_insights?.length - 1 ? '\n' : ''}`
-                                            )).join('')}
-                                                `}
-                                            onCopy={() => handleCopy(setCopied, i, 'response')}
-                                        >
+                <CopyToClipboard
+                  text={`
+      ${item?.insights?.map((insight, index) => (
+                    `${insight}${index < item?.insights?.length - 1 ? '\n' : ''}`
+                  )).join('')}\n${item?.expandable_insights?.map((expandableInsight, index) => (
+                    `${expandableInsight}${index < item?.expandable_insights?.length - 1 ? '\n' : ''}`
+                  )).join('')}
+    `}
+                  onCopy={() => handleCopy(setCopied, i, 'response')}
+                >
+                  {copid.copiedIndex == i && copid.isClicked ? (
+                    <MdOutlineCheck size={14} fill='#000' className={Styles['response-icon']} style={{ padding: '0px' }} />
+                  ) : (
+                    <img
+                      title='Copy'
+                      alt='copy'
+                      src={copyIcon}
+                      style={{ cursor: 'pointer', height: '15px' }}
+                    />
+                  )}
+                </CopyToClipboard>
 
-                                            {
-                                                copid.copiedIndex == i && copid.isClicked ? <MdOutlineCheck size={14} fill='#000' className={Styles['response-icon']} style={{ padding: '0px' }} /> :
-                                                    <img title='Copy' alt='copy' src={copyIcon} text={item?.question} onCopy={() => handleCopy(setCopied, i, 'response')}
-                                                        style={{ cursor: 'pointer', color: copid.isClicked && "#000", height: '15px' }}
-                                                    />
-                                            }
-                                        </CopyToClipboard>
-                                        <img src={refreshIcon} alt='refresh' style={{ height: "14px" }} title='Retry Question' onClick={() => submitQuery(item?.question)} />
-                                    </div> */}
+                <img
+                  src={refreshIcon}
+                  alt='refresh'
+                  style={{ height: "14px", cursor: 'pointer' }}
+                  title='Retry Question'
+                  onClick={() => submitQuery(item?.question)}
+                />
+              </div>
 
-                <div
+              {/* <div
                   className={Styles["toolbar-container"]}
                   id={lastAnswer ? "last-answer" : ""}
                 >
@@ -1669,7 +1688,7 @@ debugger
                     </span>
                   </button>
 
-                  {/* Copy to Clipboard....... */}
+                 
                   <CopyToClipboard
                     text={`${item?.insight_title}  :\n${item?.insights}\n${item?.expandable_insights}`}
                     onCopy={() => handleCopy(setCopied, i, "response")}
@@ -1710,8 +1729,8 @@ debugger
                     <TbRefresh size={16} color="rgb(134 134 134)" />
                     <span className={Styles["tooltip"]}>Rehit</span>
                   </span>
-                </div>
-              </Show>
+                </div> */}
+              {/* </Show> */}
             </div>
           );
         })}
@@ -1722,7 +1741,7 @@ debugger
               style={{
                 display:
                   currentTabAnswers.length == 0 ||
-                  (currentTabAnswers.length <= 1 && !loading)
+                    (currentTabAnswers.length <= 1 && !loading)
                     ? "none"
                     : "block",
                 width: "80px",
@@ -1794,28 +1813,28 @@ debugger
             ansLength={currentTabAnswers.length}
           />
           <button
-  data-testid="scroll_btn"
-  className={Styles["scroll-button-container"]}
-  onClick={() => {
-    if (scrollPosition === "top") {
-      handleScrollBtn("bottom", scrollPosition, setScrollPosition);
-    } else {
-      handleScrollBtn("top", scrollPosition, setScrollPosition);
-    }
-  }}
->
-  {scrollPosition === "top" ? (
-<MdKeyboardDoubleArrowDown
-      fill="rgba(104, 35, 251, 1)"
-      size={17}
-    />
-  ) : (
-<MdKeyboardDoubleArrowUp fill="rgba(104, 35, 251, 1)" size={17} />
-  )}
-<p className={Styles["scroll-hover-title"]}>
-    {scrollPosition === "top" ? "Scroll Down" : "Scroll Up"}
-</p>
-</button>
+            data-testid="scroll_btn"
+            className={Styles["scroll-button-container"]}
+            onClick={() => {
+              if (scrollPosition === "top") {
+                handleScrollBtn("bottom", scrollPosition, setScrollPosition);
+              } else {
+                handleScrollBtn("top", scrollPosition, setScrollPosition);
+              }
+            }}
+          >
+            {scrollPosition === "top" ? (
+              <MdKeyboardDoubleArrowDown
+                fill="rgba(104, 35, 251, 1)"
+                size={17}
+              />
+            ) : (
+              <MdKeyboardDoubleArrowUp fill="rgba(104, 35, 251, 1)" size={17} />
+            )}
+            <p className={Styles["scroll-hover-title"]}>
+              {scrollPosition === "top" ? "Scroll Down" : "Scroll Up"}
+            </p>
+          </button>
           <img src="" alt="" />
         </div>
       </Show>
