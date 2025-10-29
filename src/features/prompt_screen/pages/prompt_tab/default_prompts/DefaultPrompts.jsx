@@ -32,6 +32,80 @@ export const handleCloseAfterSuccess = (setOpenModal) => {
 };
 
 
+// export const fetchAllQuestions = async ({
+//     setLoading,
+//     setDefaultData,
+//     fetchApi,
+//     url,
+//     path,
+//     defaultData,
+//     actBody,
+//     moduleNames,
+// }) => {
+//     setLoading(true);
+//     const token = sessionStorage.getItem('token');
+//     const currentTab = sessionStorage.getItem("tabId");
+//     const empId = sessionStorage.getItem('user_id');
+
+//     try {
+//         const urlParam = url.prompt.getAllQuestions
+//             .replace('tabId', currentTab)
+//             .replace('empId', empId);
+
+//         const apiResponse = await fetchApi("GET", urlParam, token);
+
+//         if (apiResponse?.status && apiResponse?.data && Array.isArray(apiResponse.data) && apiResponse.data.length > 0) {
+//             const queries = apiResponse.data
+//                 .map(item => ({
+//                     question_id: item.question_id,
+//                     question: item.question
+//                 }))
+//                 .sort((a, b) => b.question_id - a.question_id);
+
+//             setDefaultData(prevData => ({
+//                 ...prevData,
+//                 queries: queries
+//             }));
+
+//             fetchApi("POST", url.logs.logActivity, false, {
+//                 ...actBody,
+//                 emp_id: empId,
+//                 activity_type: `Questions fetched successfully in ${moduleNames[path]}.`,
+//                 activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+//             });
+//         } else {
+
+//             setDefaultData(prevData => ({
+//                 ...prevData,
+//                 queries: []
+//             }));
+
+//             fetchApi("POST", url.logs.logActivity, false, {
+//                 ...actBody,
+//                 emp_id: empId,
+//                 activity_type: `No questions found in ${moduleNames[path]}.`,
+//                 activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+//             });
+//         }
+//     } catch (error) {
+//         setDefaultData(prevData => ({
+//             ...prevData,
+//             queries: []
+//         }));
+
+//         fetchApi("POST", url.logs.logActivity, false, {
+//             ...actBody,
+//             emp_id: empId,
+//             activity_type: `Failed to fetch questions in ${moduleNames[path]}: ${error.message || error}`,
+//             activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+//         });
+//     } finally {
+//         setLoading(false);
+//     }
+// };
+
+
+
 export const fetchAllQuestions = async ({
     setLoading,
     setDefaultData,
@@ -47,6 +121,34 @@ export const fetchAllQuestions = async ({
     const currentTab = sessionStorage.getItem("tabId");
     const empId = sessionStorage.getItem('user_id');
 
+    // Hardcoded questions to add
+    const hardcodedQuestions = [
+        {
+            question_id: 200,
+            question: "Show contribution of each billing type to the overall total value."
+        },
+        {
+            question_id: 201,
+            question: "How many clients does each Sales Manager handle?"
+        },
+        {
+            question_id: 202,
+            question: "Who are the top 3 Sales Managers based on contribution value?"
+        },
+        {
+            question_id: 203,
+            question: "Give me number of sales and failed sales of each manager"
+        },
+        {
+            question_id: 204,
+            question: "Compare number of sales and faled sales of each manager"
+        },
+        {
+            question_id: 205,
+            question: "Compare contribution per KG by region."
+        }
+    ];
+
     try {
         const urlParam = url.prompt.getAllQuestions
             .replace('tabId', currentTab)
@@ -55,16 +157,19 @@ export const fetchAllQuestions = async ({
         const apiResponse = await fetchApi("GET", urlParam, token);
 
         if (apiResponse?.status && apiResponse?.data && Array.isArray(apiResponse.data) && apiResponse.data.length > 0) {
-            const queries = apiResponse.data
+            const apiQueries = apiResponse.data
                 .map(item => ({
                     question_id: item.question_id,
                     question: item.question
                 }))
                 .sort((a, b) => b.question_id - a.question_id);
 
+            // Combine API queries with hardcoded questions
+            const combinedQueries = [...apiQueries, ...hardcodedQuestions];
+
             setDefaultData(prevData => ({
                 ...prevData,
-                queries: queries
+                queries: combinedQueries
             }));
 
             fetchApi("POST", url.logs.logActivity, false, {
@@ -75,35 +180,36 @@ export const fetchAllQuestions = async ({
             });
         } else {
 
+            // Use only hardcoded questions if API returns no data
             setDefaultData(prevData => ({
                 ...prevData,
-                queries: []
+                queries: hardcodedQuestions
             }));
 
             fetchApi("POST", url.logs.logActivity, false, {
                 ...actBody,
                 emp_id: empId,
-                activity_type: `No questions found in ${moduleNames[path]}.`,
+                activity_type: `No questions found in ${moduleNames[path]}. Using default questions.`,
                 activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
             });
         }
     } catch (error) {
+        // Use hardcoded questions as fallback on error
         setDefaultData(prevData => ({
             ...prevData,
-            queries: []
+            queries: hardcodedQuestions
         }));
 
         fetchApi("POST", url.logs.logActivity, false, {
             ...actBody,
             emp_id: empId,
-            activity_type: `Failed to fetch questions in ${moduleNames[path]}: ${error.message || error}`,
+            activity_type: `Failed to fetch questions in ${moduleNames[path]}: ${error.message || error}. Using default questions.`,
             activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
         });
     } finally {
         setLoading(false);
     }
 };
-
 export const fetchDefaultData = async ({
     setLoading,
     setDefaultData,
@@ -573,7 +679,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         queryObj.question
                     )}
                 </div>
-                <div className={Styles['query-card-edits']}>
+                {/* <div className={Styles['query-card-edits']}>
                     {isEditing ? (
                         <>
                             <p
@@ -612,7 +718,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                             </p>
                         </>
                     )}
-                </div>
+                </div> */}
             </div>
         );
     };

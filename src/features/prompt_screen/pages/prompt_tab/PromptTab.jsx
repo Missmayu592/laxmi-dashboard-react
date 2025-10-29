@@ -1077,8 +1077,8 @@ const PromptTab = () => {
 
   const LoaderMsg1 = [
     "Your request is being received and queued for analysis...",
-    "We’re analyzing the loan data to extract insights...",
-    "Processing the loan information for visualization...",
+    "We’re analyzing the sale data to extract insights...",
+    "Processing the sale information for visualization...",
     "Visualizations are being generated and will be displayed soon...",
   ];
 
@@ -1267,7 +1267,7 @@ const PromptTab = () => {
 
   useEffect(() => {
     getFavoritesList({ empId, setfavoriteList });
-  }, [currentPath]);
+  }, [empId]);
 
   useEffect(() => {
     setMinHeightForChartElements();
@@ -1478,9 +1478,9 @@ const PromptTab = () => {
           </div>
         </Show>
 
-        {/* <DefaultPrompts
+        <DefaultPrompts
                     showDashboard={showDashboard} handleSubmiQuery={submitQuery} loadingState={loading} refreshQueries={refreshQueries}
-                /> */}
+                />
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
