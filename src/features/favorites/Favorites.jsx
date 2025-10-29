@@ -15,19 +15,18 @@ export const getFavorites = async ({ empId, setIsLoading, setFavList, setFiltere
 
     console.log("Fetching favorites for:", empId);
     try {
-        
-
         setIsLoading(true);
+        const username = sessionStorage.getItem("userName")
         const favouriteRespo = await fetchApi(
             "POST",
             url.favorites.favorite_chat,
             // sessionStorage.getItem("token"),
             false,
-            { username: "PN1758" }
+            { username: username }
         );
 
         console.log("favouriteRespo", favouriteRespo);
-     
+
         if (Array.isArray(favouriteRespo)) {
             setIsLoading(false);
             // const tabId = parseInt(sessionStorage.getItem("tabId"), 10); // Convert to number
@@ -67,38 +66,38 @@ export const handleSearch = ({ value, favList, setFilteredFavList, setSearchQuer
 };
 
 export const handleClickFavourite = async ({
-  item,
-  fetchApi,
-  url,
-  token,
-  setIsFavorite,
-  getFavorites,
-  empId,
-  setIsLoading,
-  setFavList,
-  setFilteredFavList,
+    item,
+    fetchApi,
+    url,
+    token,
+    setIsFavorite,
+    getFavorites,
+    empId,
+    setIsLoading,
+    setFavList,
+    setFilteredFavList,
 }) => {
-  try {
-    
-    setIsLoading(true);
+    try {
 
-    console.log("Sending favourite body:", {
-      chat_history_id: item,
-    });
+        setIsLoading(true);
 
-    const response = await fetchApi("POST", url.prompt.favourite, token, {
-      "ChatHistory_id": item?.ChatHistory_id,
-    });
+        console.log("Sending favourite body:", {
+            chat_history_id: item,
+        });
 
-    console.log("Favourite API Response:", response);
+        const response = await fetchApi("POST", url.prompt.favourite, token, {
+            "ChatHistory_id": item?.ChatHistory_id,
+        });
 
-    setIsLoading(false);
-    setIsFavorite((prev) => !prev);
-    getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
-  } catch (error) {
-    setIsLoading(false);
-    console.error("Error updating favorite:", error);
-  }
+        console.log("Favourite API Response:", response);
+
+        setIsLoading(false);
+        setIsFavorite((prev) => !prev);
+        getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
+    } catch (error) {
+        setIsLoading(false);
+        console.error("Error updating favorite:", error);
+    }
 };
 
 

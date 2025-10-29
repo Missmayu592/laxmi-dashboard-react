@@ -290,6 +290,8 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
     };
   });
 };
+
+
 // export const fetchQueryResponse = async ({
 //   question,
 //   hitQuestion,
@@ -314,17 +316,28 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //   tabId,
 // }) => {
 //   const chatIdKey = `chat_id_${tabId}`;
+//   const sessionIdKey = `session_id_${tabId}`; // NEW: Session ID storage key
 
-//   const name = sessionStorage.getItem("userName")
+//   const name = sessionStorage.getItem("userName");
+
+//   // NEW: Determine session_id based on conversation state
+//   let currentSessionId = null;
+//   const storedSessionId = sessionStorage.getItem(sessionIdKey);
+
+//   // If this is not the first question in the conversation, use the stored session_id
+//   if (storedSessionId) {
+//     currentSessionId = storedSessionId;
+//   }
+
 //   const bodyToSend = {
 //     question: hitQuestion?.queryToHit || promptText,
 //     username: name,
-//     session_id: null
-//     };
+//     session_id: currentSessionId, // null for first question, new_chat_id for subsequent
+//   };
 
 //   setPromptText("");
 //   setLoading(true);
-//   const tabId2 = sessionStorage.getItem("tabId")
+//   const tabId2 = sessionStorage.getItem("tabId");
 
 //   try {
 //     const response = await fetchApi(
@@ -345,7 +358,7 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //       raw.returned_query ?? raw.sql_query ?? raw.returnedQuery ?? "";
 //     const query_status = raw.query_status ?? raw.queryStatus ?? null;
 //     const visualization = raw.visualization ?? null;
-//     const visualization_status = raw.visualization_status ?? null
+//     const visualization_status = raw.visualization_status ?? null;
 
 //     // Handle response text - can be array or string
 //     let responseText = [];
@@ -354,7 +367,6 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //     } else if (raw.response_text && Array.isArray(raw.response_text)) {
 //       responseText = raw.response_text;
 //     } else if (raw.response) {
-//       // If response is a string, create an array with chart_description
 //       responseText = [
 //         {
 //           chart_description:
@@ -370,7 +382,13 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //     // Get first response object safely
 //     const firstResp = responseText.length > 0 ? responseText[0] : {};
 
-//     // Set new chat ID
+//     // NEW: Store the new_chat_id as session_id for the next request
+//     if (new_chat_id) {
+//       sessionStorage.setItem(sessionIdKey, new_chat_id);
+//       setSessionId(new_chat_id); // Update state if needed
+//     }
+
+//     // Set new chat ID (keep existing logic)
 //     setNewChatId(new_chat_id);
 //     if (new_chat_id) sessionStorage.setItem(chatIdKey, new_chat_id);
 
@@ -399,15 +417,13 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //         raw.data_preview ??
 //         [];
 
-//       // Normalize data rows so chart code doesn't call string methods on undefined/null
+//       // Normalize data rows
 //       const normalizeData = (arr) => {
 //         if (!Array.isArray(arr)) return [];
 //         return arr.map((row) => {
-//           // If row is null/primitive, wrap into an object
 //           if (row == null) return { value: "" };
 //           if (typeof row !== "object") return { value: row };
 
-//           // If row is an array (CSV-like), convert to object with colN keys
 //           if (Array.isArray(row)) {
 //             const obj = {};
 //             row.forEach((cell, idx) => {
@@ -503,11 +519,10 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //             chart_description ||
 //             (typeof raw.response === "string" ? raw.response : ""),
 //           chat_history_id,
-//           visualization_status: firstResp.visualization_status
+//           visualization_status: firstResp.visualization_status,
 //         };
 
 //         if (!prevData[key]) prevData[key] = [];
-//         // Ensure we're updating the correct index
 //         const lastIndex = prevData[key].length - 1;
 //         if (lastIndex >= 0) {
 //           prevData[key][lastIndex] = newItem;
@@ -540,7 +555,6 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //       setLoading(false);
 //       setLoaderState(false);
 //     } else if (!Success && responseText.length > 0 && firstResp.message) {
-//       // Handle error response with message
 //       setAnswers((prevAnswers) => {
 //         const key = `answerTab${1}`;
 //         const prevData = { ...prevAnswers };
@@ -563,7 +577,6 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //       setLoading(false);
 //       setLoaderState(false);
 //     } else {
-//       // No valid data found
 //       setAnswers((prevAnswers) => {
 //         const key = `answerTab${1}`;
 //         const prevData = { ...prevAnswers };
@@ -607,8 +620,6 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 //   }
 // };
 
-
-
 export const fetchQueryResponse = async ({
   question,
   hitQuestion,
@@ -633,15 +644,14 @@ export const fetchQueryResponse = async ({
   tabId,
 }) => {
   const chatIdKey = `chat_id_${tabId}`;
-  const sessionIdKey = `session_id_${tabId}`; // NEW: Session ID storage key
+  const sessionIdKey = `session_id_${tabId}`;
+  const historyIdKey = `history_id_${tabId}`; // ADD: Storage key for chat history ID
 
   const name = sessionStorage.getItem("userName");
 
-  // NEW: Determine session_id based on conversation state
   let currentSessionId = null;
   const storedSessionId = sessionStorage.getItem(sessionIdKey);
 
-  // If this is not the first question in the conversation, use the stored session_id
   if (storedSessionId) {
     currentSessionId = storedSessionId;
   }
@@ -649,7 +659,7 @@ export const fetchQueryResponse = async ({
   const bodyToSend = {
     question: hitQuestion?.queryToHit || promptText,
     username: name,
-    session_id: currentSessionId, // null for first question, new_chat_id for subsequent
+    session_id: currentSessionId,
   };
 
   setPromptText("");
@@ -664,7 +674,6 @@ export const fetchQueryResponse = async ({
       bodyToSend
     );
 
-    // Normalize response to support multiple API shapes
     const raw = response || {};
     const Success = raw.Success ?? raw.success ?? false;
     const responseQuestion =
@@ -677,7 +686,6 @@ export const fetchQueryResponse = async ({
     const visualization = raw.visualization ?? null;
     const visualization_status = raw.visualization_status ?? null;
 
-    // Handle response text - can be array or string
     let responseText = [];
     if (raw.responseText && Array.isArray(raw.responseText)) {
       responseText = raw.responseText;
@@ -693,28 +701,26 @@ export const fetchQueryResponse = async ({
       ];
     }
 
-    // Extract data from multiple possible locations
     const answer = raw.answer ?? raw.data_preview ?? raw.dataPreview ?? null;
-
-    // Get first response object safely
     const firstResp = responseText.length > 0 ? responseText[0] : {};
 
-    // NEW: Store the new_chat_id as session_id for the next request
+    // FIXED: Store both session ID and history ID
     if (new_chat_id) {
       sessionStorage.setItem(sessionIdKey, new_chat_id);
-      setSessionId(new_chat_id); // Update state if needed
+      setSessionId(new_chat_id);
     }
 
-    // Set new chat ID (keep existing logic)
+    if (chat_history_id) {
+      sessionStorage.setItem(historyIdKey, chat_history_id);
+    }
+
     setNewChatId(new_chat_id);
     if (new_chat_id) sessionStorage.setItem(chatIdKey, new_chat_id);
 
-    // Check if we have valid data to display
     const hasValidData =
       Success && (responseText.length > 0 || answer || raw.data_preview);
 
     if (hasValidData) {
-      // Extract and define all needed variables BEFORE using them
       const chart_description =
         firstResp.chart_description ??
         firstResp.description ??
@@ -726,7 +732,6 @@ export const fetchQueryResponse = async ({
         firstResp.description ??
         "";
 
-      // Prepare raw data from possible fields
       const rawData =
         firstResp.data ??
         firstResp.data_preview ??
@@ -734,7 +739,6 @@ export const fetchQueryResponse = async ({
         raw.data_preview ??
         [];
 
-      // Normalize data rows
       const normalizeData = (arr) => {
         if (!Array.isArray(arr)) return [];
         return arr.map((row) => {
@@ -801,7 +805,6 @@ export const fetchQueryResponse = async ({
         }
       };
 
-      // Safe visualization type mapping
       let visualizationType = "descriptive";
       try {
         visualizationType = mapVizType(
@@ -835,7 +838,7 @@ export const fetchQueryResponse = async ({
             data_description ||
             chart_description ||
             (typeof raw.response === "string" ? raw.response : ""),
-          chat_history_id,
+          chat_history_id, // FIXED: Ensure it's set from response
           visualization_status: firstResp.visualization_status,
         };
 
@@ -864,6 +867,7 @@ export const fetchQueryResponse = async ({
                 (typeof raw.response === "string" ? raw.response : ""),
               query_status,
               visualization: visualization_status,
+              chat_history_id, // FIXED: Also store in analyze data
             },
           ],
         };
@@ -885,7 +889,7 @@ export const fetchQueryResponse = async ({
             question: responseQuestion,
             insights: [],
             expandable_insights: [],
-            chat_history_id,
+            chat_history_id, // FIXED: Include here too
           };
         }
         return prevData;
@@ -905,6 +909,7 @@ export const fetchQueryResponse = async ({
             message:
               "Sorry, No data found for the requested query. Please try a different question.",
             question: responseQuestion,
+            chat_history_id, // FIXED: Include here too
           };
         }
         return prevData;
@@ -936,6 +941,7 @@ export const fetchQueryResponse = async ({
     setLoaderState(false);
   }
 };
+
 export const handleScrollBtn = (
   direction,
   scrollPosition,

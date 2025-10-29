@@ -57,12 +57,10 @@ export const handleNewChat = async ({
 export const fetchHistory = async (fetchApi, url, allPaths, path, tabId, setHistory) => {
     const token = sessionStorage.getItem('token');
     const emp = sessionStorage.getItem("userId");
+    const username = sessionStorage.getItem("userName")
     const bodytoSend = {
-        // "emp_id": emp,
-        // "tab_id": allPaths[path] || tabId
-
         "dataset_id": tabId,
-        "username": "PN1758"
+        "username": username
     };
     try {
         const response = await fetchApi("POST", url?.history.getpastHistory, token, bodytoSend);
