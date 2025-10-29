@@ -12,34 +12,28 @@ import { useNavigate } from "react-router-dom";
 import Loader from "../../shared/components/loader/Loader";
 
 export const getFavorites = async ({ empId, setIsLoading, setFavList, setFilteredFavList }) => {
-   
+
     console.log("Fetching favorites for:", empId);
     try {
-        debugger
         
-         setIsLoading(true);
+
+        setIsLoading(true);
         const favouriteRespo = await fetchApi(
             "POST",
             url.favorites.favorite_chat,
             // sessionStorage.getItem("token"),
             false,
-            {username:"PN1758" }
+            { username: "PN1758" }
         );
 
         console.log("favouriteRespo", favouriteRespo);
-        // if(favouriteRespo.success){
-
-        //     setIsLoading(false)
-        // }else{
-        //     setIsLoading(false)
-        // }
-
+     
         if (Array.isArray(favouriteRespo)) {
             setIsLoading(false);
             // const tabId = parseInt(sessionStorage.getItem("tabId"), 10); // Convert to number
             // const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
             setFilteredFavList(favouriteRespo);
-            console.log("filteredFavList->",favouriteRespo)
+            console.log("filteredFavList->", favouriteRespo)
         } else {
             setIsLoading(false);
             setFavList([]);
@@ -73,28 +67,40 @@ export const handleSearch = ({ value, favList, setFilteredFavList, setSearchQuer
 };
 
 export const handleClickFavourite = async ({
-    item,
-    fetchApi,
-    url,
-    token,
-    setIsFavorite,
-    getFavorites,
-    empId, setIsLoading, setFavList, setFilteredFavList
+  item,
+  fetchApi,
+  url,
+  token,
+  setIsFavorite,
+  getFavorites,
+  empId,
+  setIsLoading,
+  setFavList,
+  setFilteredFavList,
 }) => {
-    const chat_history_id = { chat_history_id: item.chat_history_id };
-    try {
-        setIsLoading(true);
-        const UnfavoriteResp = await fetchApi("POST", url.prompt.favourite, token, chat_history_id);
-        if (UnfavoriteResp) {
-            setIsLoading(false)
-        }
-        setIsFavorite((prev) => !prev);
-        getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
-    } catch (error) {
-        setIsLoading(false)
-        console.error("Error updating favorite:", error);
-    }
+  try {
+    
+    setIsLoading(true);
+
+    console.log("Sending favourite body:", {
+      chat_history_id: item,
+    });
+
+    const response = await fetchApi("POST", url.prompt.favourite, token, {
+      "ChatHistory_id": item?.ChatHistory_id,
+    });
+
+    console.log("Favourite API Response:", response);
+
+    setIsLoading(false);
+    setIsFavorite((prev) => !prev);
+    getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
+  } catch (error) {
+    setIsLoading(false);
+    console.error("Error updating favorite:", error);
+  }
 };
+
 
 
 export const getBackPathFromHash = (hash, currentPaths, navigateToPaths) => {
@@ -153,7 +159,7 @@ const Favorites = () => {
 
     useEffect(() => {
         // if (empId) {
-            getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
+        getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
         // }
     }, []);
 
@@ -165,9 +171,9 @@ const Favorites = () => {
 
     return (
         <div className={styles["main-container"]}>
-           <div className={styles["backWrapper"]}>
+            <div className={styles["backWrapper"]}>
                 <div className={styles["breadcrums"]}>
-                    <button style={{ all: 'unset', cursor: 'pointer',width:'130px',color:'#9A9A9A'}} onClick={() => navigate(currentBackPath())}>Favorites &gt; Users</button>
+                    <button style={{ all: 'unset', cursor: 'pointer', width: '130px', color: '#9A9A9A' }} onClick={() => navigate(currentBackPath())}>Favorites &gt; Users</button>
                     <h1 style={{ fontSize: "18px", marginBottom: "3px" }}>Favorites</h1>
                 </div>
             </div>
