@@ -219,10 +219,10 @@ export const handleClickFavourite = async ({
 }) => {
   setIsLoading(true);
   try {
-
+    debugger
     console.log("ChatHistory_id->", item)
     const token = sessionStorage.getItem("token");
-    const favouriteRespo = await fetchApi("POST", url.prompt.favourite, token, {
+    const favouriteRespo = await fetchApi("POST", url.prompt.favourite, false, {
       "ChatHistory_id": item?.chat_history_id,
     });
     if (favouriteRespo.success) {
@@ -232,6 +232,7 @@ export const handleClickFavourite = async ({
         onSuccess();
       }
     }
+
 
     setFavouriteStars((prev) => ({
       ...prev,
@@ -992,6 +993,7 @@ const PromptTab = () => {
   const [currentMessage, setCurrentMessage] = useState("");
   const [sessionId, setSessionId] = useState(null);
   const [refreshQueries, setRefreshQueries] = useState(false);
+
   const [hitQuestion, setHitQuestion] = useState({
     clicked: false,
     queryToHit: "",
@@ -1278,20 +1280,45 @@ const PromptTab = () => {
     setisRefreshed(false);
   }, [allPaths[currentPath], isRefreshed]);
 
+  // useEffect(() => {
+  //   const currentTabAnswers =
+  //     answers[`answerTab${allPaths[currentPath]}`] || [];
+
+  //   const matchedFavorites = {};
+
+  //   currentTabAnswers.forEach((item) => {
+  //     if (item?.chat_history_id) {
+  //       const isFavorite = favoriteList.some(
+  //         (fav) =>
+  //           Number(fav?.chat_history_id) === Number(item?.chat_history_id)
+  //       );
+
+  //       matchedFavorites[item.chat_history_id] = isFavorite;
+  //     }
+  //   });
+
+  //   setFavouriteStars(matchedFavorites);
+  // }, [answers, favoriteList, currentPath]);
+
   useEffect(() => {
-    const currentTabAnswers =
-      answers[`answerTab${allPaths[currentPath]}`] || [];
+    const currentTabAnswers = answers[`answerTab${allPaths[currentPath]}`] || [];
 
     const matchedFavorites = {};
 
-    currentTabAnswers.forEach((item) => {
+    currentTabAnswers.forEach((item, index) => {
+      // Use index as fallback key if chat_history_id is null
+      const key = item?.chat_history_id ?? `temp_${index}`;
+
       if (item?.chat_history_id) {
         const isFavorite = favoriteList.some(
           (fav) =>
             Number(fav?.chat_history_id) === Number(item?.chat_history_id)
         );
 
-        matchedFavorites[item.chat_history_id] = isFavorite;
+        matchedFavorites[key] = isFavorite;
+      } else {
+        // For items without chat_history_id, default to false
+        matchedFavorites[key] = false;
       }
     });
 
@@ -1452,7 +1479,7 @@ const PromptTab = () => {
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
 
-          console.log("item->", item)
+          console.log("item->", item, favouriteStars)
 
           return (
             <div
@@ -1940,14 +1967,17 @@ const PromptTab = () => {
                       url,
                       setIsLoading,
                       setFavouriteStars,
-                                          })
+                      onSuccess: () => setRefreshQueries((prev) => !prev)
+                    })
                   }
                 >
 
-                  {favouriteStars[item.chat_history_id || item.ChatHistory_id] ? (
-                    <img src={fillStar} alt='star' style={{ height: '14px' }} />
+
+                  {console.log("favouriteStars->", favouriteStars)}
+                  {favouriteStars[item?.chat_history_id ?? `temp_${currentTabAnswers.indexOf(item)}`] ? (
+                    <img src={fillStar} alt="star" style={{ height: "14px", cursor: "pointer" }} />
                   ) : (
-                    <img src={starIcon} alt='star' style={{ height: '14px' }} />
+                    <img src={starIcon} alt="star" style={{ height: "14px", cursor: "pointer" }} />
                   )}
                 </button>
 
