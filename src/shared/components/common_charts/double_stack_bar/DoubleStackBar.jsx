@@ -43,7 +43,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
     const answerKeys = Object.keys(answer);
 
     const [options] = useState({
-    series: Array.isArray(answer[answerKeys[1]]) ? answer[answerKeys[1]] : (answer[answerKeys[1]] ? [answer[answerKeys[1]]] : []),
+        series: Array.isArray(answer[answerKeys[1]]) ? answer[answerKeys[1]] : (answer[answerKeys[1]] ? [answer[answerKeys[1]]] : []),
         chart: {
             type: 'bar',
             height: 350,
@@ -81,6 +81,30 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
                 borderRadius: 3,
             },
         },
+        // xaxis: {
+        //     title: {
+        //         text: showLabels ? XYlabelKeys[0] : "",
+        //     },
+        //     type: 'category',
+        //     categories: Array.isArray(answer[answerKeys[0]]) ? answer[answerKeys[0]] : (answer[answerKeys[0]] ? [answer[answerKeys[0]]] : []),
+        //     labels: {
+        //         style: {
+        //             colors: theme === "dark" ? "#ECECEC" : "black",
+        //         },
+        //         formatter: function (value) {
+        //             const valueToShow = String(value).substring(0, 4) + "";
+        //             return `${xEllipse ? valueToShow : value}`;
+        //         },
+        //         rotateAlways: true,
+        //     },
+        //     tooltip: {
+        //         enabled: true, // Enable tooltips for x-axis labels
+        //         formatter: function (val) {
+        //             return val; // Show the full value in the tooltip
+        //         },
+        //     },
+        // },
+
         xaxis: {
             title: {
                 text: showLabels ? XYlabelKeys[0] : "",
@@ -90,17 +114,22 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
             labels: {
                 style: {
                     colors: theme === "dark" ? "#ECECEC" : "black",
+                    fontSize: '10px',
+                    cssClass: 'apexcharts-xaxis-label',
                 },
                 formatter: function (value) {
-                    const valueToShow = String(value).substring(0, 4) + "";
-                    return `${xEllipse ? valueToShow : value}`;
+                    return value;
                 },
-                rotateAlways: true,
+                rotate: 0, // Keep horizontal
+                trim: true,
+                hideOverlappingLabels: false,
+                offsetY: 5,
             },
+            tickPlacement: 'between', // Better spacing between ticks
             tooltip: {
-                enabled: true, // Enable tooltips for x-axis labels
+                enabled: true,
                 formatter: function (val) {
-                    return val; // Show the full value in the tooltip
+                    return val;
                 },
             },
         },
@@ -147,7 +176,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
             }}>
-                <span title='Download Excel' onClick={() => downloadChart2(chartRef,chartQuestion, chartName)} >
+                <span title='Download Excel' onClick={() => downloadChart2(chartRef, chartQuestion, chartName)} >
                     <MdOutlineFileDownload size={20} />
                 </span>
             </div>
