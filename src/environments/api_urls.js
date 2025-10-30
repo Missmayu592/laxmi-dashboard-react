@@ -20,7 +20,7 @@ const url = {
         favourite: `${baseUrl}/toggle_question/`,
         getDefaultCharts: `${baseUrl}/get_default_insights`,
         newChat: `${baseUrl}/new_chat/`,
-        getAllQuestions: `${baseUrl}/get_all_questions/?tab_id=tabId&emp_id=empId`,
+        getAllQuestions: `${baseUrl}/get_all_questions/`,
         delete_question: `${baseUrl}/delete_question/`,
         update_question: `${baseUrl}/update_question/`
         

@@ -73,7 +73,7 @@ const TableChart = ({ chartQuestion, chartName, chartData, chartDescription, hei
                                 return (
                                     <tr key={rowIndex} className={rowIndex % 2 === 0 ? Styles.even : Styles.odd}>
                                         {columns.map((col, colIndex) => {
-                                            console.log("row", row)
+                                           
                                             return (
                                                 <td
                                                     key={colIndex}

@@ -203,9 +203,7 @@ const Queries = () => {
     });
 
     const location = useLocation();
-    console.log('location', location)
     const path = location?.pathname;
-    console.log('path', path)
 
     const moduleNames = {
         "/main/loan-performance/Queries/": "Loan Performance",

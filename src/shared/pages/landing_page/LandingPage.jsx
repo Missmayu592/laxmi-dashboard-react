@@ -80,8 +80,7 @@ const LandingPage = () => {
         try {
             setLoader(true)
             
-            const response = await fetchApi("GET", url.logs.tableList, false);
-            console.log(response, "-> API response");
+            const response = await fetchApi("GET", url.logs.tableList, false)
 
             if (response?.success && response.datasets?.length > 0) {
                 const mappedDatasets = response.datasets.map(ds => ({
@@ -118,8 +117,7 @@ const LandingPage = () => {
             const data = await res.json();
             if (res.json) {
                 setLoader(false)
-                console.log('✅ Upload Success:', data);
-                alert('Dataset uploaded successfully!');
+    
             }
 
             setDatasetName('');
