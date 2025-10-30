@@ -21,7 +21,7 @@ const Header = () => {
   const [logout, setLogout] = useState(false);
 
   const handleLogout = async () => {
-    fetchApi("POST", url.logs.logActivity, false, { ...actBody, emp_id: sessionStorage.getItem("user_id"), activity_type: `Logged out.`, activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss') })
+    // fetchApi("POST", url.logs.logActivity, false, { ...actBody, emp_id: sessionStorage.getItem("user_id"), activity_type: `Logged out.`, activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss') })
     setAnalyzedata({
       analyzeTab1: [],
       analyzeTab2: [],

@@ -34,7 +34,7 @@ const FavouriteView = () => {
                 insight_title: data.chat_answer_json?.insight_title || 'Key Insights',
                 visualization_type: data.visualization?.type || data.chat_answer_json?.visualization_type || 'No Visualization',
                 chart_description: data.visualization?.reason || data.chat_answer_json?.chart_description || '',
-                data: data.visualization?.data || data.chat_answer_json?.data || data.data_preview,
+                data: data.data_preview || data.chat_answer_json?.data ,
                 data_description: data.response || data.chat_answer_json?.data_description || '',
                 message: data.response || data.chat_answer_json?.message || '',
                 multiLine: data.visualization?.multiLine || data.chat_answer_json?.multiLine || false
