@@ -23,7 +23,6 @@ import { url } from "../../../environments/api_urls";
 import { fetchApi } from "../../services/http/HttpMethod";
 import divider from "../../../assets/svgs/logout-divider.svg";
 import LogoutModal from "../../modals/logout/LogoutModal";
-// import abflLogoICon from "../../../assets/svgs/aditya-birla-capital -icon.svg";
 import loanPerformanceTab from "../../../assets/svgs/loanperformanceTab-icon.svg";
 import customerTab from "../../../assets/svgs/Customer-Services.svg";
 import customerTab_active from "../../../assets/svgs/Customer-Services-active.svg";

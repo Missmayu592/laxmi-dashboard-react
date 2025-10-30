@@ -116,6 +116,7 @@ export const getBackPathFromHash = (hash, currentPaths, navigateToPaths) => {
 
 export const currentBackPath = () => {
     const currentTab = Number(sessionStorage.getItem("tabId"))
+    console.log("CurrentTab->",currentTab)
     switch (currentTab) {
         case 1:
             return "/main/prompt/loan-performance";

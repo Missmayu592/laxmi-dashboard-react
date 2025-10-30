@@ -8,7 +8,6 @@ import Show from '../show/Show';
 import { decryptData } from '../../Encryptions/EncryptDecrypt';
 import { fetchApi } from '../../services/http/HttpMethod';
 import { url } from '../../../environments/api_urls';
-// import abflLogo from "../../../assets/svgs/aditya-birla-capital 2.svg"
 import activetabICon from "../../../assets/svgs/sidebar/acitveTavbicon-sidebar.svg"
 import starsIcon from "../../../assets/svgs/sidebar/starsIcon.svg"
 import hiImage from "../../../assets/svgs/hello.svg"
@@ -24,6 +23,7 @@ export const handleNewChat = async ({
     setAnswers,
     setFetchLeftHistory,
 }) => {
+    
     const newBody = {
         emp_id: sessionStorage.getItem('userId'),
         tab_id: allPaths[currentPath],

@@ -65,24 +65,24 @@ export const handleSubmiQuery = async ({
                 success: true,
                 message: "Query updated successfully.",
             });
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                activity_type: `Queries edited successfully in ${moduleNames[path]}.`,
-                emp_id: sessionStorage.getItem("user_id"),
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
+            // fetchApi("POST", url.logs.logActivity, false, {
+            //     ...actBody,
+            //     activity_type: `Queries edited successfully in ${moduleNames[path]}.`,
+            //     emp_id: sessionStorage.getItem("user_id"),
+            //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+            // });
         } else {
             setOpenModal({
                 ...openModal,
                 success: true,
                 message: "Query added successfully.",
             });
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                activity_type: `Queries added successfully in ${moduleNames[path]}.`,
-                emp_id: sessionStorage.getItem("user_id"),
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
+            // fetchApi("POST", url.logs.logActivity, false, {
+            //     ...actBody,
+            //     activity_type: `Queries added successfully in ${moduleNames[path]}.`,
+            //     emp_id: sessionStorage.getItem("user_id"),
+            //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+            // });
         }
         setLoading(false);
         fetchData();
@@ -95,21 +95,21 @@ export const handleSubmiQuery = async ({
                 : "Failed to add query.",
         });
         setLoading(false);
-        if (editing.edit) {
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                activity_type: `Failed to update query.in ${moduleNames[path]}: ${error}.`,
-                emp_id: sessionStorage.getItem("user_id"),
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
-        } else {
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                activity_type: `Failed to add query in ${moduleNames[path]} : ${error}.`,
-                emp_id: sessionStorage.getItem("user_id"),
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
-        }
+        // if (editing.edit) {
+        //     fetchApi("POST", url.logs.logActivity, false, {
+        //         ...actBody,
+        //         activity_type: `Failed to update query.in ${moduleNames[path]}: ${error}.`,
+        //         emp_id: sessionStorage.getItem("user_id"),
+        //         activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+        //     });
+        // } else {
+        //     fetchApi("POST", url.logs.logActivity, false, {
+        //         ...actBody,
+        //         activity_type: `Failed to add query in ${moduleNames[path]} : ${error}.`,
+        //         emp_id: sessionStorage.getItem("user_id"),
+        //         activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+        //     });
+        // }
     }
     setQuery("");
     setSelectedOption(null);
@@ -140,22 +140,22 @@ export const handleDeleteQuery = async ({
         setOpenModal({ ...openModal, success: true, message: 'Query deleted successfully.' });
         setLoading(false);
         fetchData();
-        fetchApi("POST", url.logs.logActivity, false, {
-            ...actBody,
-            activity_type: `Queries deleted successfully in ${moduleNames[path]}.`,
-            emp_id: sessionStorage.getItem("user_id"),
-            activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+        // fetchApi("POST", url.logs.logActivity, false, {
+        //     ...actBody,
+        //     activity_type: `Queries deleted successfully in ${moduleNames[path]}.`,
+        //     emp_id: sessionStorage.getItem("user_id"),
+        //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
 
-        });
+        // });
     } catch (error) {
         setLoading(false);
         setOpenModal({ ...openModal, fail: true, message: 'Failed to delete query.' });
-        fetchApi("POST", url.logs.logActivity, false, {
-            ...actBody,
-            activity_type: `Failed to delete Query in ${moduleNames[path]}. : ${error}`,
-            emp_id: sessionStorage.getItem("user_id"),
-            activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-        });
+        // fetchApi("POST", url.logs.logActivity, false, {
+        //     ...actBody,
+        //     activity_type: `Failed to delete Query in ${moduleNames[path]}. : ${error}`,
+        //     emp_id: sessionStorage.getItem("user_id"),
+        //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+        // });
     }
 };
 
@@ -361,15 +361,15 @@ const Queries = () => {
             console.log('getAllResponse', getAllResponse)
             setQuestionsList(getAllResponse?.data);
             setLoading(false);
-            fetchApi("POST", url.logs.logActivity, false, { ...actBody, activity_type: `Queries fetched successfully in ${moduleNames[path]}.`, emp_id: sessionStorage.getItem("user_id"),
-            activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss') })
+            // fetchApi("POST", url.logs.logActivity, false, { ...actBody, activity_type: `Queries fetched successfully in ${moduleNames[path]}.`, emp_id: sessionStorage.getItem("user_id"),
+            // activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss') })
         }
         catch (error) {
             console.log('error', error)
             setOpenModal({ ...openModal, fail: true, message: 'Failed to fetch queries.' });
             setLoading(false);
-            fetchApi("POST", url.logs.logActivity, false, { ...actBody, activity_type: `Queries Failed in ${moduleNames[path]} : ${error}`, emp_id: sessionStorage.getItem("user_id"),
-            activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss') })
+            // fetchApi("POST", url.logs.logActivity, false, { ...actBody, activity_type: `Queries Failed in ${moduleNames[path]} : ${error}`, emp_id: sessionStorage.getItem("user_id"),
+            // activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss') })
         }
     };
     useEffect(() => {

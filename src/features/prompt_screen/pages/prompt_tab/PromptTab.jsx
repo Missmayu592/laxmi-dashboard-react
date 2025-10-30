@@ -107,19 +107,19 @@ export const fetchRecentAndTrendingQueries = async ({
 }) => {
   try {
     const token = sessionStorage.getItem("token");
-    const userId = sessionStorage.getItem("userId");
+    const userId = sessionStorage.getItem("userName");
     const tabId = sessionStorage.getItem("tabId");
 
     const [recentQuestionsResponse, trendingQuestionsResponse] =
       await Promise.all([
-        fetchApi("POST", url.queries.getRecentQuestions, token, {
-          tab_id: allPaths[currentPath],
-          emp_id: userId,
+        fetchApi("POST", url.queries.getRecentQuestions, false, {
+          "dataset_id": tabId,
+          "username": userId
         }),
         fetchApi(
           "GET",
           url.queries.getTrendingQuestions.replace("tab_id", tabId),
-          token
+          false
         ),
       ]);
 
@@ -218,6 +218,7 @@ export const handleClickFavourite = async ({
   onSuccess,
 }) => {
   setIsLoading(true);
+
   try {
     debugger
     console.log("ChatHistory_id->", item)
@@ -1068,7 +1069,7 @@ const PromptTab = () => {
   };
 
   const currentTabAnswers = answers[`answerTab${allPaths[currentPath]}`] || [];
-  console.log("currentTabAnswers->", currentTabAnswers)
+  console.log("currentTabAnswers->", `answerTab${allPaths[currentPath]}`)
 
   const style = {
     width: "80px",
@@ -1451,9 +1452,9 @@ const PromptTab = () => {
               position: "relative",
             }}
           >
-            {/* <Show when={recentTrendingQueries?.open && promptText?.length < 1}>
+            <Show when={recentTrendingQueries?.open && promptText?.length < 1}>
                             <RecentTrending />
-                        </Show> */}
+                        </Show>
 
             <InputBoxComponent
               loading={loading}
@@ -1479,8 +1480,8 @@ const PromptTab = () => {
         </Show>
 
         <DefaultPrompts
-                    showDashboard={showDashboard} handleSubmiQuery={submitQuery} loadingState={loading} refreshQueries={refreshQueries}
-                />
+          showDashboard={showDashboard} handleSubmiQuery={submitQuery} loadingState={loading} refreshQueries={refreshQueries}
+        />
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
@@ -1867,7 +1868,7 @@ const PromptTab = () => {
               </Show>
               <Show when={item?.visualization_type === "doughnut chart"}>
                 <div className={Styles["chartTitle"]}>
-                  {item?.chart_description}
+                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive

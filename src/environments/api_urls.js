@@ -26,7 +26,7 @@ const url = {
         
     },
     queries: {
-        getRecentQuestions: `${baseUrl}/recents_query/`,
+        getRecentQuestions: `${baseUrl}/recent_question/`,
         getTrendingQuestions: `${baseUrl}/trending_questions/tab_id/`,
         addQuery: `${baseUrl}/add_question/`,
         getAllQueries: `${baseUrl}/get_all_questions/?tab_id=1`,

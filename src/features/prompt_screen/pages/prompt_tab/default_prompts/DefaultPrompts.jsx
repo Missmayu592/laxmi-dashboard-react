@@ -146,7 +146,11 @@ export const fetchAllQuestions = async ({
         {
             question_id: 205,
             question: "Compare contribution per KG by region."
-        }
+        },
+        // {
+        //     question_id: 206,
+        //     question: "Compare contribution per KG by region."
+        // }
     ];
 
     try {
@@ -172,12 +176,6 @@ export const fetchAllQuestions = async ({
                 queries: combinedQueries
             }));
 
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                emp_id: empId,
-                activity_type: `Questions fetched successfully in ${moduleNames[path]}.`,
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
         } else {
 
             // Use only hardcoded questions if API returns no data
@@ -186,26 +184,16 @@ export const fetchAllQuestions = async ({
                 queries: hardcodedQuestions
             }));
 
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                emp_id: empId,
-                activity_type: `No questions found in ${moduleNames[path]}. Using default questions.`,
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
+           
         }
     } catch (error) {
-        // Use hardcoded questions as fallback on error
+        
         setDefaultData(prevData => ({
             ...prevData,
             queries: hardcodedQuestions
         }));
 
-        fetchApi("POST", url.logs.logActivity, false, {
-            ...actBody,
-            emp_id: empId,
-            activity_type: `Failed to fetch questions in ${moduleNames[path]}: ${error.message || error}. Using default questions.`,
-            activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-        });
+       
     } finally {
         setLoading(false);
     }
@@ -247,37 +235,37 @@ export const fetchDefaultData = async ({
                 multiStack: multiStack,
             });
 
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                emp_id: sessionStorage.getItem("user_id"),
-                activity_type: `Default Charts fetched in ${moduleNames[path]}.`,
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
+            // fetchApi("POST", url.logs.logActivity, false, {
+            //     ...actBody,
+            //     emp_id: sessionStorage.getItem("user_id"),
+            //     activity_type: `Default Charts fetched in ${moduleNames[path]}.`,
+            //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+            // });
         } else {
             setDefaultData({ ...defaultStates, change: !defaultData?.change });
 
-            fetchApi("POST", url.logs.logActivity, false, {
-                ...actBody,
-                emp_id: sessionStorage.getItem("user_id"),
-                activity_type: `Failed to fetch default charts in ${moduleNames[path]}.`,
-                activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            });
+            // fetchApi("POST", url.logs.logActivity, false, {
+            //     ...actBody,
+            //     emp_id: sessionStorage.getItem("user_id"),
+            //     activity_type: `Failed to fetch default charts in ${moduleNames[path]}.`,
+            //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+            // });
         }
     } catch (error) {
         setDefaultData({ ...defaultStates, change: !defaultData?.change });
 
-        fetchApi("POST", url.logs.logActivity, false, {
-            ...actBody,
-            emp_id: sessionStorage.getItem("user_id"),
-            activity_type: `Failed to fetch default charts in ${moduleNames[path]}: ${error}`,
-            activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-        });
+        // fetchApi("POST", url.logs.logActivity, false, {
+        //     ...actBody,
+        //     emp_id: sessionStorage.getItem("user_id"),
+        //     activity_type: `Failed to fetch default charts in ${moduleNames[path]}: ${error}`,
+        //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
+        // });
     } finally {
         setLoading(false);
     }
 };
 
-const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries  }) => {
+const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries }) => {
     const { theme } = useTheme()
     const [loading, setLoading] = useState(false);
     const path = useLocation()?.pathname;
@@ -460,7 +448,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         };
 
         fetchData();
-    }, [path,refreshQueries]);
+    }, [path, refreshQueries]);
 
     const handleDeleteQuery = async (queryObj) => {
         const token = sessionStorage.getItem('token');
@@ -511,7 +499,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
             const response = await fetchApi("PUT", `${url.prompt.update_question}`, token, body)
             console.log("UPDATE RESPONSE->", response);
 
-          
+
             if (response?.status) {
                 await fetchAllQuestions({
                     setLoading,
