@@ -84,7 +84,7 @@
     display: none;
 }
 
-.scroll-arrow {
+/* .scroll-arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-55%);
@@ -101,8 +101,17 @@
     z-index: 10;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+} */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-110%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(-100%);
+    }
 }
-
 .scroll-arrow:hover {
     border: 1px solid #BD9EFF;
     transform: translateY(-55%) scale(1.1);
@@ -274,10 +283,10 @@
     background-color: #FFFF;
     color: rgba(45, 12, 106, 1);
     padding: 10px;
-    width: 24%;
+    width: 30%;
     flex-shrink: 0;
     /* min-height: 20vh; */
-    height: 20vh;
+    height: 30vh;
     font-size: 10pt;
     border-radius: 15px;
     background-clip: border-box;
@@ -285,8 +294,10 @@
     cursor: pointer;
     position: relative;
     box-shadow: rgb(0 0 0 / 10%) 0px 1px 4px;
-    transition: transform 0.3s ease-in-out;
-    display: flex;
+    transition: transform 0.3s 
+ease-in-out;
+    display: flex
+;
     flex-direction: column;
     justify-content: space-between;
     text-align: start;
@@ -395,19 +406,21 @@ textarea {
 
     .default-query-container {
         position: relative;
-        margin-left: 124px;
+        margin-left: 16px;
 
 
     }
 
     .pagination-controls {
-        display: flex;
+               display: flex
+;
         align-items: center;
         justify-content: space-between;
-        width: calc(100% + 10px);
+        width: calc(100% + 62px);
         position: absolute;
         top: 50%;
-        left: -56px;
+        /* left: -56px; */
+        left: -36px;
         transform: translateY(-55%);
         z-index: 10;
         box-sizing: border-box;
@@ -441,17 +454,19 @@ textarea {
 
     .default-query-container {
         position: relative;
-        margin-left: 174px;
+        /* margin-left: 174px; */
+                margin-left: 15px;
     }
 
     .pagination-controls {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        width: calc(100% + -58px);
+        /* width: calc(100% + -58px); */
+                width: calc(100% + 59px);
         position: absolute;
         top: 50%;
-        left: -57px;
+        left: -37px;
         transform: translateY(-55%);
         z-index: 10;
         box-sizing: border-box;

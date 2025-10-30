@@ -32,81 +32,6 @@ export const handleCloseAfterSuccess = (setOpenModal) => {
     setOpenModal({ success: false, message: "", fail: false });
 };
 
-
-// export const fetchAllQuestions = async ({
-//     setLoading,
-//     setDefaultData,
-//     fetchApi,
-//     url,
-//     path,
-//     defaultData,
-//     actBody,
-//     moduleNames,
-// }) => {
-//     setLoading(true);
-//     const token = sessionStorage.getItem('token');
-//     const currentTab = sessionStorage.getItem("tabId");
-//     const empId = sessionStorage.getItem('user_id');
-
-//     try {
-//         const urlParam = url.prompt.getAllQuestions
-//             .replace('tabId', currentTab)
-//             .replace('empId', empId);
-
-//         const apiResponse = await fetchApi("GET", urlParam, token);
-
-//         if (apiResponse?.status && apiResponse?.data && Array.isArray(apiResponse.data) && apiResponse.data.length > 0) {
-//             const queries = apiResponse.data
-//                 .map(item => ({
-//                     question_id: item.question_id,
-//                     question: item.question
-//                 }))
-//                 .sort((a, b) => b.question_id - a.question_id);
-
-//             setDefaultData(prevData => ({
-//                 ...prevData,
-//                 queries: queries
-//             }));
-
-//             fetchApi("POST", url.logs.logActivity, false, {
-//                 ...actBody,
-//                 emp_id: empId,
-//                 activity_type: `Questions fetched successfully in ${moduleNames[path]}.`,
-//                 activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-//             });
-//         } else {
-
-//             setDefaultData(prevData => ({
-//                 ...prevData,
-//                 queries: []
-//             }));
-
-//             fetchApi("POST", url.logs.logActivity, false, {
-//                 ...actBody,
-//                 emp_id: empId,
-//                 activity_type: `No questions found in ${moduleNames[path]}.`,
-//                 activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-//             });
-//         }
-//     } catch (error) {
-//         setDefaultData(prevData => ({
-//             ...prevData,
-//             queries: []
-//         }));
-
-//         fetchApi("POST", url.logs.logActivity, false, {
-//             ...actBody,
-//             emp_id: empId,
-//             activity_type: `Failed to fetch questions in ${moduleNames[path]}: ${error.message || error}`,
-//             activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-//         });
-//     } finally {
-//         setLoading(false);
-//     }
-// };
-
-
-
 export const fetchAllQuestions = async ({
     setLoading,
     setDefaultData,
@@ -131,10 +56,9 @@ export const fetchAllQuestions = async ({
         const apiResponse = await fetchApi("POST", url.prompt.getAllQuestions, false, body);
         console.log("fetchAllQuestions apiResponse ->", apiResponse);
 
-        // ✅ if the API returns an array directly
         if (Array.isArray(apiResponse) && apiResponse.length > 0) {
             const apiQueries = apiResponse
-                .filter(item => item?.success) // optional: only include successful ones
+                .filter(item => item?.success)
                 .map(item => ({
                     question_id: item.ChatHistory_id,
                     question: item.question,
@@ -145,7 +69,6 @@ export const fetchAllQuestions = async ({
                 }))
                 .sort((a, b) => b.question_id - a.question_id);
 
-            // ✅ set to state
             setDefaultData(prevData => ({
                 ...prevData,
                 queries: apiQueries
@@ -153,7 +76,6 @@ export const fetchAllQuestions = async ({
 
             console.log("defaultData ->", apiQueries);
         } else {
-            // ✅ empty case
             setDefaultData(prevData => ({
                 ...prevData,
                 queries: []
@@ -168,8 +90,8 @@ export const fetchAllQuestions = async ({
     } finally {
         setLoading(false);
     }
-
 };
+
 export const fetchDefaultData = async ({
     setLoading,
     setDefaultData,
@@ -206,32 +128,11 @@ export const fetchDefaultData = async ({
                 bubble: [],
                 multiStack: multiStack,
             });
-
-            // fetchApi("POST", url.logs.logActivity, false, {
-            //     ...actBody,
-            //     emp_id: sessionStorage.getItem("user_id"),
-            //     activity_type: `Default Charts fetched in ${moduleNames[path]}.`,
-            //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            // });
         } else {
             setDefaultData({ ...defaultStates, change: !defaultData?.change });
-
-            // fetchApi("POST", url.logs.logActivity, false, {
-            //     ...actBody,
-            //     emp_id: sessionStorage.getItem("user_id"),
-            //     activity_type: `Failed to fetch default charts in ${moduleNames[path]}.`,
-            //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-            // });
         }
     } catch (error) {
         setDefaultData({ ...defaultStates, change: !defaultData?.change });
-
-        // fetchApi("POST", url.logs.logActivity, false, {
-        //     ...actBody,
-        //     emp_id: sessionStorage.getItem("user_id"),
-        //     activity_type: `Failed to fetch default charts in ${moduleNames[path]}: ${error}`,
-        //     activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss')
-        // });
     } finally {
         setLoading(false);
     }
@@ -242,7 +143,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     const [loading, setLoading] = useState(false);
     const path = useLocation()?.pathname;
     const DashShow = useLocation()?.state
-
 
     const [openModal, setOpenModal] = useState({
         success: false,
@@ -260,7 +160,18 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     const [editedTexts, setEditedTexts] = useState({});
     const inputRefs = useRef({});
     const [currentPage, setCurrentPage] = useState(0);
-    const queriesPerPage = 6; // 3 per row × 2 rows
+    const queriesPerPage = 6;
+
+    // Tooltip state for all cards - moved to component level
+    const [tooltipState, setTooltipState] = useState({
+        visible: false,
+        questionId: null,
+        x: 0,
+        y: 0,
+        text: ''
+    });
+
+    const cardRefsMap = useRef({});
 
     const handleInsights = (chartType, chartData) => {
         // navigate("/main/Insights", {
@@ -280,7 +191,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         bubble: { data: [] },
         bar: { data: [] },
         change: true,
-        queries: [] // Initialize as empty array instead of undefined
+        queries: []
     });
 
     const defaultStates = {
@@ -306,14 +217,11 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         "/main/prompt/bank-reconciliation": "Bank Reconciliation",
     }
 
-    // Get paginated queries with null checks
     const getPaginatedQueries = () => {
-
         const queries = Array.isArray(defaultData.queries) ? defaultData.queries : [];
         const startIndex = currentPage * queriesPerPage;
         const endIndex = startIndex + queriesPerPage;
         const paginatedQueries = queries.slice(startIndex, endIndex);
-
 
         const firstRow = paginatedQueries.slice(0, 3);
         const secondRow = paginatedQueries.slice(3, 6);
@@ -326,7 +234,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         };
     };
 
-    // Check scroll position for individual rows
     const checkScrollPosition = (rowRef, setArrows) => {
         if (rowRef.current) {
             const { scrollLeft, scrollWidth, clientWidth } = rowRef.current;
@@ -339,7 +246,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         }
     };
 
-    // Handle scroll for individual rows
     const handleScroll = (rowRef, direction, setArrows) => {
         if (rowRef.current) {
             const scrollAmount = 300;
@@ -351,7 +257,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         }
     };
 
-    // Handle pagination
     const handlePageChange = (direction) => {
         if (direction === 'next') {
             setCurrentPage(prev => prev + 1);
@@ -366,7 +271,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         setEditedTexts({});
     };
 
-    // Check scroll positions on mount and when data changes
     useEffect(() => {
         const timer = setTimeout(() => {
             checkScrollPosition(row1Ref, setRow1Arrows);
@@ -375,7 +279,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
         return () => clearTimeout(timer);
     }, [defaultData.queries, currentPage]);
-
 
     useEffect(() => {
         const row1 = row1Ref.current;
@@ -448,7 +351,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
             if (response.status) {
                 setOpenModal({ success: true, message: response?.message, fail: false });
-
             } else {
                 setOpenModal({ success: false, message: response?.message, fail: true });
             }
@@ -471,7 +373,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
             }
             const response = await fetchApi("PUT", `${url.prompt.update_question}`, token, body)
             console.log("UPDATE RESPONSE->", response);
-
 
             if (response?.status) {
                 await fetchAllQuestions({
@@ -504,19 +405,18 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         setEditingStates(prev => ({ ...prev, [questionId]: true }));
         setEditedTexts(prev => ({ ...prev, [questionId]: queryObj.question }));
 
-        // Focus and select text after state update
         setTimeout(() => {
             if (inputRefs.current[questionId]) {
                 inputRefs.current[questionId].focus();
                 inputRefs.current[questionId].select();
 
-                // Adjust height to fit content
                 const textarea = inputRefs.current[questionId];
                 textarea.style.height = 'auto';
                 textarea.style.height = textarea.scrollHeight + 'px';
             }
         }, 0);
     };
+
     const handleSaveClick = async (e, queryObj) => {
         e.stopPropagation();
         const questionId = queryObj.question_id;
@@ -593,12 +493,10 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         }
     }
 
-    // Get paginated data with safe access
     const { firstRow, secondRow, hasMore, totalQueries } = getPaginatedQueries();
     const totalPages = Math.ceil(totalQueries / queriesPerPage);
     const showPagination = totalQueries > queriesPerPage;
 
-    // Add this helper function to render the appropriate chart based on visualization type
     const renderChartByType = (queryObj, chartAssets, theme, key) => {
         const { visualization, data_preview } = queryObj;
 
@@ -612,6 +510,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
         switch (chartType) {
             case 'bar':
+            case 'comparison_bar':
                 return (
                     <BarChart
                         key={key}
@@ -690,10 +589,9 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 );
 
             case 'table':
-            case 'table':
                 return (
                     <TableChart
-                     key={key}
+                        key={key}
                         chartTitle={visualization.reason || queryObj.question}
                         chartData={chartData}
                         height={100}
@@ -709,32 +607,61 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         }
     };
 
-    // Updated renderQueryCard function
-    const renderQueryCard = (queryObj, index) => {
+    // Tooltip event handlers - at component level
+    const handleCardMouseEnter = (queryObj) => {
+        const questionId = queryObj.question_id;
+        const cardRef = cardRefsMap.current[questionId];
+        
+        if (cardRef) {
+            const rect = cardRef.getBoundingClientRect();
+            setTooltipState({
+                visible: true,
+                questionId: questionId,
+                x: rect.left + rect.width / 2,
+                y: rect.top - 10,
+                text: queryObj.question
+            });
+        }
+    };
 
+    const handleCardMouseLeave = () => {
+        setTooltipState({
+            visible: false,
+            questionId: null,
+            x: 0,
+            y: 0,
+            text: ''
+        });
+    };
+
+    // renderQueryCard - no hooks, just regular function
+    const renderQueryCard = (queryObj, index) => {
         const questionId = queryObj.question_id;
         const isEditing = editingStates[questionId];
+
         console.log("Rendering query card for questionId:", queryObj, "isEditing:", isEditing);
 
         return (
             <div
+                ref={(ref) => {
+                    if (ref) {
+                        cardRefsMap.current[questionId] = ref;
+                    }
+                }}
                 style={{
                     pointerEvents: loadingState ? 'none' : "all",
                     cursor: loadingState ? "not-allowed" : (isEditing ? "default" : "pointer"),
                     opacity: loadingState ? 0.5 : 1,
+                    position: 'relative'
                 }}
                 className={Styles['query-card']}
                 key={questionId}
                 data-testid={`handleHitQuery_${questionId}`}
                 onClick={() => handleCardClick(queryObj)}
+                onMouseEnter={() => handleCardMouseEnter(queryObj)}
+                onMouseLeave={handleCardMouseLeave}
             >
-                {/* Chart Title/Question */}
                 <div className={Styles['chart-sub-wrap']}>
-                    <p className={Styles['chart-title']}>
-                        {queryObj.question}
-                    </p>
-
-                    {/* Render the chart */}
                     <Show when={queryObj.data_preview && queryObj.data_preview.length > 0}>
                         {renderChartByType(
                             queryObj,
@@ -744,23 +671,10 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         )}
                     </Show>
                 </div>
-
-                {/* Action buttons (Edit/Delete) - Optional, uncomment if needed */}
-                {/* <div className={Styles['query-card-edits']}>
-                <p
-                    className={`${Styles['query-action']} ${Styles['query-delete']}`}
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteQuery(queryObj);
-                    }}
-                    title="Delete"
-                >
-                    <MdDelete size={14} />
-                </p>
-            </div> */}
             </div>
         );
     };
+
     return (
         <div className={Styles["outer-container"]}>
             <div className="dash-container">
@@ -876,12 +790,10 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                     </div>
                     :
                     <div className={Styles["default-query-container"]} style={{ position: 'relative' }}>
-                        {/* Show loading or empty state */}
                         {loading ? (
                             <div className={Styles["loading-state"]}>Loading queries...</div>
                         ) : (
                             <>
-                                {/* First Row with Individual Arrows */}
                                 <div className={Styles["query-row-wrapper"]}>
                                     {row1Arrows.showLeft && (
                                         <button
@@ -932,7 +844,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                                     </div>
                                 )}
 
-                                {/* Second Row with Individual Arrows */}
                                 <div className={Styles["query-row-wrapper"]}>
                                     {row2Arrows.showLeft && (
                                         <button
@@ -948,7 +859,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                                         {secondRow.length > 0 ? (
                                             secondRow.map((queryObj, i) => renderQueryCard(queryObj, i))
                                         ) : (
-
                                             <div className={Styles["no-queries"]}></div>
                                         )}
                                     </div>
@@ -963,13 +873,51 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                                         </button>
                                     )}
                                 </div>
-
-
-
                             </>
                         )}
                     </div>
                 }
+
+                {/* Tooltip - Global tooltip for all cards */}
+                {tooltipState.visible && (
+                    <div
+                        style={{
+                            position: 'fixed',
+                            left: `${tooltipState.x}px`,
+                            top: `${tooltipState.y}px`,
+                            transform: 'translateX(-50%) translateY(-100%)',
+                            backgroundColor: 'rgba(45, 12, 106, 0.95)',
+                            color: '#fff',
+                            padding: '10px 12px',
+                            borderRadius: '6px',
+                            fontSize: '12px',
+                            fontWeight: '500',
+                            zIndex: 1000,
+                            maxWidth: '250px',
+                            wordWrap: 'break-word',
+                            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                            fontFamily: "'Montserrat', sans-serif",
+                            pointerEvents: 'none',
+                            animation: 'fadeIn 0.2s ease-in-out'
+                        }}
+                    >
+                        {tooltipState.text}
+                        <div
+                            style={{
+                                position: 'absolute',
+                                bottom: '-5px',
+                                left: '50%',
+                                transform: 'translateX(-50%)',
+                                width: 0,
+                                height: 0,
+                                borderLeft: '5px solid transparent',
+                                borderRight: '5px solid transparent',
+                                borderTop: '5px solid rgba(45, 12, 106, 0.95)'
+                            }}
+                        />
+                    </div>
+                )}
+
                 <Success
                     isOpen={openModal.success}
                     setIsOpen={setOpenModal}
