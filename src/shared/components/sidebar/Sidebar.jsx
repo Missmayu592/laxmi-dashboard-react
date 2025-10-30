@@ -64,7 +64,6 @@ export const fetchHistory = async (fetchApi, url, allPaths, path, tabId, setHist
     };
     try {
         const response = await fetchApi("POST", url?.history.getpastHistory, token, bodytoSend);
-        console.log("response?.data", response?.data);
         if (response.success) {
             setHistory(response?.data);
         } else {
@@ -77,7 +76,7 @@ export const fetchHistory = async (fetchApi, url, allPaths, path, tabId, setHist
 
 
 export const handleHistoryView = (item, navigate, allPaths, path) => {
-    console.log("item from history", item);
+    // console.log("item from history", item);
 
     const selectedPath = allPaths?.[path] || null;
 
@@ -103,7 +102,6 @@ const Sidebar = () => {
     const location = useLocation();
     const path = location?.pathname;
     setCurrentTab(currentTab)
-    console.log("Location->", location)
 
     const dataSetName = sessionStorage.getItem("datasetName")
     const allPaths = {
@@ -153,7 +151,7 @@ const Sidebar = () => {
         return (
             <div className={' '} >
                 <Show when={history[historyName]?.length > 0}>
-                    {console.log("past[historyName]", past[historyName])}
+                  
                     <p className={Styles['history-name']}>{past[historyName]}</p>
                     {/* <div className={Styles["past-history-list-container"]}> */}
                     <div className={`${Styles["past-history-list-container"]} ${expanded[historyName] ? Styles.expanded : ""}`}

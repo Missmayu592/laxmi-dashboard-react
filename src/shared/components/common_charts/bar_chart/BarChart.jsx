@@ -24,8 +24,7 @@ const BarChart = ({
   reduceMinHeight,
   download,
 }) => {
-  console.log("chartData in barchart", chartData);
-  console.log("chartName in bar chart", chartName);
+  
   const { theme } = useTheme();
   const chartRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -139,8 +138,7 @@ const BarChart = ({
     },
   });
 
-  console.log("chartRef.current", chartRef.current);
-
+  
   const handleDownload = () => {
     downloadChart2(chartRef, chartQuestion, chartName);
   };

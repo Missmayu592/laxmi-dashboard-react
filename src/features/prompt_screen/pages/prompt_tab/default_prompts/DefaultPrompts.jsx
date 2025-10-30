@@ -22,6 +22,7 @@ import { MdDelete } from "react-icons/md";
 import { GrFormEdit, GrCheckmark, GrClose } from "react-icons/gr";
 import Fail from '../../../../../shared/modals/fail/Fail';
 import Success from '../../../../../shared/modals/success/Success';
+import TableChart from '../../../../../shared/components/common_charts/table_chart/TableChart';
 
 
 export const handleHitQuery = (question, handleSubmiQuery) => {
@@ -117,86 +118,57 @@ export const fetchAllQuestions = async ({
     moduleNames,
 }) => {
     setLoading(true);
-    const token = sessionStorage.getItem('token');
-    const currentTab = sessionStorage.getItem("tabId");
-    const empId = sessionStorage.getItem('user_id');
 
-    // Hardcoded questions to add
-    const hardcodedQuestions = [
-        {
-            question_id: 200,
-            question: "Show contribution of each billing type to the overall total value."
-        },
-        {
-            question_id: 201,
-            question: "How many clients does each Sales Manager handle?"
-        },
-        {
-            question_id: 202,
-            question: "Who are the top 3 Sales Managers based on contribution value?"
-        },
-        {
-            question_id: 203,
-            question: "Give me number of sales and failed sales of each manager"
-        },
-        {
-            question_id: 204,
-            question: "Compare number of sales and faled sales of each manager"
-        },
-        {
-            question_id: 205,
-            question: "Compare contribution per KG by region."
-        },
-        // {
-        //     question_id: 206,
-        //     question: "Compare contribution per KG by region."
-        // }
-    ];
+    const dataset_id = sessionStorage.getItem("tabId");
+    const username = sessionStorage.getItem('userName');
 
     try {
-        const urlParam = url.prompt.getAllQuestions
-            .replace('tabId', currentTab)
-            .replace('empId', empId);
+        const body = {
+            username,
+            dataset_id
+        };
 
-        const apiResponse = await fetchApi("GET", urlParam, token);
+        const apiResponse = await fetchApi("POST", url.prompt.getAllQuestions, false, body);
+        console.log("fetchAllQuestions apiResponse ->", apiResponse);
 
-        if (apiResponse?.status && apiResponse?.data && Array.isArray(apiResponse.data) && apiResponse.data.length > 0) {
-            const apiQueries = apiResponse.data
+        // ✅ if the API returns an array directly
+        if (Array.isArray(apiResponse) && apiResponse.length > 0) {
+            const apiQueries = apiResponse
+                .filter(item => item?.success) // optional: only include successful ones
                 .map(item => ({
-                    question_id: item.question_id,
-                    question: item.question
+                    question_id: item.ChatHistory_id,
+                    question: item.question,
+                    visualization: item.visualization,
+                    data_preview: item.data_preview,
+                    response: item.response,
+                    sql_query: item.sql_query
                 }))
                 .sort((a, b) => b.question_id - a.question_id);
 
-            // Combine API queries with hardcoded questions
-            const combinedQueries = [...apiQueries, ...hardcodedQuestions];
-
+            // ✅ set to state
             setDefaultData(prevData => ({
                 ...prevData,
-                queries: combinedQueries
+                queries: apiQueries
             }));
 
+            console.log("defaultData ->", apiQueries);
         } else {
-
-            // Use only hardcoded questions if API returns no data
+            // ✅ empty case
             setDefaultData(prevData => ({
                 ...prevData,
-                queries: hardcodedQuestions
+                queries: []
             }));
-
-           
         }
     } catch (error) {
-        
+        console.error("Error fetching questions:", error);
         setDefaultData(prevData => ({
             ...prevData,
-            queries: hardcodedQuestions
+            queries: []
         }));
-
-       
     } finally {
         setLoading(false);
     }
+
 };
 export const fetchDefaultData = async ({
     setLoading,
@@ -270,6 +242,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     const [loading, setLoading] = useState(false);
     const path = useLocation()?.pathname;
     const DashShow = useLocation()?.state
+
 
     const [openModal, setOpenModal] = useState({
         success: false,
@@ -625,9 +598,123 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     const totalPages = Math.ceil(totalQueries / queriesPerPage);
     const showPagination = totalQueries > queriesPerPage;
 
+    // Add this helper function to render the appropriate chart based on visualization type
+    const renderChartByType = (queryObj, chartAssets, theme, key) => {
+        const { visualization, data_preview } = queryObj;
+
+        if (!visualization || !data_preview || data_preview.length === 0) {
+            return <div className={Styles['no-data']}>No data available</div>;
+        }
+
+        console.log("queryObj->", queryObj)
+        const chartType = visualization.type?.toLowerCase();
+        const chartData = data_preview;
+
+        switch (chartType) {
+            case 'bar':
+                return (
+                    <BarChart
+                        key={key}
+                        chartWidth={chartAssets.widths.bar}
+                        chartHeight={chartAssets.heights.bar}
+                        chartData={chartData}
+                        chartTitle={visualization.reason || queryObj.question}
+                        xEllipse={true}
+                        showLabels={true}
+                    />
+                );
+
+            case 'line':
+                return (
+                    <LineChart
+                        key={key}
+                        chartWidth={chartAssets.widths.line}
+                        chartHeight={chartAssets.heights.line}
+                        chartData={chartData}
+                        chartTitle={visualization.reason || queryObj.question}
+                        xEllipse={true}
+                        showLabels={true}
+                    />
+                );
+
+            case 'doughnut':
+            case 'donut':
+                return (
+                    <DonutChart
+                        key={key}
+                        chartWidth={chartAssets.widths.donute}
+                        chartHeight={chartAssets.heights.donute}
+                        chartData={chartData}
+                        chartTitle={visualization.reason || queryObj.question}
+                        showLabels={true}
+                    />
+                );
+
+            case 'pie':
+                return (
+                    <PieChart
+                        key={key}
+                        chartWidth={chartAssets.widths.donute}
+                        chartHeight={chartAssets.heights.donute}
+                        chartData={chartData}
+                        chartTitle={visualization.reason || queryObj.question}
+                        showLabels={true}
+                    />
+                );
+
+            case 'multiline':
+                return (
+                    <MultiLine
+                        key={key}
+                        chartWidth={chartAssets.widths.multiline}
+                        chartHeight={chartAssets.heights.multiline}
+                        chartData={chartData}
+                        chartTitle={visualization.reason || queryObj.question}
+                        xEllipse={true}
+                        showLabels={true}
+                    />
+                );
+
+            case 'stackedbar':
+            case 'stacked':
+                return (
+                    <DoubleStackBar
+                        key={key}
+                        chartWidth={chartAssets.widths.stack}
+                        chartHeight={chartAssets.heights.stack}
+                        chartData={chartData}
+                        chartTitle={visualization.reason || queryObj.question}
+                        xEllipse={true}
+                        showLabels={true}
+                    />
+                );
+
+            case 'table':
+            case 'table':
+                return (
+                    <TableChart
+                     key={key}
+                        chartTitle={visualization.reason || queryObj.question}
+                        chartData={chartData}
+                        height={100}
+                    />
+                );
+
+            default:
+                return (
+                    <div className={Styles['unsupported-chart']}>
+                        Unsupported chart type: {chartType}
+                    </div>
+                );
+        }
+    };
+
+    // Updated renderQueryCard function
     const renderQueryCard = (queryObj, index) => {
+
         const questionId = queryObj.question_id;
         const isEditing = editingStates[questionId];
+        console.log("Rendering query card for questionId:", queryObj, "isEditing:", isEditing);
 
         return (
             <div
@@ -641,72 +728,36 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 data-testid={`handleHitQuery_${questionId}`}
                 onClick={() => handleCardClick(queryObj)}
             >
-                <div className={Styles["query-content"]}>
-                    {isEditing ? (
-                        <textarea
-                            ref={el => inputRefs.current[questionId] = el}
-                            value={editedTexts[questionId] || ''}
-                            onChange={(e) => setEditedTexts(prev => ({ ...prev, [questionId]: e.target.value }))}
-                            onKeyDown={(e) => handleKeyPress(e, queryObj)}
-                            className={Styles['query-edit-input']}
-                            placeholder="Enter your query..."
-                            rows={3}
-                            style={{
-                                width: '100%',
-                                minHeight: '60px',
-                                resize: 'vertical',
-                                fontFamily: 'inherit',
-                                fontSize: 'inherit',
-                                lineHeight: '1.4',
-                                padding: '2px',
-                                border: '1px solid #ddd',
-                                borderRadius: '4px'
-                            }}
-                        />
-                    ) : (
-                        queryObj.question
-                    )}
+                {/* Chart Title/Question */}
+                <div className={Styles['chart-sub-wrap']}>
+                    <p className={Styles['chart-title']}>
+                        {queryObj.question}
+                    </p>
+
+                    {/* Render the chart */}
+                    <Show when={queryObj.data_preview && queryObj.data_preview.length > 0}>
+                        {renderChartByType(
+                            queryObj,
+                            chartAssets,
+                            theme,
+                            `${theme}-${questionId}`
+                        )}
+                    </Show>
                 </div>
+
+                {/* Action buttons (Edit/Delete) - Optional, uncomment if needed */}
                 {/* <div className={Styles['query-card-edits']}>
-                    {isEditing ? (
-                        <>
-                            <p
-                                className={`${Styles['query-action']} ${Styles['query-save']}`}
-                                onClick={(e) => handleSaveClick(e, queryObj)}
-                                title="Save"
-                            >
-                                <GrCheckmark size={14} />
-                            </p>
-                            <p
-                                className={`${Styles['query-action']} ${Styles['query-cancel']}`}
-                                onClick={(e) => handleCancelClick(e, queryObj)}
-                                title="Cancel"
-                            >
-                                <GrClose size={14} />
-                            </p>
-                        </>
-                    ) : (
-                        <>
-                            <p
-                                className={`${Styles['query-action']} ${Styles['query-edit']}`}
-                                onClick={(e) => handleEditClick(e, queryObj)}
-                                title="Edit"
-                            >
-                                <GrFormEdit size={15} />
-                            </p>
-                            <p
-                                className={`${Styles['query-action']} ${Styles['query-delete']}`}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDeleteQuery(queryObj);
-                                }}
-                                title="Delete"
-                            >
-                                <MdDelete size={14} />
-                            </p>
-                        </>
-                    )}
-                </div> */}
+                <p
+                    className={`${Styles['query-action']} ${Styles['query-delete']}`}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteQuery(queryObj);
+                    }}
+                    title="Delete"
+                >
+                    <MdDelete size={14} />
+                </p>
+            </div> */}
             </div>
         );
     };

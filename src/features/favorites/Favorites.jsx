@@ -11,16 +11,14 @@ import { contextData } from "../../contexts/MainContext";
 import { useNavigate } from "react-router-dom";
 import Loader from "../../shared/components/loader/Loader";
 
-export const getFavorites = async ({ empId, setIsLoading, setFavList, setFilteredFavList }) => {
+export const getFavorites = async ({ setIsLoading, setFavList, setFilteredFavList }) => {
 
-    console.log("Fetching favorites for:", empId);
     try {
         setIsLoading(true);
         const username = sessionStorage.getItem("userName")
         const favouriteRespo = await fetchApi(
             "POST",
             url.favorites.favorite_chat,
-            // sessionStorage.getItem("token"),
             false,
             { username: username }
         );
@@ -29,8 +27,6 @@ export const getFavorites = async ({ empId, setIsLoading, setFavList, setFiltere
 
         if (Array.isArray(favouriteRespo)) {
             setIsLoading(false);
-            // const tabId = parseInt(sessionStorage.getItem("tabId"), 10); // Convert to number
-            // const filteredData = favouriteRespo.filter(item => item.tab_id === tabId);
             setFilteredFavList(favouriteRespo);
             console.log("filteredFavList->", favouriteRespo)
         } else {
@@ -93,7 +89,7 @@ export const handleClickFavourite = async ({
 
         setIsLoading(false);
         setIsFavorite((prev) => !prev);
-        getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
+        getFavorites({ setIsLoading, setFavList, setFilteredFavList });
     } catch (error) {
         setIsLoading(false);
         console.error("Error updating favorite:", error);
@@ -115,18 +111,8 @@ export const getBackPathFromHash = (hash, currentPaths, navigateToPaths) => {
 
 
 export const currentBackPath = () => {
-    const currentTab = Number(sessionStorage.getItem("tabId"))
-    console.log("CurrentTab->",currentTab)
-    switch (currentTab) {
-        case 1:
-            return "/main/prompt/loan-performance";
-        case 2:
-            return "/main/prompt/customer-service";
-        case 3:
-            return "/main/prompt/bank-reconciliation";
-        default:
-            return undefined; // Explicitly returning undefined for better test clarity
-    }
+    const currentTab = Number(sessionStorage.getItem("tabId"));
+    return "/main/prompt/loan-performance";
 };
 
 const Favorites = () => {
@@ -159,7 +145,7 @@ const Favorites = () => {
 
     useEffect(() => {
         // if (empId) {
-        getFavorites({ empId, setIsLoading, setFavList, setFilteredFavList });
+        getFavorites({ setIsLoading, setFavList, setFilteredFavList });
         // }
     }, []);
 

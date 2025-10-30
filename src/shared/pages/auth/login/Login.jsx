@@ -71,26 +71,28 @@ const Login = () => {
     const passError = handleValidate("password", userDetails.password);
     const errors = [];
     errors.push(userError, passError);
-    console.log({ errors, userDetails });
+   
     const isValid = errors.some((item) => !item);
     try {
       const bodyToSend = {
         username: userDetails.username,
         password: userDetails.password,
       };
+      setLoading(true)
       const response = await fetchApi(
         "POST",
         url.auth.login,
         false,
         bodyToSend
       );
-      console.log("response", response);
+     
       if (!response?.message) {
+        setLoading(false)
         setOpenModal({ ...openModal, fail: true, message: "Failed to login." });
 
         // fetchApi("POST", url.logs.logActivity, false, { ...actBody, emp_id: userDetails.username, activity_type: "Login Failed.", activity_timestamp: moment().format('DD-MM-YYYY HH:mm:ss') })
       } else {
-        setLoading(true);
+        setLoading(false);
         sessionStorage.setItem("userId", response.user.id);
         sessionStorage.setItem("userName", response.user.username);
         navigate("/landing-page");
