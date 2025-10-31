@@ -707,6 +707,7 @@ const PromptTab = () => {
   const location = useLocation();
 
   const userName = sessionStorage.getItem("userName");
+  const userFirstName = sessionStorage.getItem("first_name");
   // Guard location.state which can be null when navigating directly or on page refresh
   const tabId = (parseInt(sessionStorage.getItem('tabId')))
   // const datasetName = location?.state?.datasetName ?? null;
@@ -1082,7 +1083,7 @@ const PromptTab = () => {
       >
         <h1 className={Styles["Welcome-msg"]} id={"top-container"}>
           {" "}
-          {`How can I help you, ${userName}`}
+          {`How can I help you, ${userFirstName}`}
         </h1>
 
         <Show when={currentTabAnswers.length === 0}>
