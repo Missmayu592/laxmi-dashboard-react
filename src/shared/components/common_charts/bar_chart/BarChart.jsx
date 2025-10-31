@@ -42,7 +42,7 @@ const BarChart = ({
     const v = item && item[labelKey];
     return v === undefined || v === null ? "NA" : String(v);
   });
-
+ 
   const seriesData = valueKeys.map((key) => ({
     name: key,
     data: safeChartData.map((item) => {
