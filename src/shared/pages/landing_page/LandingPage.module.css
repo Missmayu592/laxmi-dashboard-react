@@ -492,4 +492,20 @@ hr {
   color: #444;
   margin: 0 1rem;
 }
+
+.delete-icon {
+    color: #d23d3d;
+    margin-left: 10px;
+    margin-top: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: color 0.2s ease;
+      visibility: hidden;
+}
+
+.tab:hover .delete-icon{
+    color: #181312; 
+        visibility: visible;
+}
+
  

@@ -241,7 +241,7 @@
 
 .pagination-arrow {
     color: #BD9EFF;
-    background-color: white;
+    background-color: #a074ff;
     border: none;
     border-radius: 50%;
     padding: 0px 12px;
@@ -256,7 +256,7 @@
 
 .pagination-arrow:hover:not(.disabled) {
     border: 0.5px solid #BD9EFF;
-    background-color: white;
+    background-color: #5d18f1;
     transform: scale(1.05);
     box-shadow: rgb(0 0 0 / 10%) 0px 1px 4px;
 }
