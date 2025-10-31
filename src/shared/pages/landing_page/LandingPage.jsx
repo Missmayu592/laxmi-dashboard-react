@@ -49,19 +49,13 @@ const LandingPage = () => {
     const [showUploadModal, setShowUploadModal] = useState(false)
     const [profileToggle, setprofileToggle] = useState(false)
     const [currentPage, setCurrentPage] = useState(1);
-    const [failModal, setFailModal] = useState({
+    const [successModal, setSuccessModal] = useState({
         success: false,
-        successBackToSamePage: false,
-        fail: false,
         message: "",
-        data: null,
     });
-    const [openModal, setOpenModal] = useState({
-        success: false,
-        successBackToSamePage: false,
+    const [failModal, setFailModal] = useState({
         fail: false,
         message: "",
-        data: null,
     });
 
     const userName = sessionStorage.getItem("userName")
@@ -115,9 +109,12 @@ const LandingPage = () => {
         }
     }
 
-    const handleCloseAfterSuccess = () => {
-        handleListTable();
-        setFailModal({ ...failModal, success: false, message: "", fail: false });
+    const handleCloseSuccessModal = () => {
+        setSuccessModal({ success: false, message: "" });
+    };
+
+    const handleCloseFailModal = () => {
+        setFailModal({ fail: false, message: "" });
     };
 
     const handleDeleteDataSet = async (dataset_id) => {
@@ -130,17 +127,15 @@ const LandingPage = () => {
 
             if (response.success) {
                 console.log("response")
-                setOpenModal({
-                    ...openModal,
+                setLoader(false)
+                setSuccessModal({
                     success: true,
                     message: "Dataset Deleted successfully.",
                 });
-
                 handleListTable();
             } else {
                 setLoader(false)
                 setFailModal({
-                    ...failModal,
                     fail: true,
                     message: "Failed to Delete Dataset.",
                 });
@@ -369,18 +364,18 @@ const LandingPage = () => {
             </div>
             <Loader loading={loader} />
             <Success
-                isOpen={openModal.success} // Pass the state to control visibility of the success modal
-                setIsOpen={setOpenModal} // Pass the function to control modal state
-                handleOnOk={() => handleCloseAfterSuccess(setOpenModal)} // Close the modal on success
-                message={openModal.message} // Pass the message to display in the success modal
-                handleOnCancel={() => handleCloseAfterSuccess(setOpenModal)} // Close the modal on cancel
+                isOpen={successModal.success}
+                setIsOpen={setSuccessModal}
+                handleOnOk={handleCloseSuccessModal}
+                message={successModal.message}
+                handleOnCancel={handleCloseSuccessModal}
             />
             <Fail
                 isOpen={failModal.fail}
                 setIsOpen={setFailModal}
-                handleOnOk={handleCloseAfterSuccess}
+                handleOnOk={handleCloseFailModal}
                 message={failModal.message}
-                handleOnCancel={handleCloseAfterSuccess}
+                handleOnCancel={handleCloseFailModal}
             />
             <Footer />
         </>
