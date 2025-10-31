@@ -321,7 +321,7 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 
 
 
- export const fetchQueryResponse = async ({
+export const fetchQueryResponse = async ({
   question,
   hitQuestion,
   promptText,
@@ -347,26 +347,26 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
   const chatIdKey = `chat_id_${tabId}`;
   const sessionIdKey = `session_id_${tabId}`;
   const historyIdKey = `history_id_${tabId}`;
- 
+
   const name = sessionStorage.getItem("userName");
- 
+
   let currentSessionId = null;
   const storedSessionId = sessionStorage.getItem(sessionIdKey);
- 
+
   if (storedSessionId) {
     currentSessionId = storedSessionId;
   }
- 
+
   const bodyToSend = {
     question: hitQuestion?.queryToHit || promptText,
     username: name,
     session_id: currentSessionId,
   };
- 
+
   setPromptText("");
   setLoading(true);
   const tabId2 = sessionStorage.getItem("tabId");
- 
+
   try {
     const response = await fetchApi(
       "POST",
@@ -374,7 +374,7 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
       false,
       bodyToSend
     );
- 
+
     const raw = response || {};
     const Success = raw.Success ?? raw.success ?? false;
     const responseQuestion =
@@ -384,45 +384,45 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
     const returned_query =
       raw.returned_query ?? raw.sql_query ?? raw.returnedQuery ?? "";
     const query_status = raw.query_status ?? raw.queryStatus ?? null;
- 
+
     // Handle the visualization data properly
     const visualization = raw.visualization ?? null;
     const visualization_status = raw.visualization_status ?? null;
- 
+
     // Handle response text - prioritize the main response field
     let responseText = raw.response || raw.responseText || raw.response_text || "";
- 
+
     // For your specific response structure, extract the main response
     const mainResponse = typeof responseText === 'string' ? responseText :
       Array.isArray(responseText) ? responseText[0] :
         raw.response || "";
- 
+
     // Extract visualization data safely
     const viz = visualization || {};
     const visualizationType = viz.visualization_type || viz.type || "descriptive";
     const chart_description = viz.chart_description || raw.response || "";
     const data_description = viz.data_description || "";
- 
+
     // Handle data array - FIXED: Proper data extraction
     const rawData = Array.isArray(viz.data) ? viz.data :
       Array.isArray(raw.data) ? raw.data :
         [];
- 
+
     const insights = Array.isArray(viz.insights) ? viz.insights :
       Array.isArray(raw.insights) ? raw.insights :
         [];
- 
+
     const expandable_insights = Array.isArray(viz.expandable_insights) ?
       viz.expandable_insights :
       [];
- 
+
     // FIXED: Improved data normalization for bar charts
     const normalizeData = (arr, vizType) => {
       if (!Array.isArray(arr) || arr.length === 0) return [];
       const normalizedType = typeof vizType === 'string' ? vizType.toLowerCase() : '';
       // For bar charts, line charts, and pie charts - keep original structure
-      if (normalizedType.includes('bar') || normalizedType.includes('line') || 
-          normalizedType.includes('pie') || normalizedType === 'table') {
+      if (normalizedType.includes('bar') || normalizedType.includes('line') ||
+        normalizedType.includes('pie') || normalizedType === 'table') {
         return arr.map((item) => {
           if (item && typeof item === 'object') {
             // Return the original object structure as-is
@@ -433,11 +433,11 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
         });
       }
       // For doughnut charts - use specific structure
-      if (normalizedType.includes('doughnut')) {
+      if (normalizedType.includes('doughnut chart') || normalizedType.includes('pie chart')) {
         return arr.map((item) => {
           if (item && typeof item === 'object') {
             return {
-              name: item.Billing_Type || item.name || item.label || item.category || '',
+              name: item.Customer_Group || item.Billing_Type || item.name || item.label || item.category || '',
               value: parseFloat(item.value || item.percentage || item.count || 0),
               unit: item.unit || '%',
               ...item
@@ -446,12 +446,13 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
           return item;
         });
       }
+
       // Default: return as-is
       return arr;
     };
- 
+
     const normalizedData = normalizeData(rawData, visualizationType);
- 
+
     // Map visualization types
     const mapVizType = (type) => {
       if (!type) return "descriptive";
@@ -484,14 +485,14 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
           return "descriptive";
       }
     };
- 
+
     const finalVizType = mapVizType(visualizationType);
- 
+
     // Set structured answer
     setAnswers((prevAnswers) => {
       const key = `answerTab${1}`;
       const prevData = { ...prevAnswers };
- 
+
       const newItem = {
         question: responseQuestion,
         chart_description: chart_description,
@@ -506,20 +507,20 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
         visualization_status: visualization_status,
         message: mainResponse
       };
- 
+
       if (!prevData[key]) prevData[key] = [];
       const lastIndex = prevData[key].length - 1;
- 
+
       if (lastIndex >= 0 && prevData[key][lastIndex] && !prevData[key][lastIndex].visualization_type) {
         // Replace the placeholder with actual data
         prevData[key][lastIndex] = newItem;
       } else {
         prevData[key].push(newItem);
       }
- 
+
       return prevData;
     });
- 
+
     // Also update analyzed data
     setAnalyzedata((prevData) => {
       const key = `analyzeTab${1}`;
@@ -539,18 +540,18 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
         ],
       };
     });
- 
+
     setLoading(false);
     setLoaderState(false);
- 
+
   } catch (error) {
     console.error("Error in fetchQueryResponse:", error);
- 
+
     setAnswers((prevAnswers) => {
       const key = `answerTab${1}`;
       const prevData = { ...prevAnswers };
       const lastIndex = prevData[key]?.length - 1;
- 
+
       if (lastIndex >= 0 && prevData[key]) {
         prevData[key][lastIndex] = {
           visualization_type: "No Visualization",
@@ -560,7 +561,7 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
       }
       return prevData;
     });
- 
+
     setLoading(false);
     setLoaderState(false);
   }
@@ -654,7 +655,7 @@ const PromptTab = () => {
     recentViewAll: false,
     trendingViewAll: false,
   });
-  
+
   const [NewChatId, setNewChatId] = useState(null);
   const [isRefreshed, setisRefreshed] = useState(false);
 
@@ -752,19 +753,19 @@ const PromptTab = () => {
       trending: false,
     });
 
-  
+
     const questionsObj = [
-  {
-    questionType: "My Recent Queries",
-    key: "recent",
-    questionList: recentTrendingQueries?.recent || [],
-  },
-  {
-    questionType: "Trending Queries",
-    key: "trending",
-    questionList: recentTrendingQueries?.trending || [],
-  },
-];
+      {
+        questionType: "My Recent Queries",
+        key: "recent",
+        questionList: recentTrendingQueries?.recent || [],
+      },
+      {
+        questionType: "Trending Queries",
+        key: "trending",
+        questionList: recentTrendingQueries?.trending || [],
+      },
+    ];
 
 
     const toggleViewAll = (key) => {
@@ -898,7 +899,7 @@ const PromptTab = () => {
   }, [loading]);
 
   useEffect(() => {
-    
+
     setAnswers((prev) => ({ ...prev }));
     setIsOpen(true);
     fetchRecentAndTrendingQueries({
@@ -908,7 +909,7 @@ const PromptTab = () => {
       currentPath,
       setRecentTrendingQueries,
     });
-   
+
     setisRefreshed(false);
   }, [allPaths[currentPath], isRefreshed]);
 
