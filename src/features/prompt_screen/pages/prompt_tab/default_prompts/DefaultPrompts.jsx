@@ -54,7 +54,7 @@ export const fetchAllQuestions = async ({
         };
 
         const apiResponse = await fetchApi("POST", url.prompt.getAllQuestions, false, body);
-        console.log("fetchAllQuestions apiResponse ->", apiResponse);
+        // console.log("fetchAllQuestions apiResponse ->", apiResponse);
 
         if (Array.isArray(apiResponse) && apiResponse.length > 0) {
             const apiQueries = apiResponse
@@ -548,7 +548,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
             return <div className={Styles['no-data']}>No data available</div>;
         }
 
-        console.log("queryObj->", queryObj)
         const chartType = visualization.type?.toLowerCase();
         const chartData = data_preview;
 
@@ -682,8 +681,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     const renderQueryCard = (queryObj, index) => {
         const questionId = queryObj.question_id;
         const isEditing = editingStates[questionId];
-
-        console.log("Rendering query card for questionId:", queryObj, "isEditing:", isEditing);
 
         return (
             <div
