@@ -9,7 +9,8 @@ const url = {
     logs: {
         logActivity: `${baseUrl}/user_sessions/`,
         getUsers: `${baseUrl}/users_activity/`,
-         tableList: `${baseUrl}/tables/`
+         tableList: `${baseUrl}/tables/`,
+         deleteDataSet :`${baseUrl}/delete_table/`
     },
       upload:{
         uploadDataset: `${baseUrl}/upload/`

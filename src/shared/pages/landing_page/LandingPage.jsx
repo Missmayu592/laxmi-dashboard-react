@@ -3,7 +3,7 @@ import Styles from "./LandingPage.module.css"
 import { FaUserCircle } from 'react-icons/fa'
 import component3 from "../../../assets/svgs/landingPage/logo1.svg"
 import Footer from '../../components/footer/Footer'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import logout from '../../../assets/svgs/Logout.svg'
 import { fetchApi } from '../../services/http/HttpMethod'
 import { url } from '../../../environments/api_urls'
@@ -13,6 +13,9 @@ import LogoutModal from '../../modals/logout/LogoutModal'
 import { handleLogout } from '../../components/feature_bar/FeatureBar'
 import RntLogo from "../../../assets/svgs/RntLogo.svg"
 import Loader from '../../components/loader/Loader'
+import { FaTrash } from "react-icons/fa"
+import Fail from '../../modals/fail/Fail'
+import Success from '../../modals/success/Success'
 
 export const handleProfile = (setProfileToggle, profileToggle) => {
     setProfileToggle(!profileToggle);
@@ -39,7 +42,6 @@ const LandingPage = () => {
     const { setAnalyzedata, setAnswers } = useContext(contextData);
     const [modalIsOpen, setIsOpen] = useState(false);
     const [message, setMessage] = useState('');
-    const location = useLocation();
     const [datasets, setDatasets] = useState([]);
     const [datasetName, setDatasetName] = useState('');
     const [datasetFile, setDatasetFile] = useState(null);
@@ -47,12 +49,25 @@ const LandingPage = () => {
     const [showUploadModal, setShowUploadModal] = useState(false)
     const [profileToggle, setprofileToggle] = useState(false)
     const [currentPage, setCurrentPage] = useState(1);
-    
-   
+    const [failModal, setFailModal] = useState({
+        success: false,
+        successBackToSamePage: false,
+        fail: false,
+        message: "",
+        data: null,
+    });
+    const [openModal, setOpenModal] = useState({
+        success: false,
+        successBackToSamePage: false,
+        fail: false,
+        message: "",
+        data: null,
+    });
+
     const userName = sessionStorage.getItem("userName")
 
     const menuRef = useRef(null);
-    
+
     // Pagination logic
     const itemsPerPage = 6;
     const totalPages = Math.ceil(datasets.length / itemsPerPage);
@@ -60,18 +75,18 @@ const LandingPage = () => {
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
     );
- 
+
     const nextPage = () => {
         if (currentPage < totalPages) setCurrentPage(currentPage + 1);
     };
- 
+
     const prevPage = () => {
         if (currentPage > 1) setCurrentPage(currentPage - 1);
     };
 
     const switchModule = (datasetId, datasetName) => {
         sessionStorage.setItem("datasetName", datasetName)
-        sessionStorage.setItem("tabId",datasetId)
+        sessionStorage.setItem("tabId", datasetId)
         console.log("Dataset ID->", datasetId, "Name->", datasetName)
         navigate(`/main/prompt/loan-performance`);
     };
@@ -79,7 +94,7 @@ const LandingPage = () => {
     const handleListTable = async () => {
         try {
             setLoader(true)
-            
+
             const response = await fetchApi("GET", url.logs.tableList, false)
 
             if (response?.success && response.datasets?.length > 0) {
@@ -98,7 +113,44 @@ const LandingPage = () => {
             setLoader(false)
             console.log(error);
         }
+    }
+
+    const handleCloseAfterSuccess = () => {
+        handleListTable();
+        setFailModal({ ...failModal, success: false, message: "", fail: false });
     };
+
+    const handleDeleteDataSet = async (dataset_id) => {
+        try {
+            setLoader(true)
+            const body = {
+                "dataset_id": dataset_id
+            }
+            const response = await fetchApi("Post", url.logs.deleteDataSet, false, body)
+
+            if (response.success) {
+                console.log("response")
+                setOpenModal({
+                    ...openModal,
+                    success: true,
+                    message: "Dataset Deleted successfully.",
+                });
+
+                handleListTable();
+            } else {
+                setLoader(false)
+                setFailModal({
+                    ...failModal,
+                    fail: true,
+                    message: "Failed to Delete Dataset.",
+                });
+            }
+        }
+        catch (error) {
+            setLoader(false)
+            console.log(error);
+        }
+    }
 
     const handleUploadFiles = async (e) => {
         e.preventDefault();
@@ -115,10 +167,7 @@ const LandingPage = () => {
             });
 
             const data = await res.json();
-            if (res.json) {
-                setLoader(false)
-    
-            }
+            setLoader(false)
 
             setDatasetName('');
             setDatasetFile(null);
@@ -172,10 +221,8 @@ const LandingPage = () => {
                                     <img src={logout} alt="" className={Styles['profile-subDiv-logoutIcon']} />
                                 </div>
                                 <div>
-                                    <p>
-                                        <p className={Styles['profile-p-name2']} onClick={() => openModal(setIsOpen, setMessage)}>
-                                            Log Out
-                                        </p>
+                                    <p className={Styles['profile-p-name2']} onClick={() => openModal(setIsOpen, setMessage)}>
+                                        Log Out
                                     </p>
                                 </div>
                             </div>
@@ -199,14 +246,24 @@ const LandingPage = () => {
                                 <div
                                     key={dataset.id}
                                     className={`${Styles['tab']} ${Styles['fade-transition']}`}
-                                    onClick={() => switchModule(dataset.id, dataset.name, userName)}
+                                    onClick={() => switchModule(dataset.id, dataset.name)}
                                 >
+                                    <FaTrash
+                                        className={Styles['delete-icon']}
+                                        title="Delete dataset"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDeleteDataSet(dataset.id);
+                                        }}
+                                    />
                                     <div className={Styles['logo-wrapper']}>
                                         <img className={Styles['tab-logo']} src={component3} alt="" />
                                     </div>
+
                                     <span className={Styles['tab-text']}>
                                         {dataset.name}
                                     </span>
+
                                     <div className={Styles['tab-info']}>
                                         <span className={Styles['tab-date']}>{dataset.uploaded}</span>
                                     </div>
@@ -311,6 +368,20 @@ const LandingPage = () => {
                 />
             </div>
             <Loader loading={loader} />
+            <Success
+                isOpen={openModal.success} // Pass the state to control visibility of the success modal
+                setIsOpen={setOpenModal} // Pass the function to control modal state
+                handleOnOk={() => handleCloseAfterSuccess(setOpenModal)} // Close the modal on success
+                message={openModal.message} // Pass the message to display in the success modal
+                handleOnCancel={() => handleCloseAfterSuccess(setOpenModal)} // Close the modal on cancel
+            />
+            <Fail
+                isOpen={failModal.fail}
+                setIsOpen={setFailModal}
+                handleOnOk={handleCloseAfterSuccess}
+                message={failModal.message}
+                handleOnCancel={handleCloseAfterSuccess}
+            />
             <Footer />
         </>
     )
