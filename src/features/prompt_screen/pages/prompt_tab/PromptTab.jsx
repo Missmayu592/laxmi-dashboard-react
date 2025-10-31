@@ -109,69 +109,69 @@ export const fetchRecentAndTrendingQueries = async ({
     const token = sessionStorage.getItem("token");
     const userId = sessionStorage.getItem("userName");
     const tabId = sessionStorage.getItem("tabId");
- 
-    // Use Promise.allSettled to prevent one failure from crashing both
+
+    debugger;
+
     const [recentResult, trendingResult] = await Promise.allSettled([
       fetchApi("POST", url.queries.getRecentQuestions, false, {
-        "dataset_id": tabId,
-        "username": userId
+        dataset_id: tabId,
+        username: userId,
       }),
-      fetchApi(
-        "GET",
-        url.queries.getTrendingQuestions.replace("tab_id", tabId),
-        false
-      ),
+      // fetchApi(
+      //   "GET",
+      //   url.queries.getTrendingQuestions.replace("tab_id", tabId),
+      //   false
+      // ),
     ]);
- 
-    let recentQuestions = null;
+
+    let recentQuestions = [];
     let trendingQuestions = [];
- 
-    // Check the recent questions call
-    if (recentResult.status === 'fulfilled') {
-      recentQuestions = recentResult.value;
+
+    // ✅ Handle recent questions response
+    if (recentResult.status === "fulfilled" && recentResult.value) {
+      const apiData = recentResult.value?.data;
+
+      if (Array.isArray(apiData)) {
+        // Map response so component gets `chat_question`
+        recentQuestions = apiData.map((item) => ({
+          chat_question: item.question,
+          emp_id: item.emp_id,
+          created_date: item.created_date,
+        }));
+      } else {
+        console.warn("Unexpected recentQuestions format:", apiData);
+        recentQuestions = [];
+      }
     } else {
-      // This will log the actual error, e.g., the "Unexpected token '<'"
-      console.error("Failed to fetch RECENT questions:", recentResult.reason);
+      console.error(
+        "Failed to fetch RECENT questions:",
+        recentResult.reason || "Unknown error"
+      );
     }
- 
-    // Check the trending questions call
-    if (trendingResult.status === 'fulfilled') {
-      trendingQuestions =
-        trendingResult.value?.trending_question_clusters?.reduce(
-          (store, item) => {
-            store.push({ chat_question: item?.cluster_name });
-            return store;
-          },
-          []
-        ) || []; // Add || [] as a fallback
-    } else {
-      console.error("Failed to fetch TRENDING questions:", trendingResult.reason);
-    }
- 
-    // Now, only update state if the recent questions call was ACTUALLY successful
-    if (recentQuestions?.success) {
-      setRecentTrendingQueries((prevState) => ({
-        ...prevState,
-        recent: recentQuestions?.data,
-        trending: trendingQuestions,
-      }));
-    } else {
-      // This handles the case where the API call worked but reported success: false
-      // or where the API call failed entirely (recentQuestions is null)
-      console.warn("Recent questions not updated. Success flag was false or API call failed.");
-      // You might still want to update trending questions even if recent failed
-      setRecentTrendingQueries((prevState) => ({
-        ...prevState,
-        recent: prevState.recent || [], // Keep old recent data or set to empty
-        trending: trendingQuestions,
-      }));
-    }
- 
+
+    // 🔸 (Trending logic left unchanged)
+    // if (trendingResult.status === 'fulfilled') {
+    //   trendingQuestions =
+    //     trendingResult.value?.trending_question_clusters?.reduce(
+    //       (store, item) => {
+    //         store.push({ chat_question: item?.cluster_name });
+    //         return store;
+    //       },
+    //       []
+    //     ) || [];
+    // } else {
+    //   console.error("Failed to fetch TRENDING questions:", trendingResult.reason);
+    // }
+
+    // ✅ Set the combined result in state
+    setRecentTrendingQueries((prevState) => ({
+      ...prevState,
+      recent: recentQuestions,
+      trending: trendingQuestions,
+    }));
   } catch (error) {
-    // This catch block will likely not be hit anymore for API errors,
-    // but it's good to keep for other unexpected errors.
-    console.log("General error in fetchRecentAndTrendingQueries:", error);
- 
+    console.error("General error in fetchRecentAndTrendingQueries:", error);
+
     setRecentTrendingQueries({
       open: false,
       recent: [],
@@ -179,6 +179,7 @@ export const fetchRecentAndTrendingQueries = async ({
     });
   }
 };
+
 
 export const displayMessages = (
   allPaths,
@@ -978,7 +979,7 @@ const PromptTab = () => {
     recentViewAll: false,
     trendingViewAll: false,
   });
-  console.log("Recent and Trending Questions fetched successfully", recentTrendingQueries);
+  
   const [NewChatId, setNewChatId] = useState(null);
   const [isRefreshed, setisRefreshed] = useState(false);
 
@@ -1076,18 +1077,20 @@ const PromptTab = () => {
       trending: false,
     });
 
+  
     const questionsObj = [
-      {
-        questionType: "My Recent Queries",
-        key: "recent",
-        questionList: recentTrendingQueries?.recent || [],
-      },
-      {
-        questionType: "Trending Queries",
-        key: "trending",
-        questionList: recentTrendingQueries?.trending || [],
-      },
-    ];
+  {
+    questionType: "My Recent Queries",
+    key: "recent",
+    questionList: recentTrendingQueries?.recent || [],
+  },
+  {
+    questionType: "Trending Queries",
+    key: "trending",
+    questionList: recentTrendingQueries?.trending || [],
+  },
+];
+
 
     const toggleViewAll = (key) => {
       setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -1118,12 +1121,12 @@ const PromptTab = () => {
         {questionsObj?.map((ques, index) => {
           const isExpanded = expandedSections[ques.key];
           const displayedQuestions = isExpanded
-            ? ques.questionList
-            : ques.questionList.slice(0, 3);
+            ? ques?.questionList
+            : ques?.questionList?.slice(0, 3);
 
           return (
             <div className={Styles["question-type-container"]} key={index}>
-              {ques.questionList.length > 0 && (
+              {ques?.questionList.length > 0 && (
                 <p className={Styles["question-type"]}>{ques.questionType}</p>
               )}
               <div className={Styles["question-list-container"]}>
@@ -1220,6 +1223,7 @@ const PromptTab = () => {
   }, [loading]);
 
   useEffect(() => {
+    
     setAnswers((prev) => ({ ...prev }));
     setIsOpen(true);
     fetchRecentAndTrendingQueries({
@@ -1229,6 +1233,7 @@ const PromptTab = () => {
       currentPath,
       setRecentTrendingQueries,
     });
+   
     setisRefreshed(false);
   }, [allPaths[currentPath], isRefreshed]);
 
