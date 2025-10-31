@@ -277,7 +277,7 @@ const FeatureBar = () => {
             )}
         </button>
 
-        <button data-testid='chartClick' className={`${isActive(paths?.chart?.charts) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
+        {/* <button data-testid='chartClick' className={`${isActive(paths?.chart?.charts) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
           onClick={() => handleCharts(navigate, true)}>
           {
             (isActive(paths?.chart?.charts)) ?
@@ -290,7 +290,7 @@ const FeatureBar = () => {
           {(isActive(paths?.chart?.charts)) && <span className={Styles["acitvesidebar-span"]} >
             <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
           </span>}
-        </button>
+        </button> */}
 
         <button onClick={toggleSwitch} ref={menuRef}
           className={`

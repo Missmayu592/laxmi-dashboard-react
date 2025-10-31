@@ -58,7 +58,7 @@ const LandingPage = () => {
         message: "",
     });
 
-    const userName = sessionStorage.getItem("userName")
+    const userName = sessionStorage.getItem("firstName")
 
     const menuRef = useRef(null);
 

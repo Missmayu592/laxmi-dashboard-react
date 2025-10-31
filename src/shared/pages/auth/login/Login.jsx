@@ -95,6 +95,7 @@ const Login = () => {
         setLoading(false);
         sessionStorage.setItem("userId", response.user.id);
         sessionStorage.setItem("userName", response.user.username);
+        sessionStorage.setItem("firstName", response.user.first_name);
         navigate("/landing-page");
       }
       setLoading(false);
