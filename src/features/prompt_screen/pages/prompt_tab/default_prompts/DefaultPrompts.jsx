@@ -138,6 +138,26 @@ export const fetchDefaultData = async ({
     }
 };
 
+// Chart assets configuration with CSS custom properties approach
+const DEFAULT_CHART_ASSETS = {
+    heights: {
+        stack: 210,
+        bar: 210,
+        donute: 200,
+        line: 205,
+        multiline: 205,
+        comparision: 205
+    },
+    widths: {
+        stack: 300,
+        bar: 300,
+        donute: 310,
+        line: 300,
+        multiline: 290,
+        comparision: 300
+    }
+};
+
 const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries }) => {
     const { theme } = useTheme()
     const [loading, setLoading] = useState(false);
@@ -172,14 +192,61 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     });
 
     const cardRefsMap = useRef({});
+    const containerRef = useRef(null);
+    const [containerWidth, setContainerWidth] = useState(0);
+
+    // Calculate chart dimensions based on container width using CSS-like calculations
+    const calculateChartAssets = (width) => {
+        // Using percentage-based calculations similar to CSS
+        const scale = Math.min(width / 1920, 1); // Scale based on container width
+        
+        return {
+            heights: {
+                stack: Math.round(300 * scale),
+                bar: Math.round(408 * scale),
+                donute: Math.round(400 * scale),
+                line: Math.round(205 * scale),
+                multiline: Math.round(305 * scale),
+                comparision: Math.round(300 * scale),
+                // pie: Math.round(980 * scale)
+            },
+            widths: {
+                stack: Math.round(500 * scale),
+                bar: Math.round(500 * scale),
+                donute: Math.round(480 * scale),
+                line: Math.round(500 * scale),
+                multiline: Math.round(400 * scale),
+                comparision: Math.round(500 * scale),
+                pie: Math.round(550 * scale)
+            }
+        };
+    };
+
+    // Use container width instead of window width for true responsiveness
+    const chartAssets = calculateChartAssets(containerWidth || 1920);
+
+    // ResizeObserver to track container width changes
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const resizeObserver = new ResizeObserver((entries) => {
+            for (let entry of entries) {
+                const width = entry.contentRect.width;
+                setContainerWidth(width);
+            }
+        });
+
+        resizeObserver.observe(container);
+
+        // Initial width
+        setContainerWidth(container.offsetWidth);
+
+        return () => resizeObserver.disconnect();
+    }, []);
 
     const handleInsights = (chartType, chartData) => {
-        // navigate("/main/Insights", {
-        //     state: {
-        //         chartType,
-        //         chartData,
-        //     },
-        // });
+    
     };
 
     const [defaultData, setDefaultData] = useState({
@@ -474,29 +541,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         });
     }, [defaultData])
 
-    const chartAssets = {
-        heights: {
-            stack: 210,
-            bar: 210,
-            donute: 200,
-            line: 205,
-            multiline: 205,
-            comparision: 205
-        },
-        widths: {
-            stack: 300,
-            bar: 300,
-            donute: 310,
-            line: 300,
-            multiline: 290,
-            comparision: 300
-        }
-    }
-
-    const { firstRow, secondRow, hasMore, totalQueries } = getPaginatedQueries();
-    const totalPages = Math.ceil(totalQueries / queriesPerPage);
-    const showPagination = totalQueries > queriesPerPage;
-
     const renderChartByType = (queryObj, chartAssets, theme, key) => {
         const { visualization, data_preview } = queryObj;
 
@@ -553,8 +597,8 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 return (
                     <PieChart
                         key={key}
-                        chartWidth={chartAssets.widths.donute}
-                        chartHeight={chartAssets.heights.donute}
+                        chartWidth={chartAssets.widths.pie}
+                        chartHeight={chartAssets.heights.pie}
                         chartData={chartData}
                         chartTitle={visualization.reason || queryObj.question}
                         showLabels={true}
@@ -594,7 +638,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         key={key}
                         chartTitle={visualization.reason || queryObj.question}
                         chartData={chartData}
-                        height={100}
                     />
                 );
 
@@ -602,6 +645,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 return (
                     <div className={Styles['unsupported-chart']}>
                         Unsupported chart type: {chartType}
+                      
                     </div>
                 );
         }
@@ -675,8 +719,12 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         );
     };
 
+    const { firstRow, secondRow, hasMore, totalQueries } = getPaginatedQueries();
+    const totalPages = Math.ceil(totalQueries / queriesPerPage);
+    const showPagination = totalQueries > queriesPerPage;
+
     return (
-        <div className={Styles["outer-container"]}>
+        <div className={Styles["outer-container"]} ref={containerRef}>
             <div className="dash-container">
                 {DashShow ?
                     <div className={Styles["chartWrapper"]}>
@@ -707,79 +755,10 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                                         <Show when={defaultData?.bar?.data?.length > 0}>
                                             <BarChart
                                                 key={`${theme}-${defaultData.change}`}
-                                                chartWidth={chartAssets.widths.bar}
-                                                chartHeight={chartAssets.heights.bar}
-                                                chartData={defaultData?.bar?.data}
-                                                chartTitle={defaultData?.bar?.data_description}
-                                                xEllipse={true}
-                                                showLabels={true}
-                                            />
-                                        </Show>
-                                    </div>
-                                </div>
-
-                                <div onClick={() => handleInsights("DonutChart", defaultData.donut)} data-testid='handleInsights_DonutChart' style={{ minWidth: "33%" }} className={Styles['chart-wrapper']}>
-                                    <div className={Styles['chart-sub-wrap']} id="abfl-wrapper3">
-                                        <p className={Styles['chart-title']}>{defaultData?.donut?.chart_description}</p>
-                                        <Show when={defaultData.donut?.data?.length > 0}>
-                                            <DonutChart
-                                                key={`${theme}-${defaultData.change}`}
-                                                chartWidth={chartAssets.widths.donute}
-                                                chartHeight={chartAssets.heights.donute}
-                                                chartData={defaultData.donut?.data}
-                                                chartTitle={defaultData?.donut?.data_description}
-                                                showLabels={true}
-                                            />
-                                        </Show>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div style={{ gridTemplateColumns: "33% 33% 33%" }} className={Styles["charts-grid"]}>
-                                <div onClick={() => handleInsights("LineChart", defaultData.line)} data-testid='handleInsights_LineChart' style={{ minWidth: "33%" }} className={Styles['chart-wrapper']}>
-                                    <div className={Styles['chart-sub-wrap']} id="abfl-wrapper4">
-                                        <p className={Styles['chart-title']}>{defaultData?.line?.chart_description}</p>
-                                        <Show when={defaultData.line?.data?.length > 0}>
-                                            <LineChart
-                                                key={`${theme}-${defaultData.change}`}
-                                                chartWidth={chartAssets.widths.line}
-                                                chartHeight={chartAssets.heights.line}
-                                                chartData={defaultData.line?.data}
-                                                chartTitle={defaultData?.line?.data_description}
-                                                xEllipse={true}
-                                                showLabels={true}
-                                            />
-                                        </Show>
-                                    </div>
-                                </div>
-
-                                <div onClick={() => handleInsights("MultiLine", defaultData.multLine)} data-testid='handleInsights_MultiLine' style={{ minWidth: "33%" }} className={Styles['chart-wrapper']}>
-                                    <div className={Styles['chart-sub-wrap']} id="abfl-wrapper5">
-                                        <p className={Styles['chart-title']}>{defaultData?.multLine?.chart_description}</p>
-                                        <Show when={defaultData.multLine?.data?.length > 0} >
-                                            <MultiLine
-                                                key={`${theme}-${defaultData.change}`}
-                                                chartWidth={chartAssets.widths.multiline}
-                                                chartHeight={chartAssets.heights.multiline}
-                                                chartTitle={defaultData?.multLine?.data_description}
-                                                chartData={defaultData.multLine?.data}
-                                                xEllipse={true}
-                                                showLabels={true}
-                                            />
-                                        </Show>
-                                    </div>
-                                </div>
-
-                                <div onClick={() => handleInsights("BarChart", defaultData.multiBar)} data-testid='handleInsights_BarChart_multi' style={{ minWidth: "33%" }} className={Styles['chart-wrapper']}>
-                                    <div className={Styles['chart-sub-wrap']} id="abfl-wrapper6">
-                                        <p className={Styles['chart-title']}> {defaultData?.multiBar?.chart_description}</p>
-                                        <Show when={defaultData.multiBar?.data?.length > 0}>
-                                            <BarChart
-                                                key={`${theme}-${defaultData.change}`}
                                                 chartWidth={chartAssets.widths.comparision}
                                                 chartHeight={chartAssets.heights.comparision}
-                                                chartTitle={defaultData?.multiBar?.data_description}
                                                 chartData={defaultData.multiBar?.data}
+                                                chartTitle={defaultData?.multiBar?.data_description}
                                                 showLabels={true}
                                             />
                                         </Show>
