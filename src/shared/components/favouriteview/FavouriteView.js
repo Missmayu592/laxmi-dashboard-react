@@ -32,9 +32,9 @@ const FavouriteView = () => {
                 insights: data.visualization?.insights?.[0] || data.chat_answer_json?.insights || '',
                 expandable_insights: data.visualization?.insights?.[1] || data.chat_answer_json?.expandable_insights || '',
                 insight_title: data.chat_answer_json?.insight_title || 'Key Insights',
-                visualization_type: data.visualization?.type || data.chat_answer_json?.visualization_type || 'No Visualization',
-                chart_description: data.visualization?.reason || data.chat_answer_json?.chart_description || '',
-                data: data.data_preview || data.chat_answer_json?.data ,
+                visualization_type: data.visualization?.visualization_type || data.chat_answer_json?.visualization_type || 'No Visualization',
+                chart_description: data.visualization?.data_description || data.chat_answer_json?.data_description || '',
+                data: data.visualization.data || data.chat_answer_json?.data ,
                 data_description: data.response || data.chat_answer_json?.data_description || '',
                 message: data.response || data.chat_answer_json?.message || '',
                 multiLine: data.visualization?.multiLine || data.chat_answer_json?.multiLine || false
