@@ -63,7 +63,7 @@ export const fetchAllQuestions = async ({
                     question_id: item.ChatHistory_id,
                     question: item.question,
                     visualization: item.visualization,
-                    data_preview: item.data_preview,
+                    data_preview: item.visualization.data,
                     response: item.response,
                     sql_query: item.sql_query
                 }))
@@ -158,6 +158,39 @@ const DEFAULT_CHART_ASSETS = {
     }
 };
 
+export const transformChartData = (data, visualizationType) => {
+    if (!data || data.length === 0) return data;
+
+    const chartType = visualizationType?.toLowerCase();
+
+    // Handle stacked bar chart specifically
+    if (chartType === 'stacked bar chart' && Array.isArray(data)) {
+        const firstItem = data[0];
+
+        // Check if data is in the nested format (PrimaryCategory + Series)
+        if (firstItem?.PrimaryCategory && firstItem?.Series) {
+            const { PrimaryCategory, Series } = firstItem;
+
+            // Transform to flat array format
+            const transformedData = PrimaryCategory.map((category, index) => {
+                const obj = { name: category };
+
+                // Add each series data point
+                Series.forEach(series => {
+                    obj[series.name] = series.data[index];
+                });
+
+                return obj;
+            });
+
+            return transformedData;
+        }
+    }
+
+    // Return data as-is for other chart types (line, bar, donut, pie, etc.)
+    return data;
+};
+
 const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries }) => {
     const { theme } = useTheme()
     const [loading, setLoading] = useState(false);
@@ -199,7 +232,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     const calculateChartAssets = (width) => {
         // Using percentage-based calculations similar to CSS
         const scale = Math.min(width / 1920, 1); // Scale based on container width
-        
+
         return {
             heights: {
                 stack: Math.round(300 * scale),
@@ -246,7 +279,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     }, []);
 
     const handleInsights = (chartType, chartData) => {
-    
+
     };
 
     const [defaultData, setDefaultData] = useState({
@@ -543,17 +576,18 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
     const renderChartByType = (queryObj, chartAssets, theme, key) => {
         const { visualization, data_preview } = queryObj;
+        console.log("renderChartByType ->", visualization, data_preview);
 
         if (!visualization || !data_preview || data_preview.length === 0) {
             return <div className={Styles['no-data']}>No data available</div>;
         }
 
-        const chartType = visualization.type?.toLowerCase();
+        const chartType = visualization.visualization_type?.toLowerCase();
         const chartData = data_preview;
 
         switch (chartType) {
-            case 'bar':
-            case 'comparison_bar':
+            case 'simple bar chart':
+            case 'comparison bar chart':
                 return (
                     <BarChart
                         key={key}
@@ -579,8 +613,8 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                     />
                 );
 
-            case 'doughnut':
-            case 'donut':
+            case 'doughnut chart':
+            case 'doughnut chart':
                 return (
                     <DonutChart
                         key={key}
@@ -617,20 +651,20 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                     />
                 );
 
-            case 'stackedbar':
-            case 'stacked':
+            case 'stacked bar chart':
+            case 'stacked bar chart':
+                const transformedStackData = transformChartData(chartData, chartType);
                 return (
                     <DoubleStackBar
                         key={key}
                         chartWidth={chartAssets.widths.stack}
                         chartHeight={chartAssets.heights.stack}
-                        chartData={chartData}
+                        chartData={transformedStackData}  // Use transformed data
                         chartTitle={visualization.reason || queryObj.question}
                         xEllipse={true}
                         showLabels={true}
                     />
                 );
-
             case 'table':
                 return (
                     <TableChart
@@ -644,7 +678,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 return (
                     <div className={Styles['unsupported-chart']}>
                         Unsupported chart type: {chartType}
-                      
+
                     </div>
                 );
         }
@@ -654,7 +688,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     const handleCardMouseEnter = (queryObj) => {
         const questionId = queryObj.question_id;
         const cardRef = cardRefsMap.current[questionId];
-        
+
         if (cardRef) {
             const rect = cardRef.getBoundingClientRect();
             setTooltipState({
