@@ -71,7 +71,7 @@ const Login = () => {
     const passError = handleValidate("password", userDetails.password);
     const errors = [];
     errors.push(userError, passError);
-   
+    setLoading(true)
     const isValid = errors.some((item) => !item);
     try {
       const bodyToSend = {

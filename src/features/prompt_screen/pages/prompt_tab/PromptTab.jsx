@@ -320,7 +320,33 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
 };
 
 
+export const transformStackedBarData = (rawData) => {
+  if (!Array.isArray(rawData) || rawData.length === 0) return [];
 
+  const dataObj = rawData[0];
+
+  // Check if it's the new format with PrimaryCategory and Series
+  if (dataObj?.PrimaryCategory && dataObj?.Series) {
+    const categories = dataObj.PrimaryCategory;
+    const series = dataObj.Series;
+
+    // Transform to format: [{ category: "name", series1: value, series2: value }, ...]
+    const transformedData = categories.map((category, index) => {
+      const item = { category };
+
+      series.forEach((s) => {
+        item[s.name] = s.data[index] || 0;
+      });
+
+      return item;
+    });
+
+    return transformedData;
+  }
+
+  // Return as-is if already in correct format
+  return rawData;
+};
 export const fetchQueryResponse = async ({
   question,
   hitQuestion,
@@ -432,11 +458,9 @@ export const fetchQueryResponse = async ({
           return item;
         });
       }
-      // For doughnut charts - use specific structure
       if (normalizedType.includes('doughnut chart') || normalizedType.includes('pie chart')) {
         return arr.map((item) => {
           if (item && typeof item === 'object') {
-            // Dynamically find the label field - exclude common value fields
             const valueFields = ['value', 'percentage', 'count', 'unit'];
             const labelField = Object.keys(item).find(
               key => !valueFields.includes(key.toLowerCase()) &&
