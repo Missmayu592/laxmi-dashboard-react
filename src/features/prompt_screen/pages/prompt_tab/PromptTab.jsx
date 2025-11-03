@@ -436,8 +436,16 @@ export const fetchQueryResponse = async ({
       if (normalizedType.includes('doughnut chart') || normalizedType.includes('pie chart')) {
         return arr.map((item) => {
           if (item && typeof item === 'object') {
+            // Dynamically find the label field - exclude common value fields
+            const valueFields = ['value', 'percentage', 'count', 'unit'];
+            const labelField = Object.keys(item).find(
+              key => !valueFields.includes(key.toLowerCase()) &&
+                item[key] !== null &&
+                item[key] !== undefined
+            );
+
             return {
-              name: item.Customer_Group || item.Billing_Type || item.name || item.label || item.category || '',
+              name: labelField ? String(item[labelField]) : '',
               value: parseFloat(item.value || item.percentage || item.count || 0),
               unit: item.unit || '%',
               ...item
@@ -1501,6 +1509,7 @@ const PromptTab = () => {
                     content={item?.chart_description}
                     autoStart={lastAnswer}
                     dataLabels={true}
+
                     legends={true}
                     showLabels={true}
                     zoomFeature={true}
