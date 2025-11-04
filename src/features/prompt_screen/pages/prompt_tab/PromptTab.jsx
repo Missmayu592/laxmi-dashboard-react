@@ -319,6 +319,7 @@ const transformStackedBarData = (rawData) => {
 
   return rawData;
 };
+
 export const fetchQueryResponse = async ({
   question,
   hitQuestion,
@@ -399,7 +400,7 @@ export const fetchQueryResponse = async ({
 
     // FIXED: Properly convert multiline string to boolean
     const multilineRaw = viz.multiline || "No";
-    const multiLine = String(multilineRaw).trim().toLowerCase() === "Yes";
+    const multiLine = String(multilineRaw).trim().toLowerCase() === "yes";
 
     const rawData = Array.isArray(viz.data) ? viz.data :
       Array.isArray(raw.data) ? raw.data :
@@ -560,6 +561,12 @@ export const fetchQueryResponse = async ({
         ],
       };
     });
+
+    // Update session_id with new_chat_id if it's received and not already set
+    if (new_chat_id && !storedSessionId) {
+      sessionStorage.setItem(sessionIdKey, new_chat_id);
+      setSessionId(new_chat_id);
+    }
 
     setLoading(false);
     setLoaderState(false);
