@@ -302,17 +302,38 @@ const transformStackedBarData = (rawData) => {
     const categories = dataObj.PrimaryCategory;
     const series = dataObj.Series;
 
-    const transformedData = categories.map((category, index) => {
+    // Transform to the format expected by stacked bar chart
+    const transformedData = categories.map((category, categoryIndex) => {
       const item = { category };
-
+      
+      // Calculate total for this category to compute percentages
+      let categoryTotal = 0;
       series.forEach((s) => {
-        item[s.name] = s.data[index] || 0;
+        const value = s.data[categoryIndex] || 0;
+        categoryTotal += value;
+      });
+
+      // Add each series value as percentage of category total
+      series.forEach((s) => {
+        const value = s.data[categoryIndex] || 0;
+        if (value !== 0 && categoryTotal > 0) {
+          // Convert to percentage share within this manager/category
+          const percentage = (value / categoryTotal) * 100;
+          item[s.name] = Number(percentage.toFixed(2));
+        }
       });
 
       return item;
     });
 
-    return transformedData;
+    // Filter out categories with no data
+    const filteredData = transformedData.filter(item => {
+      const keys = Object.keys(item).filter(key => key !== 'category');
+      return keys.length > 0;
+    });
+
+    console.log('Transformed Stacked Bar Data:', filteredData);
+    return filteredData;
   }
 
   return rawData;
@@ -449,7 +470,7 @@ export const fetchQueryResponse = async ({
 
       const normalizedType = typeof vizType === 'string' ? vizType.toLowerCase() : '';
 
-      if (normalizedType.includes('stacked bar')) {
+      if (normalizedType.includes('stacked bar chart')) {
         return transformStackedBarData(arr);
       }
 
@@ -519,9 +540,9 @@ export const fetchQueryResponse = async ({
         case "comparison bar chart":
           return "comparison bar chart";
         case "trend chart":
-        case "line":
-        case "multi_line":
           return "trend chart";
+        case "multi line trend chart":
+          return "multi line trend chart";
         case "pie":
         case "pie chart":
           return "pie chart";
@@ -1116,7 +1137,7 @@ const PromptTab = () => {
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
-             
+
           return (
             <div
               className={Styles["answer-container"]}
@@ -1258,7 +1279,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description  || item?.message}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <div
@@ -1393,7 +1414,7 @@ const PromptTab = () => {
                 </div>
               </Show>
 
-              <Show when={item?.visualization_type === "trend chart" && item?.multiLine === "Yes"}>
+              <Show when={item?.visualization_type === "multi line trend chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
                 {lastAnswer ? (

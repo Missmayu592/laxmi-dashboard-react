@@ -74,7 +74,7 @@ export const fetchAllQuestions = async ({
                 queries: apiQueries
             }));
 
-          
+
         } else {
             setDefaultData(prevData => ({
                 ...prevData,
@@ -193,13 +193,12 @@ export const transformChartData = (data, visualizationType) => {
 
 // Helper function to validate multiline data format
 const isValidMultilineFormat = (data) => {
-    return Array.isArray(data) && 
-           data.length > 0 && 
-           data[0]?.series_name && 
-           Array.isArray(data[0]?.data);
+    return Array.isArray(data) &&
+        data.length > 0 &&
+        data[0]?.series_name &&
+        Array.isArray(data[0]?.data);
 };
 
-// IMPROVED: Transform multiline data helper function
 const transformMultilineData = (rawData) => {
     if (!Array.isArray(rawData) || rawData.length === 0) return [];
 
@@ -210,49 +209,53 @@ const transformMultilineData = (rawData) => {
         // Flatten the nested series structure
         rawData.forEach((series) => {
             const seriesName = series.series_name;
-            
+
             if (Array.isArray(series.data)) {
                 series.data.forEach((dataPoint) => {
-                    // Get the month key - handle "Month" field
-                    let monthKey = dataPoint.Month;
-                    let value = null;
+                    // Get the month key - check both 'month' and 'Month' fields
+                    let monthKey = dataPoint.month || dataPoint.Month;
 
-                    // Find the value associated with this data point
+                    if (!monthKey) return; // Skip if no month found
+
+                    // Initialize month entry if not exists
+                    if (!monthMap[monthKey]) {
+                        monthMap[monthKey] = { month: monthKey };
+                    }
+
+                    // Find the value associated with this data point (excluding month field)
                     const keys = Object.keys(dataPoint);
-                    const valueKey = keys.find(key => key !== 'Month');
-                    
-                    if (valueKey) {
-                        value = dataPoint[valueKey];
-                    }
-
-                    // Only proceed if we have both month and value
-                    if (monthKey && value !== null && value !== undefined) {
-                        // Initialize month entry if not exists
-                        if (!monthMap[monthKey]) {
-                            monthMap[monthKey] = { Month: monthKey };
+                    keys.forEach(key => {
+                        if (key.toLowerCase() !== 'month') {
+                            const value = dataPoint[key];
+                            // Only add if value is a number and not null/undefined
+                            if (value !== null && value !== undefined && typeof value === 'number') {
+                                monthMap[monthKey][seriesName] = value;
+                            }
                         }
-
-                        // Add series data to month entry
-                        monthMap[monthKey][seriesName] = Number(value);
-                    }
+                    });
                 });
             }
         });
 
         // Convert map to array and sort by month chronologically
         const result = Object.values(monthMap).sort((a, b) => {
-            const monthA = a.Month || '';
-            const monthB = b.Month || '';
+            const monthA = a.month || '';
+            const monthB = b.month || '';
             // Handle YYYY-MM format sorting
             return monthA.localeCompare(monthB);
         });
 
+       
         return result;
     }
 
-    // Return data as-is if not in series format
+    // If data is already in flat format with month and series names as keys
+    // (e.g., [{month: "2025-06", "2025-06": 698000, "2025-07": 0, ...}])
+    // Return as-is
     return rawData;
 };
+
+
 
 const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries }) => {
     const { theme } = useTheme()
@@ -535,7 +538,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 "question": newQuestion
             }
             const response = await fetchApi("PUT", `${url.prompt.update_question}`, token, body)
-           
+
 
             if (response?.status) {
                 await fetchAllQuestions({
@@ -666,35 +669,58 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                     />
                 );
 
-            case 'line':
+            case "multi line trend chart":
+                const transformedData = transformMultilineData(chartData);
+                // Convert flat format to nested format that MultiLine expects
+                const formattedForMultiLine = transformedData.map(item => ({
+                    ...item,
+                    data: Object.entries(item)
+                        .filter(([key]) => key !== 'month')
+                        .map(([label, value]) => ({
+                            label: label,
+                            value: value
+                        }))
+                }));
+                return (
+                    <MultiLine
+                        key={key}
+                        chartWidth={chartAssets.widths.multiline}
+                        chartHeight={chartAssets.heights.multiline}
+                        chartData={formattedForMultiLine}
+                        chartTitle={visualization.reason || queryObj.question}
+                        xEllipse={true}
+                        showLabels={true}
+                    />)
+
+
             case 'trend chart':
-                // Check if it's multiline and render accordingly
-                if (isMultiline && isValidMultilineFormat(chartData)) {
-                    const transformedData = transformMultilineData(chartData);
-                    return (
-                        <MultiLine
-                            key={key}
-                            chartWidth={chartAssets.widths.multiline}
-                            chartHeight={chartAssets.heights.multiline}
-                            chartData={transformedData}
-                            chartTitle={visualization.reason || queryObj.question}
-                            xEllipse={true}
-                            showLabels={true}
-                        />
-                    );
-                } else {
-                    return (
-                        <LineChart
-                            key={key}
-                            chartWidth={chartAssets.widths.line}
-                            chartHeight={chartAssets.heights.line}
-                            chartData={chartData}
-                            chartTitle={visualization.reason || queryObj.question}
-                            xEllipse={true}
-                            showLabels={true}
-                        />
-                    );
-                }
+                // Transform trend chart data to standard format with fully dynamic keys
+                const transformedTrendData = chartData.map(item => {
+                    const keys = Object.keys(item);
+                    if (keys.length === 0) return { name: '', value: 0 };
+                    
+                    // First key (typically time/date field) -> name (x-axis)
+                    // Second key (typically numeric value) -> value (y-axis)
+                    const xAxisKey = keys[0];
+                    const yAxisKey = keys[1] || keys[0];
+                    
+                    return {
+                        name: item[xAxisKey],
+                        value: item[yAxisKey]
+                    };
+                });
+
+                return (
+                    <LineChart
+                        key={key}
+                        chartWidth={chartAssets.widths.line}
+                        chartHeight={chartAssets.heights.line}
+                        chartData={transformedTrendData}
+                        chartTitle={visualization.reason || queryObj.question}
+                        xEllipse={true}
+                        showLabels={true}
+                    />
+                );
 
             case 'doughnut chart':
             case 'doughnut':

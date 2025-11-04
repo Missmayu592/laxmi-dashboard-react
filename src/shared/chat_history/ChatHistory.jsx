@@ -37,7 +37,6 @@ const ChatHistory = () => {
     const [showInsights, setShowInsights] = useState(false);
     const navigate = useNavigate()
     const scrollContainerRef = useRef(null);
-
     const [copid, setCopied] = useState({
         copiedId: null,
         isClicked: false,
@@ -110,12 +109,13 @@ const ChatHistory = () => {
                     console.log('chatitem', item);
 
                     const date = new Date(item?.activity_timestamp);
-                    const responseText = item?.chat_answer_json;
-                    const visualizationType = responseText?.visualization_type;
-                    const chartDescription = responseText?.chart_description;
-                    const dataDescription = responseText?.data_description;
-                    const chartData = responseText?.data;
-                    const chartquestion = item?.chat_question;
+                    const visualization_data = item?.visualization_data;
+                    const visualizationType = visualization_data?.visualization_type;
+                    const chartDescription = visualization_data?.chart_description;
+                    const dataDescription = visualization_data?.data_description;
+                    const chartData = visualization_data?.data;
+                    const chartquestion = visualization_data?.question;
+                    console.log('chartData', chartData,visualizationType);
 
 
                     return (
@@ -123,11 +123,11 @@ const ChatHistory = () => {
 
                             <div className={Styles['chatHistory-question-block']}>
                                 <div className={Styles['chatHistory-question']}>
-                                    <CopyToClipboard text={item?.chat_question} onCopy={() => handleCopy(setCopied, i, 'question')}>
+                                    <CopyToClipboard text={item?.question} onCopy={() => handleCopy(setCopied, i, 'question')}>
 
                                         {
                                             copid.copiedIndex == i && copid.isQuestionClicked ? <MdOutlineCheck size={16} fill='#000' /> :
-                                                <img src={copyIcon} style={{ height: '15px', cursor: 'pointer' }} title='Copy' text={item?.question} onCopy={() => handleCopy(setCopied, i, 'question')}>
+                                                <img src={copyIcon} style={{ height: '15px', cursor: 'pointer' }} title='Copy' text={chartquestion} onCopy={() => handleCopy(setCopied, i, 'question')}>
                                                 </img>
 
                                         }
@@ -136,13 +136,13 @@ const ChatHistory = () => {
                                 </div>
 
                                 <div className={Styles["question-tab"]}>
-                                    {item?.chat_question ? item?.chat_question : item?.activity_type}
+                                    {item?.visualization_data?.question ? item?.visualization_data?.question : item?.visualization_data?.activity_type}
                                 </div>
                             </div>
 
                             <div className={Styles['chatHistory-response-content']}>
                                 <div className={Styles["insights-container"]}>
-                                    {(item?.chat_answer_json?.insights && item?.chat_answer_json?.visualization_type !== "descriptive") && (
+                                    {(item?.visualization_data?.insights && item?.visualization_data?.visualization_type !== "descriptive") && (
                                         <>
                                             <p
                                                 className={Styles['insights-title']}
@@ -150,7 +150,7 @@ const ChatHistory = () => {
                                                 style={{ cursor: "pointer" }}
                                             >
                                                 <span><RiSparkling2Line size={16} />&nbsp;</span>
-                                                <span style={{ fontWeight: "600" }}> {item?.chat_answer_json?.insight_title || ''}  </span>
+                                                <span style={{ fontWeight: "600" }}> {item?.visualization_data?.insight_title || 'Insights'}  </span>
                                                 {/* <span style={{ marginLeft: "8px", marginTop: "5px" }}>
                                                 {!showInsights ? (
                                                     <img title="Expand" style={{ width: "13px" }} src={expand_open} alt="" />
@@ -168,7 +168,7 @@ const ChatHistory = () => {
                                                         <li key={index}>{insight}</li>
                                                     ))}
                                             </ul> */}
-                                            <p>{item?.chat_answer_json?.insights}</p>
+                                            <p>{item?.visualization_data?.insights}</p>
 
 
                                             {/* Expandable insights with smooth transition */}
@@ -182,7 +182,7 @@ const ChatHistory = () => {
                                                         <li key={index}>{insight}</li>
                                                     ))}
                                                 </ul> */}
-                                                <p>{item?.chat_answer_json?.expandable_insights}</p>
+                                                <p>{item?.visualization_data?.expandable_insights}</p>
 
                                             </div>
                                             {/* <div style={{ marginLeft: "-20px", marginBottom: "8px" }}>
@@ -266,7 +266,7 @@ const ChatHistory = () => {
                                     </>
                                 )}
 
-                                {visualizationType === "trend chart" && !responseText?.multiLine && (
+                                {visualizationType === "trend chart" && (
                                     <>
                                         <div className={Styles["chartTitle"]}>{chartDescription}</div>
                                         <Descriptive
@@ -291,7 +291,7 @@ const ChatHistory = () => {
                                     </>
                                 )}
 
-                                {visualizationType === "trend chart" && responseText?.multiLine && (
+                                {visualizationType === "multi line trend chart"  && (
                                     <>
                                         <div className={Styles["chartTitle"]}>{chartDescription}</div>
                                         <Descriptive
@@ -394,7 +394,7 @@ const ChatHistory = () => {
                                     </>
                                 )}
 
-                                {visualizationType === "table" && (
+                                {visualizationType === "table chart" && (
                                     <>
                                         <div className={Styles["chartTitle"]}>{chartDescription}</div>
                                         <Descriptive
@@ -422,7 +422,7 @@ const ChatHistory = () => {
 
                                 {visualizationType === "No Visualization" && (
                                     <div className={Styles["chartDescription"]}>
-                                        {responseText?.message}
+                                        {visualization_data?.message || 'No visualization available for this response.' }
                                     </div>
                                 )}
 
@@ -430,12 +430,12 @@ const ChatHistory = () => {
 
                             <div className={Styles['chatHistory-response-copy']}>
                                 <CopyToClipboard
-                                    text={`${item?.chat_answer_json?.insight_title}  :\n${item?.chat_answer_json?.insights}\n${item?.chat_answer_json?.expandable_insights}`}
+                                    text={`${item?.visualization_data?.insight_title}  :\n${item?.visualization_data?.insights}\n${item?.visualization_data?.expandable_insights}`}
                                     onCopy={() => handleCopy(setCopied, i, 'response')}
                                 >
                                     {
                                         copid.copiedIndex == i && copid.isClicked ? <MdOutlineCheck size={16} fill='#000' className={Styles['response-icon']} style={{ padding: '0px' }} /> :
-                                            <img title='Copy' src={copyIcon} text={item?.question} onCopy={() => handleCopy(setCopied, i, 'response')}
+                                            <img title='Copy' src={copyIcon} text={item?.visualization_data?.question} onCopy={() => handleCopy(setCopied, i, 'response')}
                                                 style={{ cursor: 'pointer', color: copid.isClicked && "#000", height: '15px' }}
                                             />
                                     }

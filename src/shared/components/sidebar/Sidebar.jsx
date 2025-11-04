@@ -126,7 +126,7 @@ const Sidebar = () => {
 
     useEffect(() => {
         fetchHistory(fetchApi, url, allPaths, path, tabId, setHistory);
-    }, [fetchLeftHistory]);
+    }, [fetchLeftHistory, answers]);
 
     const types = Object.keys(history) || [];
     const past = {
