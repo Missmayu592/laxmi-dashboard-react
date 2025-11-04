@@ -184,8 +184,10 @@ const Sidebar = () => {
         )
     }
 
-    const userName = sessionStorage.getItem("userName");
+   
     const firstName = sessionStorage.getItem("firstName");
+    const lastName = sessionStorage.getItem("lastName");
+
 
     // const userName = sessionStorage.getItem("user_name")
 
@@ -211,7 +213,7 @@ const Sidebar = () => {
                                 <p>Hello,</p>
                                 <span><img src={hiImage} alt="" className={Styles['sidebar-user-hiImage']} /></span>
                             </div>
-                            <div className={Styles['sidebar-username']}>{firstName}</div>
+                            <div className={Styles['sidebar-username']}>{` ${firstName} ${lastName} `}</div>
                         </div>
                     </div>
 
