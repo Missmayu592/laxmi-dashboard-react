@@ -115,22 +115,15 @@ export const fetchRecentAndTrendingQueries = async ({
         dataset_id: tabId,
         username: userId,
       }),
-      // fetchApi(
-      //   "GET",
-      //   url.queries.getTrendingQuestions.replace("tab_id", tabId),
-      //   false
-      // ),
     ]);
 
     let recentQuestions = [];
     let trendingQuestions = [];
 
-    // ✅ Handle recent questions response
     if (recentResult.status === "fulfilled" && recentResult.value) {
       const apiData = recentResult.value?.data;
 
       if (Array.isArray(apiData)) {
-        // Map response so component gets `chat_question`
         recentQuestions = apiData.map((item) => ({
           chat_question: item.question,
           emp_id: item.emp_id,
@@ -147,21 +140,6 @@ export const fetchRecentAndTrendingQueries = async ({
       );
     }
 
-    // 🔸 (Trending logic left unchanged)
-    // if (trendingResult.status === 'fulfilled') {
-    //   trendingQuestions =
-    //     trendingResult.value?.trending_question_clusters?.reduce(
-    //       (store, item) => {
-    //         store.push({ chat_question: item?.cluster_name });
-    //         return store;
-    //       },
-    //       []
-    //     ) || [];
-    // } else {
-    //   console.error("Failed to fetch TRENDING questions:", trendingResult.reason);
-    // }
-
-    // ✅ Set the combined result in state
     setRecentTrendingQueries((prevState) => ({
       ...prevState,
       recent: recentQuestions,
@@ -177,7 +155,6 @@ export const fetchRecentAndTrendingQueries = async ({
     });
   }
 };
-
 
 export const displayMessages = (
   allPaths,
@@ -250,7 +227,6 @@ export const handleClickFavourite = async ({
   setIsLoading(true);
 
   try {
-
     const favouriteRespo = await fetchApi("POST", url.prompt.favourite, false, {
       "ChatHistory_id": item?.chat_history_id,
     });
@@ -289,7 +265,7 @@ export const handleSubmiQuery = async (
     return {
       ...prevAnswers,
       [key]: [
-        ...(prevAnswers[key] || []), // Ensure it doesn't break if undefined
+        ...(prevAnswers[key] || []),
         {
           question: question ?? promptText,
         },
@@ -297,7 +273,6 @@ export const handleSubmiQuery = async (
     };
   });
 
-  // setLoaderState(true);
   setHitQuestion((prevQuestion) => ({
     ...prevQuestion,
     queryToHit: question || "",
@@ -319,18 +294,16 @@ export const handleClearChat = (setAnswers, allPaths, currentPath) => {
   });
 };
 
-
-export const transformStackedBarData = (rawData) => {
+const transformStackedBarData = (rawData) => {
   if (!Array.isArray(rawData) || rawData.length === 0) return [];
 
   const dataObj = rawData[0];
 
-  // Check if it's the new format with PrimaryCategory and Series
+  // Check if it's the stacked bar format with PrimaryCategory and Series
   if (dataObj?.PrimaryCategory && dataObj?.Series) {
     const categories = dataObj.PrimaryCategory;
     const series = dataObj.Series;
 
-    // Transform to format: [{ category: "name", series1: value, series2: value }, ...]
     const transformedData = categories.map((category, index) => {
       const item = { category };
 
@@ -344,7 +317,6 @@ export const transformStackedBarData = (rawData) => {
     return transformedData;
   }
 
-  // Return as-is if already in correct format
   return rawData;
 };
 export const fetchQueryResponse = async ({
@@ -411,25 +383,24 @@ export const fetchQueryResponse = async ({
       raw.returned_query ?? raw.sql_query ?? raw.returnedQuery ?? "";
     const query_status = raw.query_status ?? raw.queryStatus ?? null;
 
-    // Handle the visualization data properly
     const visualization = raw.visualization ?? null;
     const visualization_status = raw.visualization_status ?? null;
 
-    // Handle response text - prioritize the main response field
     let responseText = raw.response || raw.responseText || raw.response_text || "";
 
-    // For your specific response structure, extract the main response
     const mainResponse = typeof responseText === 'string' ? responseText :
       Array.isArray(responseText) ? responseText[0] :
         raw.response || "";
 
-    // Extract visualization data safely
     const viz = visualization || {};
     const visualizationType = viz.visualization_type || viz.type || "descriptive";
     const chart_description = viz.chart_description || raw.response || "";
     const data_description = viz.data_description || "";
 
-    // Handle data array - FIXED: Proper data extraction
+    // FIXED: Properly convert multiline string to boolean
+    const multilineRaw = viz.multiline || "No";
+    const multiLine = String(multilineRaw).trim().toLowerCase() === "Yes";
+
     const rawData = Array.isArray(viz.data) ? viz.data :
       Array.isArray(raw.data) ? raw.data :
         [];
@@ -442,23 +413,45 @@ export const fetchQueryResponse = async ({
       viz.expandable_insights :
       [];
 
-    // FIXED: Improved data normalization for bar charts
-    const normalizeData = (arr, vizType) => {
+    const normalizeData = (arr, vizType, multiline = false) => {
       if (!Array.isArray(arr) || arr.length === 0) return [];
+
       const normalizedType = typeof vizType === 'string' ? vizType.toLowerCase() : '';
-      // For bar charts, line charts, and pie charts - keep original structure
-      if (normalizedType.includes('bar') || normalizedType.includes('line') ||
-        normalizedType.includes('pie') || normalizedType === 'table') {
+
+      // HANDLE STACKED BAR FIRST - BEFORE OTHER CONDITIONS
+      if (normalizedType.includes('stacked bar')) {
+        return transformStackedBarData(arr);
+      }
+
+      if (normalizedType.includes('trend') || normalizedType.includes('line')) {
+        if (multiline === true) {
+          return arr.map((item) => {
+            if (item && typeof item === 'object') {
+              return { ...item };
+            }
+            return item;
+          });
+        }
+        else {
+          return arr.map((item) => {
+            if (item && typeof item === 'object') {
+              return { ...item };
+            }
+            return item;
+          });
+        }
+      }
+
+      if (normalizedType.includes('bar')) {
         return arr.map((item) => {
           if (item && typeof item === 'object') {
-            // Return the original object structure as-is
-            // The chart component will handle the keys
             return { ...item };
           }
           return item;
         });
       }
-      if (normalizedType.includes('doughnut chart') || normalizedType.includes('pie chart')) {
+
+      if (normalizedType.includes('doughnut') || normalizedType.includes('pie')) {
         return arr.map((item) => {
           if (item && typeof item === 'object') {
             const valueFields = ['value', 'percentage', 'count', 'unit'];
@@ -467,7 +460,6 @@ export const fetchQueryResponse = async ({
                 item[key] !== null &&
                 item[key] !== undefined
             );
-
             return {
               name: labelField ? String(item[labelField]) : '',
               value: parseFloat(item.value || item.percentage || item.count || 0),
@@ -479,13 +471,11 @@ export const fetchQueryResponse = async ({
         });
       }
 
-      // Default: return as-is
       return arr;
     };
 
-    const normalizedData = normalizeData(rawData, visualizationType);
+    const normalizedData = normalizeData(rawData, visualizationType, multiLine);
 
-    // Map visualization types
     const mapVizType = (type) => {
       if (!type) return "descriptive";
       const normalizedType = typeof type === 'string' ? type.toLowerCase() : '';
@@ -506,7 +496,7 @@ export const fetchQueryResponse = async ({
         case "pie chart":
           return "pie chart";
         case "stacked bar chart":
-        case "stacked_bar":
+        case "stacked bar chart":
           return "stacked bar chart";
         case "table":
         case "table chart":
@@ -520,7 +510,6 @@ export const fetchQueryResponse = async ({
 
     const finalVizType = mapVizType(visualizationType);
 
-    // Set structured answer
     setAnswers((prevAnswers) => {
       const key = `answerTab${1}`;
       const prevData = { ...prevAnswers };
@@ -534,17 +523,17 @@ export const fetchQueryResponse = async ({
         visualization_type: finalVizType,
         insights: insights,
         expandable_insights: expandable_insights,
-        data: normalizedData, // Use normalized data
+        data: normalizedData,
         chat_history_id: chat_history_id,
         visualization_status: visualization_status,
-        message: mainResponse
+        message: mainResponse,
+        multiLine: multiLine, // Store the boolean value
       };
 
       if (!prevData[key]) prevData[key] = [];
       const lastIndex = prevData[key].length - 1;
 
       if (lastIndex >= 0 && prevData[key][lastIndex] && !prevData[key][lastIndex].visualization_type) {
-        // Replace the placeholder with actual data
         prevData[key][lastIndex] = newItem;
       } else {
         prevData[key].push(newItem);
@@ -553,7 +542,6 @@ export const fetchQueryResponse = async ({
       return prevData;
     });
 
-    // Also update analyzed data
     setAnalyzedata((prevData) => {
       const key = `analyzeTab${1}`;
       return {
@@ -607,14 +595,12 @@ export const handleScrollBtn = (
   let targetElement;
 
   if (direction === "bottom") {
-    // Scroll to bottom
     targetElement = document.getElementById("last-answer");
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: "smooth", block: "end" });
       setScrollPosition("bottom");
     }
   } else if (direction === "top") {
-    // Scroll to top
     targetElement = document.getElementById("top-container");
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -631,8 +617,8 @@ export const handleRefresh = () => {
   sessionStorage.removeItem("session_id_2");
   sessionStorage.removeItem("session_id_3");
 };
+
 const PromptTab = () => {
-  // --------------------------------------------------------------States------------------------------------------------------------------
   const {
     setAnalyzedata,
     answers,
@@ -672,10 +658,9 @@ const PromptTab = () => {
   const [showInsightsID, setshowInsightsID] = useState(null);
 
   const toggleInsight = (i) => {
-    // Toggle the specific insight by index
     setExpandedInsights((prevState) => ({
       ...prevState,
-      [i]: !prevState[i], // Toggle the expanded state of the insight at index 'i'
+      [i]: !prevState[i],
     }));
   };
 
@@ -691,18 +676,14 @@ const PromptTab = () => {
   const [NewChatId, setNewChatId] = useState(null);
   const [isRefreshed, setisRefreshed] = useState(false);
 
-  // ----------------------------------------------------------------Usable Constants----------------------------------------------------------------
   const currentPath = useLocation()?.pathname;
   const location = useLocation();
 
   const userName = sessionStorage.getItem("userName");
   const userFirstName = sessionStorage.getItem("firstName");
-  // Guard location.state which can be null when navigating directly or on page refresh
   const tabId = (parseInt(sessionStorage.getItem('tabId')))
-  // const datasetName = location?.state?.datasetName ?? null;
   sessionStorage.setItem("user_name", userName);
 
-  // Defer setting current tab until after mount to avoid calling context setter during render
   useEffect(() => {
     if (typeof setCurrentTab === 'function') setCurrentTab(tabId);
   }, [setCurrentTab, tabId]);
@@ -718,8 +699,6 @@ const PromptTab = () => {
   const empId = sessionStorage.getItem("userName");
   const allPaths = {
     "/main/prompt/loan-performance": 1,
-    // "/main/prompt/customer-service": 2,
-    // "/main/prompt/bank-reconciliation": 3,
   };
   const moduleNames = {
     "/main/prompt/loan-performance": "Loan Performance",
@@ -734,26 +713,24 @@ const PromptTab = () => {
 
   const LoaderMsg1 = [
     "Your request is being received and queued for analysis...",
-    "We’re analyzing the sale data to extract insights...",
+    "We're analyzing the sale data to extract insights...",
     "Processing the sale information for visualization...",
     "Visualizations are being generated and will be displayed soon...",
   ];
 
   const LoaderMsg2 = [
     "Your request is being received and queued for analysis...",
-    "We’re analyzing the customer service data to extract insights...",
+    "We're analyzing the customer service data to extract insights...",
     "Processing the customer service information for visualization...",
     "Visualizations are being generated and will be displayed soon...",
   ];
 
   const LoaderMsg3 = [
     "Your request is being received and queued for analysis...",
-    "We’re analyzing the bank reconciliation data to extract insights...",
+    "We're analyzing the bank reconciliation data to extract insights...",
     "Processing the bank reconciliation information for visualization...",
     "Visualizations are being generated and will be displayed soon...",
   ];
-
-  // ----------------------------------------------------------------FUNCTIONS--------------------------------------------------------------------
 
   const submitQuery = (question) => {
     handleSubmiQuery(
@@ -777,14 +754,11 @@ const PromptTab = () => {
     setisRefreshed(true);
   };
 
-  // ---------------------------------------------Recent and trending component --------------------------------------------------
-
   const RecentTrending = () => {
     const [expandedSections, setExpandedSections] = useState({
       recent: false,
       trending: false,
     });
-
 
     const questionsObj = [
       {
@@ -798,7 +772,6 @@ const PromptTab = () => {
         questionList: recentTrendingQueries?.trending || [],
       },
     ];
-
 
     const toggleViewAll = (key) => {
       setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -877,8 +850,6 @@ const PromptTab = () => {
     );
   };
 
-  // -----------------------------------------------------------UseEffect's-------------------------------------------------------------
-
   const scrollContainerRef = useRef(null);
 
   useEffect(() => {
@@ -891,17 +862,15 @@ const PromptTab = () => {
       }, 100);
     }
   }, [answers, loading, scrollContainerRef.current]);
+
   useEffect(() => {
     if (tabId) {
       sessionStorage.setItem("tabId", tabId);
-
     }
   }, [tabId]);
 
   const getFavoritesList = async ({ empId, setfavoriteList }) => {
-
     try {
-
       const favouriteRespo = await fetchApi(
         "POST",
         url.favorites.favorite_chat,
@@ -909,10 +878,8 @@ const PromptTab = () => {
         { "username": empId }
       );
 
-
       if (Array.isArray(favouriteRespo)) {
         setfavoriteList(favouriteRespo);
-
       } else {
         setfavoriteList([]);
       }
@@ -931,7 +898,6 @@ const PromptTab = () => {
   }, [loading]);
 
   useEffect(() => {
-
     setAnswers((prev) => ({ ...prev }));
     setIsOpen(true);
     fetchRecentAndTrendingQueries({
@@ -944,7 +910,6 @@ const PromptTab = () => {
 
     setisRefreshed(false);
   }, [allPaths[currentPath], isRefreshed]);
-
 
   useEffect(() => {
     const currentTabAnswers = answers[`answerTab${allPaths[currentPath]}`] || [];
@@ -965,10 +930,7 @@ const PromptTab = () => {
     });
 
     setFavouriteStars(matchedFavorites);
-
   }, [answers, favoriteList, currentPath]);
-
-
 
   useEffect(() => {
     const answerLast = document.getElementById("lastAnswer");
@@ -1037,8 +999,6 @@ const PromptTab = () => {
     }
   }, [loading]);
 
-
-
   useEffect(() => {
     const handleScroll = () => {
       const scrollContainer = document.querySelector(`.${Styles["prompt-scroll-container"]}`);
@@ -1061,8 +1021,6 @@ const PromptTab = () => {
     }
   }, [currentTabAnswers]);
 
-
-  // -----------------------------------------------------------------------------JSX started-------------------------------------------------------
   return (
     <div className={Styles["main-container"]}>
       <div
@@ -1135,7 +1093,6 @@ const PromptTab = () => {
                 className={Styles["question-container-main"]}
               >
                 <div className={Styles["toolbar-container1"]}>
-                  {/* Refresh Icon with Tooltip */}
                   <Show
                     when={
                       item?.message ===
@@ -1159,7 +1116,6 @@ const PromptTab = () => {
                     </span>
                   </Show>
 
-                  {/* Copy Icon with Tooltip */}
                   <CopyToClipboard
                     text={item?.question}
                     onCopy={() => handleCopy(setCopied, i, "question")}
@@ -1199,7 +1155,6 @@ const PromptTab = () => {
                     <>
                       <p
                         className={Styles["insights-title"]}
-                        // onClick={() => setShowInsights(!showInsights)}
                         style={{ cursor: "pointer" }}
                       >
                         <span>
@@ -1210,71 +1165,22 @@ const PromptTab = () => {
                           {" "}
                           {item?.insight_title || ""}{" "}
                         </span>
-                        {/* <span style={{ marginLeft: "8px", marginTop: "5px" }}>
-                                                    {!showInsights ? (
-                                                        <img title="Expand" style={{ width: "13px" }} src={expand_open} alt="" />
-                                                    ) : (
-                                                        <img title="Expand" style={{ width: "13px" }} src={expand_close} alt="" />
-                                                    )}
-                                                </span> */}
                       </p>
 
-                      {/* Remaining simple insights */}
-                      {/* <ul>
-                                                {item?.insights?.filter((_, i) => i !== 0).map((insight) => (
-                                                    <li key={insight}>{insight}</li>
-                                                ))}
-                                            </ul> */}
                       <p>{item?.insights}</p>
-                      {/* <span className={Styles['read_more']} onClick={() => setShowInsights(!showInsights)}>Read More</span> */}
 
-                      {/* Expandable insights with smooth transition */}
                       <div
-                        // className={`${Styles['expandable-wrapper']} ${showInsightsID == item?.item?.chat_history_id && showInsights ? Styles['open'] : ''}`}
                         className={`${Styles["expandable-wrapper"]} ${expandedInsights[i] ? Styles["open"] : ""
                           }`}
                       >
-                        {/* <ul>
-                                                    {item.expandable_insights?.map((insight) => (
-                                                        <li key={insight}>{insight}</li>
-                                                    ))}
-                                                </ul> */}
                         <p>{item?.expandable_insights}</p>
                       </div>
-                      {/* <div style={{ marginLeft: "-20px", marginBottom: "15px" }}>
-                                                {!showInsights ? (
-                                                    <span className={Styles['read_more']} onClick={() =>{ setShowInsights(!showInsights); setshowInsightsID(item?.chat_history_id)}}>Read More...</span>
-                                                ) : (
-                                                    <span className={Styles['read_more']} onClick={() =>{ setShowInsights(!showInsights);setshowInsightsID(item?.chat_history_id)}}>Read less...</span>
-                                                )}
-                                            </div> */}
-
-                      {/* <div
-                        style={{ marginLeft: "-20px", marginBottom: "15px" }}
-                      >
-                        {expandedInsights[i] ? (
-                          <span
-                            className={Styles["read_more"]}
-                            onClick={() => toggleInsight(i)} // Toggle the insight
-                          >
-                            Read Less...
-                          </span>
-                        ) : (
-                          <span
-                            className={Styles["read_more"]}
-                            onClick={() => toggleInsight(i)} // Toggle the insight
-                          >
-                            Read More...
-                          </span>
-                        )}
-                      </div> */}
                     </>
                   )}
               </div>
 
               <Show when={item?.visualization_type === "simple bar chart"}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1308,9 +1214,9 @@ const PromptTab = () => {
                   />
                 </div>
               </Show>
+
               <Show when={item?.visualization_type === "comparison bar chart"}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1345,13 +1251,9 @@ const PromptTab = () => {
                   />
                 </div>
               </Show>
-              <Show
-                when={
-                  item?.visualization_type === "trend chart" && !item?.multiLine
-                }
-              >
+
+              <Show when={item?.visualization_type === "trend chart" && !item?.multiLine}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1363,13 +1265,14 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description}{console.log("item data description:", item?.visualization_type)}
                   </div>
                 )}
                 <div
                   style={{ width: "700px" }}
                   className={Styles["chart-border"]}
                 >
+
                   <LineChart
                     chartQuestion={item?.question}
                     chartWidth={700}
@@ -1385,9 +1288,9 @@ const PromptTab = () => {
                   />
                 </div>
               </Show>
+
               <Show when={item?.visualization_type === "pie chart"}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1421,9 +1324,8 @@ const PromptTab = () => {
                 </div>
               </Show>
 
-              <Show when={item?.visualization_type === "stacked bar chart" || item?.visualization_type === "stacked bar chart"}>
+              <Show when={item?.visualization_type === "stacked bar chart"}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1460,13 +1362,9 @@ const PromptTab = () => {
                   />
                 </div>
               </Show>
-              <Show
-                when={
-                  item?.visualization_type === "trend chart" && item?.multiLine
-                }
-              >
+
+              <Show when={item?.visualization_type === "trend chart" && item?.multiLine === "Yes"}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1502,9 +1400,9 @@ const PromptTab = () => {
                   />
                 </div>
               </Show>
+
               <Show when={item?.visualization_type === "doughnut chart"}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1533,7 +1431,6 @@ const PromptTab = () => {
                     content={item?.chart_description}
                     autoStart={lastAnswer}
                     dataLabels={true}
-
                     legends={true}
                     showLabels={true}
                     zoomFeature={true}
@@ -1542,9 +1439,9 @@ const PromptTab = () => {
                   />
                 </div>
               </Show>
+
               <Show when={item?.visualization_type === "table"}>
                 <div className={Styles["chartTitle"]}>
-                  {/* {item?.chart_description} */}
                 </div>
                 {lastAnswer ? (
                   <Descriptive
@@ -1568,6 +1465,7 @@ const PromptTab = () => {
                   downloadOption={true}
                 />
               </Show>
+
               <Show when={item?.visualization_type === "descriptive"}>
                 {lastAnswer ? (
                   <Descriptive
@@ -1583,6 +1481,7 @@ const PromptTab = () => {
                   </div>
                 )}
               </Show>
+
               <Show when={item?.visualization_type === "No Visualization"}>
                 <div className={Styles["chartDescription"]}>
                   {item?.message}
@@ -1611,7 +1510,6 @@ const PromptTab = () => {
                     })
                   }}
                 >
-
                   {favouriteStars[item?.chat_history_id] ? (
                     <img src={fillStar} alt="star" style={{ height: "14px", cursor: "pointer" }} />
                   ) : (
@@ -1649,8 +1547,6 @@ const PromptTab = () => {
                   onClick={() => submitQuery(item?.question)}
                 />
               </div>
-
-
             </div>
           );
         })}
@@ -1697,20 +1593,17 @@ const PromptTab = () => {
           </div>
         )}
       </div>
+
       <Show when={currentTabAnswers.length !== 0}>
         <div
           className="input-container"
           ref={inputContainerRef}
           style={{
             width: !currentTabAnswers.length ? "57.5vw" : "70.5vw",
-            // width: "57.5vw",
             margin: "0 auto",
             position: "relative",
           }}
         >
-          {/* <Show when={recentTrendingQueries?.open && promptText?.length < 1}>
-                        <RecentTrending />
-                    </Show> */}
           <InputBoxComponent
             loading={loading}
             value={promptText}
@@ -1755,7 +1648,6 @@ const PromptTab = () => {
               {scrollPosition === "top" ? "Scroll Down" : "Scroll Up"}
             </p>
           </button>
-          <img src="" alt="" />
         </div>
       </Show>
     </div>
