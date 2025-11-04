@@ -74,7 +74,7 @@ export const fetchAllQuestions = async ({
                 queries: apiQueries
             }));
 
-            console.log("defaultData ->", apiQueries);
+          
         } else {
             setDefaultData(prevData => ({
                 ...prevData,
@@ -247,7 +247,6 @@ const transformMultilineData = (rawData) => {
             return monthA.localeCompare(monthB);
         });
 
-        console.log("Transformed multiline data:", result);
         return result;
     }
 
@@ -488,7 +487,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         };
 
         fetchData();
-    }, [path, refreshQueries]);
+    }, [path]);
 
     const handleDeleteQuery = async (queryObj) => {
         const token = sessionStorage.getItem('token');
@@ -536,7 +535,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 "question": newQuestion
             }
             const response = await fetchApi("PUT", `${url.prompt.update_question}`, token, body)
-            console.log("UPDATE RESPONSE->", response);
+           
 
             if (response?.status) {
                 await fetchAllQuestions({
@@ -726,7 +725,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
             case 'multiline':
                 if (isValidMultilineFormat(chartData)) {
                     const transformedMultilineData = transformMultilineData(chartData);
-                    console.log("transformedMultilineData ->", transformedMultilineData);
                     return (
                         <MultiLine
                             key={key}

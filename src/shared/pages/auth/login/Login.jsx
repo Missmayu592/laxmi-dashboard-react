@@ -219,7 +219,7 @@ const Login = () => {
           </div>
         </div>
       </div>
-      <Loader Loading={loading} setLoading={setLoading} />
+      <Loader loading={loading} setLoading={setLoading} />
       <Fail
         isOpen={openModal.fail}
         setIsOpen={setOpenModal}
