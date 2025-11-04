@@ -191,6 +191,70 @@ export const transformChartData = (data, visualizationType) => {
     return data;
 };
 
+// Helper function to validate multiline data format
+const isValidMultilineFormat = (data) => {
+    return Array.isArray(data) && 
+           data.length > 0 && 
+           data[0]?.series_name && 
+           Array.isArray(data[0]?.data);
+};
+
+// IMPROVED: Transform multiline data helper function
+const transformMultilineData = (rawData) => {
+    if (!Array.isArray(rawData) || rawData.length === 0) return [];
+
+    // Check if data is in series format (array of objects with series_name and data)
+    if (isValidMultilineFormat(rawData)) {
+        const monthMap = {};
+
+        // Flatten the nested series structure
+        rawData.forEach((series) => {
+            const seriesName = series.series_name;
+            
+            if (Array.isArray(series.data)) {
+                series.data.forEach((dataPoint) => {
+                    // Get the month key - handle "Month" field
+                    let monthKey = dataPoint.Month;
+                    let value = null;
+
+                    // Find the value associated with this data point
+                    const keys = Object.keys(dataPoint);
+                    const valueKey = keys.find(key => key !== 'Month');
+                    
+                    if (valueKey) {
+                        value = dataPoint[valueKey];
+                    }
+
+                    // Only proceed if we have both month and value
+                    if (monthKey && value !== null && value !== undefined) {
+                        // Initialize month entry if not exists
+                        if (!monthMap[monthKey]) {
+                            monthMap[monthKey] = { Month: monthKey };
+                        }
+
+                        // Add series data to month entry
+                        monthMap[monthKey][seriesName] = Number(value);
+                    }
+                });
+            }
+        });
+
+        // Convert map to array and sort by month chronologically
+        const result = Object.values(monthMap).sort((a, b) => {
+            const monthA = a.Month || '';
+            const monthB = b.Month || '';
+            // Handle YYYY-MM format sorting
+            return monthA.localeCompare(monthB);
+        });
+
+        console.log("Transformed multiline data:", result);
+        return result;
+    }
+
+    // Return data as-is if not in series format
+    return rawData;
+};
+
 const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries }) => {
     const { theme } = useTheme()
     const [loading, setLoading] = useState(false);
@@ -398,18 +462,18 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
     useEffect(() => {
         const fetchData = async () => {
-            await fetchDefaultData({
-                setLoading,
-                setDefaultData,
-                fetchApi,
-                url,
-                currentfileNo,
-                path,
-                defaultData,
-                defaultStates,
-                actBody,
-                moduleNames,
-            });
+            // await fetchDefaultData({
+            //     setLoading,
+            //     setDefaultData,
+            //     fetchApi,
+            //     url,
+            //     currentfileNo,
+            //     path,
+            //     defaultData,
+            //     defaultStates,
+            //     actBody,
+            //     moduleNames,
+            // });
 
             await fetchAllQuestions({
                 setLoading,
@@ -576,7 +640,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
     const renderChartByType = (queryObj, chartAssets, theme, key) => {
         const { visualization, data_preview } = queryObj;
-        console.log("renderChartByType ->", visualization, data_preview);
 
         if (!visualization || !data_preview || data_preview.length === 0) {
             return <div className={Styles['no-data']}>No data available</div>;
@@ -584,6 +647,10 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
         const chartType = visualization.visualization_type?.toLowerCase();
         const chartData = data_preview;
+
+        // Check if it's multiline from visualization object
+        const multilineRaw = visualization.multiline || "No";
+        const isMultiline = String(multilineRaw).trim().toLowerCase() === "yes";
 
         switch (chartType) {
             case 'simple bar chart':
@@ -601,20 +668,37 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 );
 
             case 'line':
-                return (
-                    <LineChart
-                        key={key}
-                        chartWidth={chartAssets.widths.line}
-                        chartHeight={chartAssets.heights.line}
-                        chartData={chartData}
-                        chartTitle={visualization.reason || queryObj.question}
-                        xEllipse={true}
-                        showLabels={true}
-                    />
-                );
+            case 'trend chart':
+                // Check if it's multiline and render accordingly
+                if (isMultiline && isValidMultilineFormat(chartData)) {
+                    const transformedData = transformMultilineData(chartData);
+                    return (
+                        <MultiLine
+                            key={key}
+                            chartWidth={chartAssets.widths.multiline}
+                            chartHeight={chartAssets.heights.multiline}
+                            chartData={transformedData}
+                            chartTitle={visualization.reason || queryObj.question}
+                            xEllipse={true}
+                            showLabels={true}
+                        />
+                    );
+                } else {
+                    return (
+                        <LineChart
+                            key={key}
+                            chartWidth={chartAssets.widths.line}
+                            chartHeight={chartAssets.heights.line}
+                            chartData={chartData}
+                            chartTitle={visualization.reason || queryObj.question}
+                            xEllipse={true}
+                            showLabels={true}
+                        />
+                    );
+                }
 
             case 'doughnut chart':
-            case 'doughnut chart':
+            case 'doughnut':
                 return (
                     <DonutChart
                         key={key}
@@ -627,6 +711,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 );
 
             case 'pie':
+            case 'pie chart':
                 return (
                     <PieChart
                         key={key}
@@ -639,32 +724,39 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 );
 
             case 'multiline':
-                return (
-                    <MultiLine
-                        key={key}
-                        chartWidth={chartAssets.widths.multiline}
-                        chartHeight={chartAssets.heights.multiline}
-                        chartData={chartData}
-                        chartTitle={visualization.reason || queryObj.question}
-                        xEllipse={true}
-                        showLabels={true}
-                    />
-                );
+                if (isValidMultilineFormat(chartData)) {
+                    const transformedMultilineData = transformMultilineData(chartData);
+                    console.log("transformedMultilineData ->", transformedMultilineData);
+                    return (
+                        <MultiLine
+                            key={key}
+                            chartWidth={chartAssets.widths.multiline}
+                            chartHeight={chartAssets.heights.multiline}
+                            chartData={transformedMultilineData}
+                            chartTitle={visualization.reason || queryObj.question}
+                            xEllipse={true}
+                            showLabels={true}
+                        />
+                    );
+                } else {
+                    return <div className={Styles['no-data']}>Invalid multiline data format</div>;
+                }
 
             case 'stacked bar chart':
-            case 'stacked bar chart':
+            case 'stacked bar':
                 const transformedStackData = transformChartData(chartData, chartType);
                 return (
                     <DoubleStackBar
                         key={key}
                         chartWidth={chartAssets.widths.stack}
                         chartHeight={chartAssets.heights.stack}
-                        chartData={transformedStackData}  // Use transformed data
+                        chartData={transformedStackData}
                         chartTitle={visualization.reason || queryObj.question}
                         xEllipse={true}
                         showLabels={true}
                     />
                 );
+
             case 'table':
                 return (
                     <TableChart
@@ -678,7 +770,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 return (
                     <div className={Styles['unsupported-chart']}>
                         Unsupported chart type: {chartType}
-
                     </div>
                 );
         }
