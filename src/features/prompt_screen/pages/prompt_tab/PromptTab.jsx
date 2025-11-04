@@ -130,7 +130,6 @@ export const fetchRecentAndTrendingQueries = async ({
           created_date: item.created_date,
         }));
       } else {
-        console.warn("Unexpected recentQuestions format:", apiData);
         recentQuestions = [];
       }
     } else {
@@ -299,7 +298,6 @@ const transformStackedBarData = (rawData) => {
 
   const dataObj = rawData[0];
 
-  // Check if it's the stacked bar format with PrimaryCategory and Series
   if (dataObj?.PrimaryCategory && dataObj?.Series) {
     const categories = dataObj.PrimaryCategory;
     const series = dataObj.Series;
@@ -376,12 +374,45 @@ export const fetchQueryResponse = async ({
 
     const raw = response || {};
     const Success = raw.Success ?? raw.success ?? false;
-    const responseQuestion =
-      raw.question ?? raw.Question ?? bodyToSend.question;
+
+    // CHECK IF SUCCESS IS FALSE - DO THIS FIRST
+    if (!Success) {
+      const errorMessage = raw.message || raw.error || "Sorry, an error occurred while processing your query. Please try again.";
+      const responseQuestion = raw.question ?? raw.Question ?? bodyToSend.question;
+      const chat_history_id = raw.chat_history_id ?? raw.ChatHistory_id ?? null;
+
+      setAnswers((prevAnswers) => {
+        const key = `answerTab${1}`;
+        const prevData = { ...prevAnswers };
+
+        const errorItem = {
+          visualization_type: "error",
+          message: errorMessage,
+          question: responseQuestion,
+          chat_history_id: chat_history_id,
+        };
+
+        if (!prevData[key]) prevData[key] = [];
+        const lastIndex = prevData[key].length - 1;
+
+        if (lastIndex >= 0 && prevData[key][lastIndex] && !prevData[key][lastIndex].visualization_type) {
+          prevData[key][lastIndex] = errorItem;
+        } else {
+          prevData[key].push(errorItem);
+        }
+
+        return prevData;
+      });
+
+      setLoading(false);
+      setLoaderState(false);
+      return;
+    }
+
+    const responseQuestion = raw.question ?? raw.Question ?? bodyToSend.question;
     const new_chat_id = raw.new_chat_id ?? raw.newChatId ?? null;
     const chat_history_id = raw.chat_history_id ?? raw.ChatHistory_id ?? null;
-    const returned_query =
-      raw.returned_query ?? raw.sql_query ?? raw.returnedQuery ?? "";
+    const returned_query = raw.returned_query ?? raw.sql_query ?? raw.returnedQuery ?? "";
     const query_status = raw.query_status ?? raw.queryStatus ?? null;
 
     const visualization = raw.visualization ?? null;
@@ -398,7 +429,6 @@ export const fetchQueryResponse = async ({
     const chart_description = viz.chart_description || raw.response || "";
     const data_description = viz.data_description || "";
 
-    // FIXED: Properly convert multiline string to boolean
     const multilineRaw = viz.multiline || "No";
     const multiLine = String(multilineRaw).trim().toLowerCase() === "yes";
 
@@ -419,7 +449,6 @@ export const fetchQueryResponse = async ({
 
       const normalizedType = typeof vizType === 'string' ? vizType.toLowerCase() : '';
 
-      // HANDLE STACKED BAR FIRST - BEFORE OTHER CONDITIONS
       if (normalizedType.includes('stacked bar')) {
         return transformStackedBarData(arr);
       }
@@ -528,7 +557,7 @@ export const fetchQueryResponse = async ({
         chat_history_id: chat_history_id,
         visualization_status: visualization_status,
         message: mainResponse,
-        multiLine: multiLine, // Store the boolean value
+        multiLine: multiLine,
       };
 
       if (!prevData[key]) prevData[key] = [];
@@ -562,7 +591,6 @@ export const fetchQueryResponse = async ({
       };
     });
 
-    // Update session_id with new_chat_id if it's received and not already set
     if (new_chat_id && !storedSessionId) {
       sessionStorage.setItem(sessionIdKey, new_chat_id);
       setSessionId(new_chat_id);
@@ -1088,7 +1116,7 @@ const PromptTab = () => {
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
-
+             
           return (
             <div
               className={Styles["answer-container"]}
@@ -1165,12 +1193,7 @@ const PromptTab = () => {
                         style={{ cursor: "pointer" }}
                       >
                         <span>
-                          <RiSparkling2Line size={16} />
-                          &nbsp;
-                        </span>
-                        <span style={{ fontWeight: "600" }}>
-                          {" "}
-                          {item?.insight_title || ""}{" "}
+                          <RiSparkling2Line size={16} style={{ marginRight: "8px" }} />
                         </span>
                       </p>
 
@@ -1199,7 +1222,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <div
@@ -1235,7 +1258,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description  || item?.message}
                   </div>
                 )}
                 <div
@@ -1272,7 +1295,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}{console.log("item data description:", item?.visualization_type)}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <div
@@ -1309,7 +1332,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <div
@@ -1344,7 +1367,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <div
@@ -1383,7 +1406,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <div
@@ -1421,7 +1444,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <div
@@ -1460,7 +1483,7 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
                 <TableChart
@@ -1484,13 +1507,25 @@ const PromptTab = () => {
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description}
+                    {item?.data_description || item?.message}
                   </div>
                 )}
               </Show>
 
+              <Show when={item?.visualization_type === "error"}>
+                <div className={Styles["chartDescription"]} style={{ color: "#d32f2f" }}>
+                  <span style={{ marginRight: "8px" }}>
+                    <RiSparkling2Line size={16} style={{ display: "inline" }} />
+                  </span>
+                  {item?.message}
+                </div>
+              </Show>
+
               <Show when={item?.visualization_type === "No Visualization"}>
                 <div className={Styles["chartDescription"]}>
+                  <span style={{ marginRight: "8px" }}>
+                    <RiSparkling2Line size={16} style={{ display: "inline" }} />
+                  </span>
                   {item?.message}
                 </div>
               </Show>
