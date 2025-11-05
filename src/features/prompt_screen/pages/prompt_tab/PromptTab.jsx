@@ -574,7 +574,6 @@ export const fetchQueryResponse = async ({
     const normalizedData = normalizeData(rawData, visualizationType, multiLine);
 
     const mapVizType = (type) => {
-      if (!type) return "descriptive";
       const normalizedType = typeof type === 'string' ? type.toLowerCase() : '';
       switch (normalizedType) {
         case "doughnut chart":
@@ -624,6 +623,7 @@ export const fetchQueryResponse = async ({
         visualization_status: visualization_status,
         message: mainResponse,
         multiLine: multiLine,
+        response: response.response
       };
 
       if (!prevData[key]) prevData[key] = [];
@@ -1157,26 +1157,7 @@ const PromptTab = () => {
       return () => scrollContainer.removeEventListener("scroll", handleScroll);
     }
   }, [currentTabAnswers]);
-  const HARDCODED_STACKED_BAR_DATA = [
-    {
-      category: "A",
-      "P1": 50,
-      "P2": 30,
-      "P3": 20
-    },
-    {
-      category: "B",
-      "P1": 40,
-      "P2": 35,
-      "P3": 25
-    },
-    {
-      category: "C",
-      "P1": 60,
-      "P2": 25,
-      "P3": 15
-    }
-  ];
+ 
   return (
     <div className={Styles["main-container"]}>
       <div
@@ -1237,6 +1218,7 @@ const PromptTab = () => {
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
+          console.log("Rendering answer item:", item);
 
           return (
             <div
@@ -1318,13 +1300,13 @@ const PromptTab = () => {
                         </span>
                       </p>
 
-                      <p>{item?.insights}</p>
+                      <p>{item?.response}</p>
 
                       <div
                         className={`${Styles["expandable-wrapper"]} ${expandedInsights[i] ? Styles["open"] : ""
                           }`}
                       >
-                        <p>{item?.expandable_insights}</p>
+                        <p>{item?.response}</p>
                       </div>
                     </>
                   )}
@@ -1333,19 +1315,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "simple bar chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <div
                   style={{ width: "700px" }}
                   className={Styles["chart-border"]}
@@ -1369,19 +1351,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "comparison bar chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <div
                   style={{ width: "700px" }}
                   className={Styles["chart-border"]}
@@ -1406,19 +1388,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "trend chart" && !item?.multiLine}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <div
                   style={{ width: "700px" }}
                   className={Styles["chart-border"]}
@@ -1443,19 +1425,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "pie chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <div
                   style={{ width: "700px" }}
                   className={Styles["chart-border"]}
@@ -1479,19 +1461,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "stacked bar chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <div
                   style={{ width: "700px" }}
                   className={Styles["chart-border"]}
@@ -1520,19 +1502,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "multi line trend chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <div
                   style={{ width: "700px" }}
                   className={Styles["chart-border"]}
@@ -1558,19 +1540,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "doughnut chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <div
                   style={{ width: "550px" }}
                   className={Styles["chart-border"]}
@@ -1597,19 +1579,19 @@ const PromptTab = () => {
               <Show when={item?.visualization_type === "table"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
-                {lastAnswer ? (
+                {/* {lastAnswer ? (
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     id={lastAnswer ? "lastAnswer" : ""}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
-                )}
+                )} */}
                 <TableChart
                   chartQuestion={item?.question}
                   chartName={item?.chart_description}
@@ -1625,13 +1607,13 @@ const PromptTab = () => {
                   <Descriptive
                     fontWeight={"400"}
                     width={"80%"}
-                    content={item?.data_description}
+                    content={item?.response}
                     autoStart={lastAnswer}
                     showIcon={true}
                   />
                 ) : (
                   <div className={Styles["chartDescription"]}>
-                    {item?.data_description || item?.message}
+                    {item?.response}
                   </div>
                 )}
               </Show>
