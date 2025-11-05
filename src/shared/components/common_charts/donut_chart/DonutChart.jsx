@@ -9,7 +9,7 @@ import { downloadChart, downloadChart2 } from "../../download_chart/DownloadExce
 
 // formatterUtils.js
 export const dataLabelFormatter = (val) => {
-    return `${val.toFixed(1)}%`;
+    return `${val?.toFixed(1)}%`;
 };
 
 export const tooltipFormatter = (value, dataToShow) => {
@@ -43,52 +43,82 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
         return typeof v === 'number' ? v : (v === undefined || v === null ? 0 : Number(v) || 0);
     });
 
-    const [options] = useState({
+     const [options] = useState({
+        series: dataToShow,
+        labels: labelsToShow,
+ 
         chart: {
-            width: 380,
-            type: "donut",
+            type: 'donut',
+            height: 350,
+            toolbar: {
+                show: true,
+                tools: { download: true },
+                export: {
+                    png: { filename: 'donut-chart' },
+                    svg: { filename: 'donut-chart' },
+                    csv: { filename: 'donut-chart-data' },
+                },
+            },
         },
+ 
         colors: [...colors3],
-        stroke: {
-            width: 0,
-        },
+ 
         dataLabels: {
             enabled: true,
-            formatter: function (val) {
-                return dataLabelFormatter(val);
+            formatter: (val, opts) => {
+                const name = opts.w.globals.labels[opts.seriesIndex];
+                return `${val?.toFixed(1)}%`;
             },
             style: {
-                fontSize: "8px",
-                colors: ["#fff"],
+                fontSize: '10px',
+                fontWeight: 500,
+                colors: [theme === "dark" ? "#ECECEC" : "#000"],
             },
+            dropShadow: { enabled: false },
         },
-    labels: labelsToShow,
-        responsive: [
-            {
-                breakpoint: 480,
-                options: {
-                    chart: {
-                        width: 200,
-                    },
-                    legend: {
-                        show: false,
+ 
+        plotOptions: {
+            pie: {
+                donut: {
+                    size: '70%',
+                    labels: {
+                        show: true,
+                        value: {
+                            show: true,
+                            fontSize: '14px',
+                            color: theme === "dark" ? "#ECECEC" : "#000",
+                            formatter: (val) => `${val?.toFixed(1)}%`,
+                        },
+                        total: {
+                            show: true,
+                            label: 'Total',
+                            color: theme === "dark" ? "#ECECEC" : "#000",
+                            formatter: (w) => {
+                                const total = w.globals.seriesTotals.reduce((a, b) => a + b, 0);
+                                return total.toFixed(1);
+                            },
+                        },
                     },
                 },
             },
-        ],
+        },
+ 
         legend: {
-            show: legends ? legends : false,
+            show: legends ?? false,
+            position: 'bottom',
         },
         title: {
             text: showLabels ? XYlabelKeys[0] : "",
-            align: "bottom",
-        },
-        tooltip: {
-            y: {
-                formatter: (value) => tooltipFormatter(value, dataToShow),
-            },
-        },
-    });
+            align: 'bottom',
+            margin: 10,
+            offsetY: 0,
+            style: {
+                fontSize: '16px',
+                fontWeight: 600,
+                color: theme === "dark" ? "#ECECEC" : "#000",
+            }}
+ 
+        });
 
     // // Download chart data as Excel
     // const downloadChartData = async () => {
@@ -137,7 +167,7 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
     // };
 
     const handleDownload = () => {
-        downloadChart2(chartRef, chartQuestion, chartName);
+        downloadChart(chartRef, chartQuestion, chartName);
     };
 
 

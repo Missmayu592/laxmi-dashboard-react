@@ -150,7 +150,7 @@ const MultiLine = ({ chartQuestion, chartName, chartWidth, chartHeight, content,
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
             }}>
-                <span title='Download Excel' onClick={() => downloadChart2(chartRef, chartQuestion, chartName)} >
+                <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
                     <MdOutlineFileDownload size={20} />
                 </span>
             </div>

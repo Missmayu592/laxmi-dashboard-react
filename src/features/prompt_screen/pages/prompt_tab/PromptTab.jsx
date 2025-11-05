@@ -256,11 +256,12 @@ export const handleSubmiQuery = async (
   currentPath,
   promptText,
   firstRender,
-  setLoaderState
+  setLoaderState,
+  tabId
 ) => {
   setAnswers((prevAnswers) => {
-
-    const key = `answerTab${1}`;
+    const tabId = sessionStorage.getItem("tabId");
+    const key = `answerTab${tabId}`;
     return {
       ...prevAnswers,
       [key]: [
@@ -283,9 +284,9 @@ export const handleSubmiQuery = async (
   }
 };
 
-export const handleClearChat = (setAnswers, allPaths, currentPath) => {
+export const handleClearChat = (setAnswers, allPaths, currentPath, tabId) => {
   setAnswers((prevAnswers) => {
-    const key = `answerTab${1}`;
+    const key = `answerTab${tabId}`;
     return {
       ...prevAnswers,
       [key]: [],
@@ -354,20 +355,20 @@ const transformStackedBarForComponent = (rawData) => {
 
     // Transform to flat array format
     const transformedData = categories.map((category, categoryIndex) => {
-      const item = { 
+      const item = {
         category: category // First key for labels
       };
 
       // Add each series value
       series.forEach((s) => {
         const value = s.data[categoryIndex] || 0;
-        
+
         // Calculate percentage if you need it
         let categoryTotal = 0;
         series.forEach((s) => {
           categoryTotal += s.data[categoryIndex] || 0;
         });
-        
+
         if (categoryTotal > 0) {
           const percentage = (value / categoryTotal) * 100;
           item[s.name] = Number(percentage.toFixed(2)); // Store as percentage
@@ -428,7 +429,7 @@ export const fetchQueryResponse = async ({
 
   setPromptText("");
   setLoading(true);
-  const tabId2 = sessionStorage.getItem("tabId");
+
 
   try {
     const response = await fetchApi(
@@ -448,7 +449,7 @@ export const fetchQueryResponse = async ({
       const chat_history_id = raw.chat_history_id ?? raw.ChatHistory_id ?? null;
 
       setAnswers((prevAnswers) => {
-        const key = `answerTab${1}`;
+        const key = `answerTab${tabId}`;
         const prevData = { ...prevAnswers };
 
         const errorItem = {
@@ -606,7 +607,7 @@ export const fetchQueryResponse = async ({
     const finalVizType = mapVizType(visualizationType);
 
     setAnswers((prevAnswers) => {
-      const key = `answerTab${1}`;
+      const key = `answerTab${tabId}`;
       const prevData = { ...prevAnswers };
 
       const newItem = {
@@ -638,7 +639,7 @@ export const fetchQueryResponse = async ({
     });
 
     setAnalyzedata((prevData) => {
-      const key = `analyzeTab${1}`;
+      const key = `analyzeTab${tabId}`;
       return {
         ...prevData,
         [key]: [
@@ -668,7 +669,7 @@ export const fetchQueryResponse = async ({
     console.error("Error in fetchQueryResponse:", error);
 
     setAnswers((prevAnswers) => {
-      const key = `answerTab${1}`;
+      const key = `answerTab${tabId}`;
       const prevData = { ...prevAnswers };
       const lastIndex = prevData[key]?.length - 1;
 
@@ -763,30 +764,7 @@ const PromptTab = () => {
       [i]: !prevState[i],
     }));
   };
-const HARDCODED_API_RESPONSE = [
-  {
-    PrimaryCategory: [
-      "Manager A",
-      "Manager B",
-      "Manager C",
-      "Manager D"
-    ],
-    Series: [
-      {
-        name: "Product X",
-        data: [50.5, 45.6, 35.2, 40.1]
-      },
-      {
-        name: "Product Y",
-        data: [18.2, 19.0, 29.2, 24.0]
-      },
-      {
-        name: "Product Z",
-        data: [14.1, 17.4, 17.9, 19.0]
-      }
-    ]
-  }
-];
+  
 
   const [expandable, setExpandable] = useState(false);
   const [recentTrendingQueries, setRecentTrendingQueries] = useState({
@@ -828,7 +806,8 @@ const HARDCODED_API_RESPONSE = [
     "/main/prompt/loan-performance": "Loan Performance",
   };
 
-  const currentTabAnswers = answers[`answerTab${allPaths[currentPath]}`] || [];
+  
+  const currentTabAnswers = answers[`answerTab${tabId}`] || [];
 
   const style = {
     width: "80px",
@@ -866,7 +845,8 @@ const HARDCODED_API_RESPONSE = [
       currentPath,
       promptText,
       firstRender,
-      setLoaderState
+      setLoaderState,
+      tabId
     );
   };
 
@@ -975,7 +955,40 @@ const HARDCODED_API_RESPONSE = [
   };
 
   const scrollContainerRef = useRef(null);
+  const prevTabIdRef = useRef(tabId);
 
+  useEffect(() => {
+    if (prevTabIdRef.current !== tabId) {
+      console.log(`Dataset switched from ${prevTabIdRef.current} to ${tabId}`);
+
+      const currentKey = `answerTab${tabId}`;
+      const analyzeKey = `analyzeTab${tabId}`;
+
+      // Initialize empty arrays if this dataset hasn't been used yet
+      setAnswers(prev => ({
+        ...prev,
+        [currentKey]: prev[currentKey] || []
+      }));
+
+      setAnalyzedata(prev => ({
+        ...prev,
+        [analyzeKey]: prev[analyzeKey] || []
+      }));
+
+      // Clear session-specific data for new dataset
+      sessionStorage.removeItem(`chat_id_${tabId}`);
+      sessionStorage.removeItem(`session_id_${tabId}`);
+
+      // Reset UI
+      setPromptText("");
+      setLoading(false);
+      setFirstRender(true);
+      setSessionId(null);
+
+      // Update ref
+      prevTabIdRef.current = tabId;
+    }
+  }, [tabId, setAnswers, setAnalyzedata]);
   useEffect(() => {
     if (scrollContainerRef.current) {
       setTimeout(() => {
@@ -1036,7 +1049,7 @@ const HARDCODED_API_RESPONSE = [
   }, [allPaths[currentPath], isRefreshed]);
 
   useEffect(() => {
-    const currentTabAnswers = answers[`answerTab${allPaths[currentPath]}`] || [];
+    const currentTabAnswers = answers[`answerTab${tabId}`] || [];
     const matchedFavorites = {};
 
     currentTabAnswers.forEach((item, index) => {
@@ -1209,7 +1222,7 @@ const HARDCODED_API_RESPONSE = [
                   open: false,
                 }));
               }}
-              onClear={() => handleClearChat(setAnswers, allPaths, currentPath)}
+              onClear={() => handleClearChat(setAnswers, allPaths, currentPath, tabId)}
               hoverable={
                 answers[`answerTab${allPaths[currentPath]}`]?.length === 0
               }
@@ -1499,7 +1512,7 @@ const HARDCODED_API_RESPONSE = [
                     reduceMinHeight={true}
                     download={true}
                   />
-            
+
 
                 </div>
               </Show>
@@ -1771,7 +1784,7 @@ const HARDCODED_API_RESPONSE = [
                 open: false,
               }));
             }}
-            onClear={() => handleClearChat(setAnswers, allPaths, currentPath)}
+            onClear={() => handleClearChat(setAnswers, allPaths, currentPath, tabId)}
             hoverable={
               answers[`answerTab${allPaths[currentPath]}`]?.length === 0
             }

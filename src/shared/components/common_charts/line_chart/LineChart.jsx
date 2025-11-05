@@ -5,7 +5,7 @@ import { colors, colors4 } from '../../../constants/colorConstants';
 import { PiMicrosoftExcelLogoFill } from 'react-icons/pi';
 import { FaDownload } from 'react-icons/fa';
 import { MdOutlineFileDownload } from 'react-icons/md';
-import { downloadChart2 } from '../../download_chart/DownloadExcel';
+import { downloadChart } from '../../download_chart/DownloadExcel';
 const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartName, xEllipse, bgWhite, dataLabels, legends, showLabels, reduceMinHeight, download }) => {
     const { theme } = useTheme();
     const chartRef = useRef(null);
@@ -116,7 +116,7 @@ const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartNam
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
             }}>
-                <span title='Download Excel' onClick={() => downloadChart2(chartRef, chartQuestion, chartName)} >
+                <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
                     <MdOutlineFileDownload size={20} />
                 </span>
             </div>

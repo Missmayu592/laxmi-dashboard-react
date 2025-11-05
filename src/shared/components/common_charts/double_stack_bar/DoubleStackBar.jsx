@@ -11,7 +11,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
     const { theme } = useTheme();
     const chartRef = useRef(null);
     const [isHovered, setIsHovered] = useState(false);
-   
+
 
     // Validate chartData and coerce into safe shape
     const validChartData = Array.isArray(chartData) && chartData.length > 0 ? chartData : [];
@@ -37,7 +37,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
         }),
     }));
 
-  
+
 
     const [options] = useState({
         series: seriesData, // ✅ FIX: Use seriesData directly with { name, data } structure
@@ -46,7 +46,32 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
             height: 350,
             stacked: true,
             toolbar: {
-                show: false,
+                show: true,
+                offsetX: 0,
+                offsetY: 0,
+                tools: {
+                    download: true,
+                    selection: true,
+                    zoom: true,
+                    zoomin: true,
+                    zoomout: true,
+                    pan: true,
+                    reset: true,
+                },
+                export: {
+                    csv: {
+                        filename: "stacked-bar-chart-data",
+                        columnDelimiter: ",",
+                        headerCategory: "Category",
+                        headerValue: "Value",
+                    },
+                    svg: {
+                        filename: "stacked-bar-snapshot",
+                    },
+                    png: {
+                        filename: "stacked-bar-chart",
+                    }
+                },
             },
             zoom: {
                 enabled: false,
@@ -124,6 +149,8 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
         },
     });
 
+
+
     return (
         <div
             data-testid="chart-testid"
@@ -146,7 +173,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
             }}>
-                <span title='Download Excel' onClick={() => downloadChart2(chartRef, chartQuestion, chartName)} >
+                <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
                     <MdOutlineFileDownload size={20} />
                 </span>
             </div>
