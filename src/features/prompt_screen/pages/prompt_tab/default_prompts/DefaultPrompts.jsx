@@ -139,24 +139,24 @@ export const fetchDefaultData = async ({
 };
 
 // Chart assets configuration with CSS custom properties approach
-const DEFAULT_CHART_ASSETS = {
-    heights: {
-        stack: 210,
-        bar: 210,
-        donute: 200,
-        line: 205,
-        multiline: 205,
-        comparision: 205
-    },
-    widths: {
-        stack: 300,
-        bar: 300,
-        donute: 310,
-        line: 300,
-        multiline: 290,
-        comparision: 300
-    }
-};
+// const DEFAULT_CHART_ASSETS = {
+//     heights: {
+//         stack: 210,
+//         bar: 210,
+//         donute: 200,
+//         line: 205,
+//         multiline: 205,
+//         comparision: 205
+//     },
+//     widths: {
+//         stack: 300,
+//         bar: 300,
+//         donute: 310,
+//         line: 300,
+//         multiline: 290,
+//         comparision: 300
+//     }
+// };
 
 export const transformChartData = (data, visualizationType) => {
     if (!data || data.length === 0) return data;
@@ -304,8 +304,8 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 stack: Math.round(300 * scale),
                 bar: Math.round(408 * scale),
                 donute: Math.round(400 * scale),
-                line: Math.round(205 * scale),
-                multiline: Math.round(305 * scale),
+                line: Math.round(400 * scale),
+                multiline: Math.round(400 * scale),
                 comparision: Math.round(300 * scale),
                 // pie: Math.round(980 * scale)
             },
@@ -314,7 +314,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 bar: Math.round(500 * scale),
                 donute: Math.round(480 * scale),
                 line: Math.round(500 * scale),
-                multiline: Math.round(400 * scale),
+                multiline: Math.round(500 * scale),
                 comparision: Math.round(500 * scale),
                 pie: Math.round(550 * scale)
             }
@@ -799,6 +799,18 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         }
     };
 
+     useEffect(() => { 
+        const handleClickOutside = () => {
+            handleCardMouseLeave();
+        };
+        if (tooltipState.visible) {
+           document.addEventListener('click', handleClickOutside);
+        }
+        return () => {
+            document.removeEventListener('click', handleClickOutside);
+        };
+    }, [tooltipState.visible]);  
+
     // Tooltip event handlers - at component level
     const handleCardMouseEnter = (queryObj) => {
         const questionId = queryObj.question_id;
@@ -1011,7 +1023,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                             left: `${tooltipState.x}px`,
                             top: `${tooltipState.y}px`,
                             transform: 'translateX(-50%) translateY(-100%)',
-                            backgroundColor: 'rgba(45, 12, 106, 0.95)',
+                           backgroundColor: 'rgba(231, 180, 30, 0.95)',
                             color: '#fff',
                             padding: '10px 12px',
                             borderRadius: '6px',
