@@ -343,7 +343,7 @@ const ChatHistory = () => {
 
                                 {visualizationType === "Stacked bar chart" && (
                                     <>
-                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
+                                        <div className={Styles["chartTitle"]}>{  chartDescription}</div>
                                         <Descriptive
                                             fontWeight="400"
                                             width="80%"
