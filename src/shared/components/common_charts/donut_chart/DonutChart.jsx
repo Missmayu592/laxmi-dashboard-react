@@ -43,10 +43,9 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
         return typeof v === 'number' ? v : (v === undefined || v === null ? 0 : Number(v) || 0);
     });
 
-     const [options] = useState({
+    const [options] = useState({
         series: dataToShow,
         labels: labelsToShow,
- 
         chart: {
             type: 'donut',
             height: 350,
@@ -60,14 +59,12 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
                 },
             },
         },
- 
         colors: [...colors3],
- 
         dataLabels: {
             enabled: true,
-            formatter: (val, opts) => {
-                const name = opts.w.globals.labels[opts.seriesIndex];
-                return `${val?.toFixed(1)}%`;
+            formatter: (val) => {
+                const value = Number(val);
+                return isNaN(value) ? "0%" : `${value.toFixed(1)}%`;
             },
             style: {
                 fontSize: '10px',
@@ -76,7 +73,6 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
             },
             dropShadow: { enabled: false },
         },
- 
         plotOptions: {
             pie: {
                 donut: {
@@ -87,7 +83,10 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
                             show: true,
                             fontSize: '14px',
                             color: theme === "dark" ? "#ECECEC" : "#000",
-                            formatter: (val) => `${val?.toFixed(1)}%`,
+                            formatter: (val) => {
+                                const value = Number(val);
+                                return isNaN(value) ? "0%" : `${value.toFixed(1)}%`;
+                            },
                         },
                         total: {
                             show: true,
@@ -95,80 +94,33 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
                             color: theme === "dark" ? "#ECECEC" : "#000",
                             formatter: (w) => {
                                 const total = w.globals.seriesTotals.reduce((a, b) => a + b, 0);
-                                return total.toFixed(1);
+                                return Number(total).toFixed(1);
                             },
                         },
                     },
                 },
             },
         },
- 
         legend: {
             show: legends ?? false,
             position: 'bottom',
         },
         title: {
-            text: showLabels ? XYlabelKeys[0] : "",
-            align: 'bottom',
+            text: showLabels ? XYlabelKeys?.[0] ?? "" : "",
+            align: 'top',
             margin: 10,
             offsetY: 0,
             style: {
                 fontSize: '16px',
                 fontWeight: 600,
                 color: theme === "dark" ? "#ECECEC" : "#000",
-            }}
- 
-        });
+            },
+        },
+    });
 
-    // // Download chart data as Excel
-    // const downloadChartData = async () => {
-    //     const chartElement = chartRef.current;
-
-    //     if (chartElement) {
-    //         // Capture chart as an image
-    //         const canvas = await html2canvas(chartElement);
-    //         const chartImage = canvas.toDataURL('image/png');
-
-    //         // Create a new workbook and worksheet
-    //         const workbook = new ExcelJS.Workbook();
-    //         const worksheet = workbook.addWorksheet('Chart Data');
-
-    //         // Add data to the worksheet
-    //         worksheet.addRow([labelKey, ...validValueKey]);
-    //         chartData.forEach((row) => {
-    //             worksheet.addRow([row[labelKey], ...validValueKey.map((key) => row[key])]);
-    //         });
-
-    //         // Add the chart image to the worksheet
-    //         const imageId = workbook.addImage({
-    //             base64: chartImage,
-    //             extension: 'png',
-    //         });
-
-    //         worksheet.addImage(imageId, {
-    //             tl: { col: 0, row: chartData.length + 2 }, // Top-left position
-    //             ext: { width: 500, height: 300 }, // Image size
-    //         });
-
-    //         // Set column widths for better visibility
-    //         const columnWidths = [20, ...validValueKey.map(() => 15)];
-    //         worksheet.columns = columnWidths.map((width) => ({ width }));
-
-    //         // Download the Excel file
-    //         const buffer = await workbook.xlsx.writeBuffer();
-    //         const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    //         const link = document.createElement('a');
-    //         link.href = URL.createObjectURL(blob);
-    //         link.download = `${content || 'chart'}.xlsx`;
-    //         document.body.appendChild(link);
-    //         link.click();
-    //         document.body.removeChild(link);
-    //     }
+    // const handleDownload = () => {
+    //     downloadChart(chartRef, chartQuestion, chartName);
     // };
-
-    const handleDownload = () => {
-        downloadChart(chartRef, chartQuestion, chartName);
-    };
 
 
     return (
@@ -193,9 +145,9 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
             }}>
-                <span title='Download Excel' onClick={handleDownload} >
+                {/* <span title='Download Excel' onClick={handleDownload} >
                     <MdOutlineFileDownload size={20} />
-                </span>
+                </span> */}
             </div>
 
             <div ref={chartRef}>

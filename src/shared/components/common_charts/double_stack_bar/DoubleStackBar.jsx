@@ -173,9 +173,9 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
             }}>
-                <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
+                {/* <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
                     <MdOutlineFileDownload size={20} />
-                </span>
+                </span> */}
             </div>
 
             <div ref={chartRef}>

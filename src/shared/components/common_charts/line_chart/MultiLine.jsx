@@ -46,84 +46,204 @@ const MultiLine = ({ chartQuestion, chartName, chartWidth, chartHeight, content,
 
     const { seriesToSet } = transformData(chartData);
 
-    const options = {
+    // const options = {
+    //     chart: {
+    //         height: 300,
+    //         type: 'line',
+    //         dropShadow: {
+    //             enabled: false,
+    //             color: '#000',
+    //             top: 18,
+    //             left: 7,
+    //             blur: 10,
+    //             opacity: 0.5,
+    //         },
+    //         zoom: {
+    //             enabled: false,
+    //         },
+    //         toolbar: {
+    //             show: false,
+    //         },
+    //     },
+    //     colors: [...colors5],
+    //     dataLabels: {
+    //         enabled: false,
+    //     },
+    //     stroke: {
+    //         curve: 'smooth',
+    //         width: 3,
+    //     },
+    //     legend: {
+    //         show: legends ? legends : false, // Hide the legend
+    //     },
+    //     title: {
+    //         text: ' ',
+    //         align: 'left',
+    //     },
+    //     grid: {
+    //         row: {
+    //             colors: ['transparent', 'transparent'], // alternating row colors
+    //             opacity: 0.5,
+    //         },
+    //     },
+    //     markers: {
+    //         size: 1,
+    //     },
+    //     xaxis: {
+    //         categories: categories,
+    //         title: {
+    //             text: showLabels ? XYlabelKeys[0] : "",
+    //         },
+    //         labels: {
+    //             style: {
+    //                 colors: theme === "dark" ? "white" : "black",
+    //             },
+    //             formatter: function (value) {
+    //                 const valueToShow = String(value).substring(0, 3); // Truncated label
+    //                 return `${xEllipse ? valueToShow : value}`; // Show truncated or full label
+    //             },
+    //             rotateAlways: true,
+    //         },
+    //         tooltip: {
+    //             enabled: true, // Enable tooltips for x-axis labels
+    //             formatter: function (val) {
+    //                 return `${val}`; // Ensure full label is shown in tooltip
+    //             },
+    //         },
+    //     },
+
+    //     yaxis: {
+    //         title: {
+    //             text: showLabels ? YAXISLabel : "",
+    //         },
+    //         labels: {
+    //             style: {
+    //                 colors: theme == "dark" ? "white" : "black",
+    //             },
+    //         },
+    //         min: 5,
+    //     },
+    // };
+
+
+    const [options] = useState({
+        series: seriesToSet, // ✅ direct data input (array of { name, data })
         chart: {
-            height: 300,
             type: 'line',
-            dropShadow: {
-                enabled: false,
-                color: '#000',
-                top: 18,
-                left: 7,
-                blur: 10,
-                opacity: 0.5,
+            height: 350,
+            stacked: false,
+            toolbar: {
+                show: true,
+                offsetX: 0,
+                offsetY: 0,
+                tools: {
+                    download: true,
+                    selection: true,
+                    zoom: true,
+                    zoomin: true,
+                    zoomout: true,
+                    pan: true,
+                    reset: true,
+                },
+                export: {
+                    csv: {
+                        filename: "multi-line-chart-data",
+                        columnDelimiter: ",",
+                        headerCategory: "Category",
+                        headerValue: "Value",
+                    },
+                    svg: { filename: "multi-line-snapshot" },
+                    png: { filename: "multi-line-chart" },
+                },
             },
             zoom: {
                 enabled: false,
             },
-            toolbar: {
-                show: false,
+            padding: {
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
             },
         },
-        colors: [...colors5],
+
+        colors: [...colors5], // ✅ mapped from your line chart version
+
         dataLabels: {
             enabled: false,
+            style: { marginBottom: 2 },
         },
-        stroke: {
-            curve: 'smooth',
-            width: 3,
-        },
-        legend: {
-            show: legends ? legends : false, // Hide the legend
-        },
-        title: {
-            text: ' ',
-            align: 'left',
-        },
-        grid: {
-            row: {
-                colors: ['transparent', 'transparent'], // alternating row colors
-                opacity: 0.5,
+
+        responsive: [
+            {
+                breakpoint: 480,
+                options: {},
+            },
+        ],
+
+        plotOptions: {
+            bar: {
+                horizontal: false,
+                columnWidth:
+                    (categories?.length || 0) < 3
+                        ? "20%"
+                        : (categories?.length || 0) < 5
+                            ? "40%"
+                            : "30%",
+                borderRadius: 3,
             },
         },
-        markers: {
-            size: 1,
-        },
+
         xaxis: {
-            categories: categories,
+            type: "category",
+            categories: categories || [],
             title: {
-                text: showLabels ? XYlabelKeys[0] : "",
+                text: showLabels ? XYlabelKeys?.[0] : "",
             },
             labels: {
                 style: {
                     colors: theme === "dark" ? "white" : "black",
+                    fontSize: "10px",
+                    cssClass: "apexcharts-xaxis-label",
                 },
                 formatter: function (value) {
-                    const valueToShow = String(value).substring(0, 3); // Truncated label
-                    return `${xEllipse ? valueToShow : value}`; // Show truncated or full label
+                    const truncated = String(value).substring(0, 3);
+                    return `${xEllipse ? truncated : value}`;
                 },
-                rotateAlways: true,
+                rotate: 0,
+                trim: true,
+                hideOverlappingLabels: false,
+                offsetY: 5,
             },
+            tickPlacement: "between",
             tooltip: {
-                enabled: true, // Enable tooltips for x-axis labels
+                enabled: true,
                 formatter: function (val) {
-                    return `${val}`; // Ensure full label is shown in tooltip
+                    return val;
                 },
             },
         },
 
         yaxis: {
             title: {
-                text: showLabels ? YAXISLabel : "",
+                text: showLabels ? YAXISLabel || XYlabelKeys?.[1] : "",
             },
             labels: {
                 style: {
-                    colors: theme == "dark" ? "white" : "black",
+                    colors: theme === "dark" ? "white" : "black",
                 },
             },
-            min: 5,
+            min: 5, // ✅ preserved from your line chart
         },
-    };
+
+        legend: {
+            show: legends ? legends : false,
+        },
+
+        fill: {
+            opacity: 1,
+        },
+    });
 
     return (
         <div

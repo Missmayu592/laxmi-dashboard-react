@@ -25,76 +25,188 @@ const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartNam
     });
     const [isHovered, setIsHovered] = useState(false);
 
+    // const chartContent = {
+    //     series: [
+    //         {
+    //             name: valueKey,
+    //             data: dataToShow,
+    //         },
+    //     ],
+    //     options: {
+    //         chart: {
+    //             height: 350,
+    //             type: 'line',
+    //             zoom: {
+    //                 enabled: false,
+    //             },
+    //             toolbar: {
+    //                 show: false,
+    //             },
+    //         },
+    //         colors: [...colors4],
+    //         dataLabels: {
+    //             enabled: dataLabels ? dataLabels : false,
+    //         },
+    //         stroke: {
+    //             curve: 'smooth',
+    //             width: 3,
+    //         },
+    //         grid: {
+    //             row: {
+    //                 colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
+    //                 opacity: 0.5,
+    //             },
+    //         },
+    //         xaxis: {
+    //             title: {
+    //                 text: showLabels ? XYlabelKeys[0] : "",
+    //             },
+    //             categories: labelsToShow || [],
+    //             labels: {
+    //                 style: {
+    //                     colors: theme == "dark" ? "white" : "black",
+    //                 },
+    //                 formatter: function (value) {
+    //                     const foruLengthVal = `${value}`?.length === 4;
+    //                     const valueToShow = foruLengthVal ? value : String(value).substring(0, 3) + "";
+    //                     return `${xEllipse ? valueToShow : value}`;
+    //                 },
+    //                 rotateAlways: true,
+    //             },
+    //             tooltip: {
+    //                 enabled: true,
+    //                 formatter: function (val) {
+    //                     return val;
+    //                 },
+    //             },
+    //         },
+    //         yaxis: {
+    //             title: {
+    //                 text: showLabels ? XYlabelKeys[1] : "",
+    //             },
+    //             tickAmount: 3,
+    //             labels: {
+    //                 style: {
+    //                     colors: theme == "dark" ? "white" : "black",
+    //                 },
+    //             },
+    //         },
+    //         legend: {
+    //             show: legends ? legends : false,
+    //         },
+    //     },
+    // };
     const chartContent = {
         series: [
             {
-                name: valueKey,
-                data: dataToShow,
+                name: XYlabelKeys?.[1] || "Value",
+                data: dataToShow || [],
             },
         ],
         options: {
             chart: {
                 height: 350,
-                type: 'line',
-                zoom: {
-                    enabled: false,
-                },
+                type: "line",
+                zoom: { enabled: false },
                 toolbar: {
-                    show: false,
+                    show: true,
+                    tools: {
+                        download: true,
+                        selection: true,
+                        zoom: true,
+                        zoomin: true,
+                        zoomout: true,
+                        pan: true,
+                        reset: true,
+                    },
+                    export: {
+                        csv: {
+                            filename: "line-chart-data",
+                            columnDelimiter: ",",
+                            headerCategory: "Category",
+                            headerValue: "Value",
+                        },
+                        svg: {
+                            filename: "line-chart",
+                        },
+                        png: {
+                            filename: "line-chart",
+                        },
+                    },
                 },
             },
+
             colors: [...colors4],
+
             dataLabels: {
                 enabled: dataLabels ? dataLabels : false,
+                style: { marginBottom: 2 },
             },
+
             stroke: {
-                curve: 'smooth',
+                curve: "smooth",
                 width: 3,
             },
+
             grid: {
                 row: {
-                    colors: ['transparent', 'transparent'], // takes an array which will be repeated on columns
+                    colors: ["transparent", "transparent"],
                     opacity: 0.5,
                 },
             },
+
             xaxis: {
                 title: {
-                    text: showLabels ? XYlabelKeys[0] : "",
+                    text: showLabels ? XYlabelKeys?.[0] : "",
                 },
                 categories: labelsToShow || [],
                 labels: {
                     style: {
-                        colors: theme == "dark" ? "white" : "black",
+                        colors: theme === "dark" ? "#ECECEC" : "black",
+                        fontSize: "10px",
                     },
                     formatter: function (value) {
-                        const foruLengthVal = `${value}`?.length === 4;
-                        const valueToShow = foruLengthVal ? value : String(value).substring(0, 3) + "";
+                        const isFourDigit = `${value}`?.length === 4;
+                        const valueToShow = isFourDigit
+                            ? value
+                            : String(value).substring(0, 3);
                         return `${xEllipse ? valueToShow : value}`;
                     },
                     rotateAlways: true,
-                },
-                tooltip: {
-                    enabled: true,
-                    formatter: function (val) {
-                        return val;
-                    },
+                    offsetY: 5,
+                    trim: true,
+                    hideOverlappingLabels: false,
                 },
             },
+
             yaxis: {
                 title: {
-                    text: showLabels ? XYlabelKeys[1] : "",
+                    text: showLabels ? XYlabelKeys?.[1] : "",
                 },
                 tickAmount: 3,
                 labels: {
                     style: {
-                        colors: theme == "dark" ? "white" : "black",
+                        colors: theme === "dark" ? "#ECECEC" : "black",
                     },
                 },
             },
+
+            tooltip: {
+                enabled: true,
+                shared: true,
+                intersect: false,
+                y: {
+                    formatter: function (val) {
+                        return `${val}`;
+                    },
+                },
+            },
+
             legend: {
                 show: legends ? legends : false,
             },
-        },
+        }
+
     };
 
     return (
@@ -116,9 +228,9 @@ const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartNam
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
             }}>
-                <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
+                {/* <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
                     <MdOutlineFileDownload size={20} />
-                </span>
+                </span> */}
             </div>
             <div ref={chartRef}>
                 <ReactApexChart

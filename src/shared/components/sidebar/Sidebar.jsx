@@ -101,7 +101,7 @@ const Sidebar = () => {
     const { fetchLeftHistory, setCurrentTab, currentTab, setAnalyzePrompt, answers, setAnswers, setFetchLeftHistory } = useContext(contextData);
     const location = useLocation();
     const path = location?.pathname;
-    setCurrentTab(currentTab)
+    // setCurrentTab(currentTab)
 
     const dataSetName = sessionStorage.getItem("datasetName")
     const allPaths = {
