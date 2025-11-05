@@ -493,7 +493,7 @@ export const fetchQueryResponse = async ({
         }
       }
 
-      if (normalizedType.includes('bar')) {
+      if (normalizedType.includes('simple bar chart')) {
         return arr.map((item) => {
           if (item && typeof item === 'object') {
             return { ...item };
@@ -535,7 +535,7 @@ export const fetchQueryResponse = async ({
         case "doughnut":
           return "doughnut chart";
         case "simple bar chart":
-        case "bar":
+        case "simple bar chart":
           return "simple bar chart";
         case "comparison bar chart":
           return "comparison bar chart";
@@ -543,7 +543,6 @@ export const fetchQueryResponse = async ({
           return "trend chart";
         case "multi line trend chart":
           return "multi line trend chart";
-        case "pie":
         case "pie chart":
           return "pie chart";
         case "stacked bar chart":
@@ -1401,7 +1400,7 @@ const PromptTab = () => {
                     columnWidth={"40%"}
                     bgWhite={true}
                     chartName={item?.chart_description}
-                    chartData={Array.isArray(item?.data) ? item.data : []}
+                    chartData={item?.data}
                     content={item?.chart_description}
                     autoStart={lastAnswer}
                     dataLabels={true}
