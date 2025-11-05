@@ -23,10 +23,10 @@ import TableChart from '../components/common_charts/table_chart/TableChart';
 import MultiLine from '../components/common_charts/line_chart/MultiLine';
 
 
-export const toggleInsight = (i,setExpandedInsights) => {
+export const toggleInsight = (i, setExpandedInsights) => {
     setExpandedInsights((prevState) => ({
         ...prevState,
-        [i]: !prevState[i], 
+        [i]: !prevState[i],
     }));
 };
 
@@ -74,7 +74,59 @@ const ChatHistory = () => {
 
     const [expandedInsights, setExpandedInsights] = useState({});
 
-   
+    // FIXED: Transform data same as PromptTab - converts to percentages
+    const transformStackedBarForComponent = (rawData) => {
+        if (!Array.isArray(rawData) || rawData.length === 0) return [];
+
+        const dataObj = rawData[0];
+
+        // Check if it's the nested API format
+        if (dataObj?.PrimaryCategory && dataObj?.Series) {
+            const categories = dataObj.PrimaryCategory;
+            const series = dataObj.Series;
+
+            // Transform to flat array format
+            const transformedData = categories.map((category, categoryIndex) => {
+                const item = {
+                    category: category // First key for labels
+                };
+
+                // Calculate total for this category to compute percentages
+                let categoryTotal = 0;
+                series.forEach((s) => {
+                    const value = s.data[categoryIndex] || 0;
+                    categoryTotal += value;
+                });
+
+                // Add each series value as percentage of category total
+                series.forEach((s) => {
+                    const value = s.data[categoryIndex] || 0;
+
+                    // Always add the property, even if value is 0 or percentage is 0
+                    if (categoryTotal > 0) {
+                        const percentage = (value / categoryTotal) * 100;
+                        item[s.name] = Number(percentage.toFixed(2));
+                    } else {
+                        // If category total is 0, set all values to 0
+                        item[s.name] = 0;
+                    }
+                });
+
+                return item;
+            });
+
+            // Filter out categories with no data (optional - remove if you want all categories)
+            const filteredData = transformedData.filter(item => {
+                const keys = Object.keys(item).filter(key => key !== 'category');
+                const hasData = keys.some(key => item[key] > 0);
+                return hasData;
+            });
+            return filteredData;
+        }
+
+        // Already in correct format
+        return rawData;
+    };
 
 
     return (
@@ -115,7 +167,7 @@ const ChatHistory = () => {
                     const dataDescription = visualization_data?.data_description;
                     const chartData = visualization_data?.data;
                     const chartquestion = visualization_data?.question;
-                    console.log('chartData', chartData,visualizationType);
+                    console.log('chartData', chartData, visualizationType);
 
 
                     return (
@@ -136,7 +188,7 @@ const ChatHistory = () => {
                                 </div>
 
                                 <div className={Styles["question-tab"]}>
-                                    {item?.visualization_data?.question ? item?.visualization_data?.question : item?.visualization_data?.activity_type}
+                                    {item?.visualization_data?.question ? item?.visualization_data?.question : item?.visualization_data?.activity_type || item.question} 
                                 </div>
                             </div>
 
@@ -196,14 +248,14 @@ const ChatHistory = () => {
                                                 {expandedInsights[i] ? (
                                                     <span
                                                         className={Styles['read_more']}
-                                                        onClick={() => toggleInsight(i,setExpandedInsights)} 
+                                                        onClick={() => toggleInsight(i, setExpandedInsights)}
                                                     >
                                                         Read Less...
                                                     </span>
                                                 ) : (
                                                     <span
                                                         className={Styles['read_more']}
-                                                        onClick={() => toggleInsight(i,setExpandedInsights)} 
+                                                        onClick={() => toggleInsight(i, setExpandedInsights)}
                                                     >
                                                         Read More...
                                                     </span>
@@ -291,7 +343,7 @@ const ChatHistory = () => {
                                     </>
                                 )}
 
-                                {visualizationType === "multi line trend chart"  && (
+                                {visualizationType === "multi line trend chart" && (
                                     <>
                                         <div className={Styles["chartTitle"]}>{chartDescription}</div>
                                         <Descriptive
@@ -341,9 +393,9 @@ const ChatHistory = () => {
                                     </>
                                 )}
 
-                                {visualizationType === "Stacked bar chart" && (
+                                {visualizationType === "stacked bar chart" && (
                                     <>
-                                        <div className={Styles["chartTitle"]}>{  chartDescription}</div>
+                                        <div className={Styles["chartTitle"]}>{chartDescription}</div>
                                         <Descriptive
                                             fontWeight="400"
                                             width="80%"
@@ -351,8 +403,10 @@ const ChatHistory = () => {
                                         />
                                         <div style={{ widht: "530px" }} className={Styles["chartBorder"]}>
                                             <DoubleStackBar
-                                                chartData={chartData}
-                                                bgWhite
+                                                chartWidth={700}
+                                                columnWidth={"40%"}
+                                                bgWhite={true}
+                                                chartData={transformStackedBarForComponent(Array.isArray(visualization_data?.data) ? visualization_data.data : [])}
                                                 chartQuestion={chartquestion}
                                                 chartName={chartDescription}
                                                 dataLabels
@@ -360,8 +414,7 @@ const ChatHistory = () => {
                                                 showLabels
                                                 zoomFeature
                                                 reduceMinHeight
-                                                download
-
+                                                download={true}
                                             />
                                         </div>
                                     </>
@@ -422,13 +475,13 @@ const ChatHistory = () => {
 
                                 {visualizationType === "No Visualization" && (
                                     <div className={Styles["chartDescription"]}>
-                                        {visualization_data?.message || 'No visualization available for this response.' }
+                                        {visualization_data?.message || 'No visualization available for this response.'}
                                     </div>
                                 )}
 
                             </div>
 
-                            <div className={Styles['chatHistory-response-copy']}>
+                            {/* <div className={Styles['chatHistory-response-copy']}>
                                 <CopyToClipboard
                                     text={`${item?.visualization_data?.insight_title}  :\n${item?.visualization_data?.insights}\n${item?.visualization_data?.expandable_insights}`}
                                     onCopy={() => handleCopy(setCopied, i, 'response')}
@@ -440,7 +493,7 @@ const ChatHistory = () => {
                                             />
                                     }
                                 </CopyToClipboard>
-                            </div>
+                            </div> */}
                         </div>
 
                     );
