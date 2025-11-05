@@ -305,7 +305,7 @@ const transformStackedBarData = (rawData) => {
     // Transform to the format expected by stacked bar chart
     const transformedData = categories.map((category, categoryIndex) => {
       const item = { category };
-      
+
       // Calculate total for this category to compute percentages
       let categoryTotal = 0;
       series.forEach((s) => {
@@ -316,29 +316,74 @@ const transformStackedBarData = (rawData) => {
       // Add each series value as percentage of category total
       series.forEach((s) => {
         const value = s.data[categoryIndex] || 0;
-        if (value !== 0 && categoryTotal > 0) {
-          // Convert to percentage share within this manager/category
+
+        // FIXED: Always add the property, even if value is 0 or percentage is 0
+        if (categoryTotal > 0) {
           const percentage = (value / categoryTotal) * 100;
           item[s.name] = Number(percentage.toFixed(2));
+        } else {
+          // If category total is 0, set all values to 0
+          item[s.name] = 0;
         }
       });
 
       return item;
     });
 
-    // Filter out categories with no data
+    // Filter out categories with no data (optional - remove if you want all categories)
     const filteredData = transformedData.filter(item => {
       const keys = Object.keys(item).filter(key => key !== 'category');
-      return keys.length > 0;
+      const hasData = keys.some(key => item[key] > 0);
+      return hasData;
     });
-
-    console.log('Transformed Stacked Bar Data:', filteredData);
     return filteredData;
   }
 
   return rawData;
 };
+// Transform the API response data to DoubleStackBar format
+const transformStackedBarForComponent = (rawData) => {
+  if (!Array.isArray(rawData) || rawData.length === 0) return [];
 
+  const dataObj = rawData[0];
+
+  // Check if it's the nested API format
+  if (dataObj?.PrimaryCategory && dataObj?.Series) {
+    const categories = dataObj.PrimaryCategory;
+    const series = dataObj.Series;
+
+    // Transform to flat array format
+    const transformedData = categories.map((category, categoryIndex) => {
+      const item = { 
+        category: category // First key for labels
+      };
+
+      // Add each series value
+      series.forEach((s) => {
+        const value = s.data[categoryIndex] || 0;
+        
+        // Calculate percentage if you need it
+        let categoryTotal = 0;
+        series.forEach((s) => {
+          categoryTotal += s.data[categoryIndex] || 0;
+        });
+        
+        if (categoryTotal > 0) {
+          const percentage = (value / categoryTotal) * 100;
+          item[s.name] = Number(percentage.toFixed(2)); // Store as percentage
+        } else {
+          item[s.name] = 0;
+        }
+      });
+
+      return item;
+    });
+    return transformedData;
+  }
+
+  // Already in correct format
+  return rawData;
+};
 export const fetchQueryResponse = async ({
   question,
   hitQuestion,
@@ -471,7 +516,7 @@ export const fetchQueryResponse = async ({
       const normalizedType = typeof vizType === 'string' ? vizType.toLowerCase() : '';
 
       if (normalizedType.includes('stacked bar chart')) {
-        return transformStackedBarData(arr);
+        return rawData;
       }
 
       if (normalizedType.includes('trend') || normalizedType.includes('line')) {
@@ -718,6 +763,30 @@ const PromptTab = () => {
       [i]: !prevState[i],
     }));
   };
+const HARDCODED_API_RESPONSE = [
+  {
+    PrimaryCategory: [
+      "Manager A",
+      "Manager B",
+      "Manager C",
+      "Manager D"
+    ],
+    Series: [
+      {
+        name: "Product X",
+        data: [50.5, 45.6, 35.2, 40.1]
+      },
+      {
+        name: "Product Y",
+        data: [18.2, 19.0, 29.2, 24.0]
+      },
+      {
+        name: "Product Z",
+        data: [14.1, 17.4, 17.9, 19.0]
+      }
+    ]
+  }
+];
 
   const [expandable, setExpandable] = useState(false);
   const [recentTrendingQueries, setRecentTrendingQueries] = useState({
@@ -1075,7 +1144,26 @@ const PromptTab = () => {
       return () => scrollContainer.removeEventListener("scroll", handleScroll);
     }
   }, [currentTabAnswers]);
-
+  const HARDCODED_STACKED_BAR_DATA = [
+    {
+      category: "A",
+      "P1": 50,
+      "P2": 30,
+      "P3": 20
+    },
+    {
+      category: "B",
+      "P1": 40,
+      "P2": 35,
+      "P3": 25
+    },
+    {
+      category: "C",
+      "P1": 60,
+      "P2": 25,
+      "P3": 15
+    }
+  ];
   return (
     <div className={Styles["main-container"]}>
       <div
@@ -1374,6 +1462,7 @@ const PromptTab = () => {
                 </div>
               </Show>
 
+
               <Show when={item?.visualization_type === "stacked bar chart"}>
                 <div className={Styles["chartTitle"]}>
                 </div>
@@ -1400,7 +1489,7 @@ const PromptTab = () => {
                     columnWidth={"40%"}
                     bgWhite={true}
                     chartName={item?.chart_description}
-                    chartData={item?.data}
+                    chartData={transformStackedBarForComponent(Array.isArray(item?.data) ? item.data : [])}
                     content={item?.chart_description}
                     autoStart={lastAnswer}
                     dataLabels={true}
@@ -1410,6 +1499,8 @@ const PromptTab = () => {
                     reduceMinHeight={true}
                     download={true}
                   />
+            
+
                 </div>
               </Show>
 

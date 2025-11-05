@@ -11,6 +11,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
     const { theme } = useTheme();
     const chartRef = useRef(null);
     const [isHovered, setIsHovered] = useState(false);
+   
 
     // Validate chartData and coerce into safe shape
     const validChartData = Array.isArray(chartData) && chartData.length > 0 ? chartData : [];
@@ -27,7 +28,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
         return v === undefined || v === null ? '' : String(v);
     });
 
-    // Generate series dynamically based on the value keys
+    // Generate series dynamically based on the value keys - THIS IS THE KEY FIX
     const seriesData = valueKeys.map((key) => ({
         name: String(key),
         data: validChartData.map((item) => {
@@ -36,14 +37,10 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
         }),
     }));
 
-    // Build a safe answer-like structure used later
-    const answer = {};
-    answer[XYlabelKeys[0]] = labelsToShow;
-    answer[XYlabelKeys[1] || 'series'] = seriesData.map(s => s.data);
-    const answerKeys = Object.keys(answer);
+  
 
     const [options] = useState({
-        series: Array.isArray(answer[answerKeys[1]]) ? answer[answerKeys[1]] : (answer[answerKeys[1]] ? [answer[answerKeys[1]]] : []),
+        series: seriesData, // ✅ FIX: Use seriesData directly with { name, data } structure
         chart: {
             type: 'bar',
             height: 350,
@@ -77,40 +74,16 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
         plotOptions: {
             bar: {
                 horizontal: false,
-                columnWidth: (Array.isArray(answer[answerKeys[0]]) ? answer[answerKeys[0]].length : 0) < 3 ? '20%' : (Array.isArray(answer[answerKeys[0]]) ? answer[answerKeys[0]].length : 0) < 5 ? '40%' : '30%',
+                columnWidth: labelsToShow.length < 3 ? '20%' : labelsToShow.length < 5 ? '40%' : '30%',
                 borderRadius: 3,
             },
         },
-        // xaxis: {
-        //     title: {
-        //         text: showLabels ? XYlabelKeys[0] : "",
-        //     },
-        //     type: 'category',
-        //     categories: Array.isArray(answer[answerKeys[0]]) ? answer[answerKeys[0]] : (answer[answerKeys[0]] ? [answer[answerKeys[0]]] : []),
-        //     labels: {
-        //         style: {
-        //             colors: theme === "dark" ? "#ECECEC" : "black",
-        //         },
-        //         formatter: function (value) {
-        //             const valueToShow = String(value).substring(0, 4) + "";
-        //             return `${xEllipse ? valueToShow : value}`;
-        //         },
-        //         rotateAlways: true,
-        //     },
-        //     tooltip: {
-        //         enabled: true, // Enable tooltips for x-axis labels
-        //         formatter: function (val) {
-        //             return val; // Show the full value in the tooltip
-        //         },
-        //     },
-        // },
-
         xaxis: {
             title: {
                 text: showLabels ? XYlabelKeys[0] : "",
             },
             type: 'category',
-            categories: Array.isArray(answer[answerKeys[0]]) ? answer[answerKeys[0]] : (answer[answerKeys[0]] ? [answer[answerKeys[0]]] : []),
+            categories: labelsToShow,
             labels: {
                 style: {
                     colors: theme === "dark" ? "#ECECEC" : "black",
@@ -120,12 +93,12 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
                 formatter: function (value) {
                     return value;
                 },
-                rotate: 0, // Keep horizontal
+                rotate: 0,
                 trim: true,
                 hideOverlappingLabels: false,
                 offsetY: 5,
             },
-            tickPlacement: 'between', // Better spacing between ticks
+            tickPlacement: 'between',
             tooltip: {
                 enabled: true,
                 formatter: function (val) {
@@ -169,9 +142,6 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
                 alignItems: "center",
                 justifyContent: "end",
                 cursor: "pointer",
-                // position: "absolute",
-                // right: "3px",
-                // top: "3px",
                 padding: "5px",
                 opacity: isHovered ? 1 : 0,
                 transition: "opacity 0.3s ease"
@@ -184,7 +154,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
             <div ref={chartRef}>
                 <ReactApexChart
                     options={options}
-                    series={answer[answerKeys[1]]}
+                    series={seriesData} // ✅ FIX: Pass seriesData directly with proper structure
                     type="bar"
                     width={chartWidth || 500}
                     height={chartHeight || 350}
