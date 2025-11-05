@@ -140,7 +140,7 @@ const BarChart = ({
 
   
   const handleDownload = () => {
-    downloadChart2(chartRef, chartQuestion, chartName);
+    downloadChart(chartRef, chartQuestion, chartName);
   };
 
   return (

@@ -6,7 +6,7 @@ import { PiMicrosoftExcelLogoFill } from 'react-icons/pi';
 import { MdOutlineFileDownload } from 'react-icons/md';
 import Show from '../../show/Show';
 import { useNavigate } from 'react-router-dom';
-import { downloadChart2 } from '../../download_chart/DownloadExcel';
+import { downloadChart } from '../../download_chart/DownloadExcel';
 
 const TableChart = ({ chartQuestion, chartName, chartData, chartDescription, height, downloadOption }) => {
     const navigate = useNavigate();
@@ -53,7 +53,7 @@ const TableChart = ({ chartQuestion, chartName, chartData, chartDescription, hei
             <div className={Styles["table-wrapper"]}>
                 <Show when={downloadOption}>
                     <div className={Styles["download-btn"]}>
-                        <span title='Download Excel' onClick={() => downloadChart2(chartQuestion, chartName)} >
+                        <span title='Download Excel' onClick={() => downloadChart(chartQuestion, chartName)} >
                             <MdOutlineFileDownload size={20} />
                         </span>
                     </div>
