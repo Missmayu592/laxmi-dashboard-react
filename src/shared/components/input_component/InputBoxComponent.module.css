@@ -32,7 +32,7 @@
     cursor: pointer;
     width: 50px;
     flex-shrink: 0;
-        margin-bottom: 15px;
+        /* margin-bottom: 15px; */
 }
  
 .gen-button {
@@ -58,7 +58,7 @@
     width: 50px;
     cursor: default;
     flex-shrink: 0;
-    margin-bottom: 26px;
+    /* margin-bottom: 26px; */
 }
  
 .input-field {
@@ -109,7 +109,7 @@
 .input-box,
 .input-box-hoverable {
     display: flex;
-    align-items: flex-end; /* Changed from center to flex-end for better alignment */
+    align-items: center; /* Changed from center to flex-end for better alignment */
     padding: 3px 0px;
     border-radius: 25px;
     background: rgba(255, 255, 255, 1);
