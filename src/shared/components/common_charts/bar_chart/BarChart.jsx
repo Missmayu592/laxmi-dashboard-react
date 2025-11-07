@@ -272,7 +272,6 @@ const [chartState] = useState({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className={reduceMinHeight ? "chart-min-height-wrapper" : ""}
-      s
       style={{
         background: bgWhite ? "#fff" : "transparent",
         borderRadius: 5,

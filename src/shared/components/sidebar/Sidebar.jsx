@@ -23,7 +23,7 @@ export const handleNewChat = async ({
     setAnswers,
     setFetchLeftHistory,
 }) => {
-    
+
     const newBody = {
         emp_id: sessionStorage.getItem('userId'),
         tab_id: allPaths[currentPath],
@@ -151,40 +151,40 @@ const Sidebar = () => {
         return (
             <div className={' '} >
                 <Show when={history[historyName]?.length > 0}>
-                  
+
                     <p className={Styles['history-name']}>{past[historyName]}</p>
                     {/* <div className={Styles["past-history-list-container"]}> */}
                     <div className={`${Styles["past-history-list-container"]} ${expanded[historyName] ? Styles.expanded : ""}`}
                     >
-                        {
-                            history[historyName]?.slice(0, expanded[historyName] ? history[historyName].length : 3).map((item) => {
-                                return (
-                                    <p
-                                        key={item?.id}
-                                        onClick={() => handleHistoryView(item?.chats, navigate, allPaths, path)}
-                                        className={Styles["question"]}
-                                        title={item?.panel_chat_question}
-                                    >
-                                        {item?.panel_chat_question}
-                                    </p>
-                                );
-                            })
+                        {history[historyName]?.slice(0, expanded[historyName] ? history[historyName].length : 3).map((item, index) => {
+                            return (
+                                <p
+                                    key={item?.id || `${historyName}-${index}`}
+                                    onClick={() => handleHistoryView(item?.chats, navigate, allPaths, path)}
+                                    className={Styles["question"]}
+                                    title={item?.panel_chat_question}
+                                >
+                                    {item?.panel_chat_question}
+                                </p>
+                            );
+                        })
                         }
 
-                        <button
-                            className={Styles['sidebar-viewMore']} style={{ display: history[historyName].length > 3 ? 'block' : 'none' }}
-                            onClick={() => toggleExpand(historyName)}
-                        >
-                            {expanded[historyName] ? 'View Less' : 'View More'}
-                        </button>
-
+                        {history[historyName].length > 3 && (
+                            <button
+                                className={Styles['sidebar-viewMore']}
+                                onClick={() => toggleExpand(historyName)}
+                            >
+                                {expanded[historyName] ? 'View Less' : 'View More'}
+                            </button>
+                        )}
                     </div>
                 </Show>
             </div>
         )
     }
 
-   
+
     const firstName = sessionStorage.getItem("firstName");
     const lastName = sessionStorage.getItem("lastName");
 
@@ -201,7 +201,7 @@ const Sidebar = () => {
     // const Name = `${firstName} ${lastNameInitial}.`
 
     return (
-        <div className={Styles.sidebar} key={history}>
+        <div className={Styles.sidebar}>
             <div className={Styles['sidebar-userInfo-main']}>
                 <div className={Styles.logo}>
                     <div className={Styles['sidebar-userInfo']}>
@@ -395,15 +395,9 @@ const Sidebar = () => {
                 </Show>
             </div> */}
             <div className={Styles['sidebar-history-main']}>
-                {
-                    types?.map((item) => {
-                        return (
-                            <>
-                                <HistoryTab historyName={item} />
-                            </>
-                        )
-                    })
-                }
+                {Object.keys(history).map((historyName) => (
+                    <HistoryTab key={historyName} historyName={historyName} />
+                ))}
             </div>
 
             <div className={Styles['sidebar-acitveTab-info']}>
