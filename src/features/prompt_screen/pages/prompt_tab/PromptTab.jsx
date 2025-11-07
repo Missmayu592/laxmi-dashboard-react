@@ -42,6 +42,7 @@ import answerLoader from "../../../../assets/svgs/Flow 8.gif";
 import { IoArrowDown, IoArrowUp } from "react-icons/io5";
 import scroll from "../../../../assets/svgs/scrollup-down.svg";
 import moment from "moment";
+import Loader from "../../../../shared/components/loader/Loader";
 
 export const useClickOutsideHandler = (
   inputContainerRef,
@@ -215,7 +216,7 @@ export const handleCopy = (setCopied, i, quesORres) => {
   }, 1500);
 };
 export const fetchAllQuestions = async ({
-  setLoading,
+  setIsLoading,
   setDefaultData,
   fetchApi,
   url,
@@ -224,7 +225,7 @@ export const fetchAllQuestions = async ({
   actBody,
   moduleNames,
 }) => {
-  setLoading(true);
+  setIsLoading(true);
 
   const dataset_id = sessionStorage.getItem("tabId");
   const username = sessionStorage.getItem('userName');
@@ -270,7 +271,7 @@ export const fetchAllQuestions = async ({
       queries: []
     }));
   } finally {
-    setLoading(false);
+    setIsLoading(false);
   }
 };
 
@@ -278,22 +279,22 @@ export const handleClickFavourite = async ({
   item,
   fetchApi,
   url,
-  setLoading,
+  setIsLoading,
   setFavouriteStars,
   onSuccess,
   defaultData,
   setDefaultData
 }) => {
-  setLoading(true);
+  setIsLoading(true);
 
   try {
     const favouriteRespo = await fetchApi("POST", url.prompt.favourite, false, {
       "ChatHistory_id": item?.chat_history_id,
     });
     if (favouriteRespo.success) {
-      setLoading(false);
+      setIsLoading(false);
       if (onSuccess) {
-        setLoading(false);
+        setIsLoading(false);
         onSuccess();
       }
     }
@@ -302,7 +303,7 @@ export const handleClickFavourite = async ({
       [item.chat_history_id]: !prev[item.chat_history_id],
     }));
     await fetchAllQuestions({
-      setLoading,
+      setIsLoading,
       setDefaultData,
       fetchApi,
       url,
@@ -314,7 +315,7 @@ export const handleClickFavourite = async ({
 
   } catch (error) {
     console.error(error);
-    setLoading(false);
+    setIsLoading(false);
   }
 };
 
@@ -1729,7 +1730,7 @@ const PromptTab = () => {
                       item: { ...item, chat_history_id: itemId },
                       fetchApi,
                       url,
-                      setLoading,
+                      setIsLoading,
                       setFavouriteStars,
                       onSuccess: () => setRefreshQueries((prev) => !prev),
                       defaultData,
@@ -1877,6 +1878,7 @@ const PromptTab = () => {
           </button>
         </div>
       </Show>
+      <Loader loading={isLoading}/>
     </div>
   );
 };
