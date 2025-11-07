@@ -366,97 +366,7 @@ export const handleClearChat = (setAnswers, allPaths, currentPath, tabId) => {
   });
 };
 
-const transformStackedBarData = (rawData) => {
-  if (!Array.isArray(rawData) || rawData.length === 0) return [];
 
-  const dataObj = rawData[0];
-
-  if (dataObj?.PrimaryCategory && dataObj?.Series) {
-    const categories = dataObj.PrimaryCategory;
-    const series = dataObj.Series;
-
-    // Transform to the format expected by stacked bar chart
-    const transformedData = categories.map((category, categoryIndex) => {
-      const item = { category };
-
-      // Calculate total for this category to compute percentages
-      let categoryTotal = 0;
-      series.forEach((s) => {
-        const value = s.data[categoryIndex] || 0;
-        categoryTotal += value;
-      });
-
-      // Add each series value as percentage of category total
-      series.forEach((s) => {
-        const value = s.data[categoryIndex] || 0;
-
-        // FIXED: Always add the property, even if value is 0 or percentage is 0
-        if (categoryTotal > 0) {
-          const percentage = (value / categoryTotal) * 100;
-          item[s.name] = Number(percentage.toFixed(2));
-        } else {
-          // If category total is 0, set all values to 0
-          item[s.name] = 0;
-        }
-      });
-
-      return item;
-    });
-
-    // Filter out categories with no data (optional - remove if you want all categories)
-    const filteredData = transformedData.filter(item => {
-      const keys = Object.keys(item).filter(key => key !== 'category');
-      const hasData = keys.some(key => item[key] > 0);
-      return hasData;
-    });
-    return filteredData;
-  }
-
-  return rawData;
-};
-// Transform the API response data to DoubleStackBar format
-const transformStackedBarForComponent = (rawData) => {
-  if (!Array.isArray(rawData) || rawData.length === 0) return [];
-
-  const dataObj = rawData[0];
-
-  // Check if it's the nested API format
-  if (dataObj?.PrimaryCategory && dataObj?.Series) {
-    const categories = dataObj.PrimaryCategory;
-    const series = dataObj.Series;
-
-    // Transform to flat array format
-    const transformedData = categories.map((category, categoryIndex) => {
-      const item = {
-        category: category // First key for labels
-      };
-
-      // Add each series value
-      series.forEach((s) => {
-        const value = s.data[categoryIndex] || 0;
-
-        // Calculate percentage if you need it
-        let categoryTotal = 0;
-        series.forEach((s) => {
-          categoryTotal += s.data[categoryIndex] || 0;
-        });
-
-        if (categoryTotal > 0) {
-          const percentage = (value / categoryTotal) * 100;
-          item[s.name] = Number(percentage.toFixed(2)); // Store as percentage
-        } else {
-          item[s.name] = 0;
-        }
-      });
-
-      return item;
-    });
-    return transformedData;
-  }
-
-  // Already in correct format
-  return rawData;
-};
 export const fetchQueryResponse = async ({
   question,
   hitQuestion,
@@ -1562,7 +1472,7 @@ const PromptTab = () => {
                     columnWidth={"40%"}
                     bgWhite={true}
                     chartName={item?.chart_description}
-                    chartData={transformStackedBarForComponent(Array.isArray(item?.data) ? item.data : [])}
+                    chartData={ Array.isArray(item?.data) ? item.data : []}
                     content={item?.chart_description}
                     autoStart={lastAnswer}
                     dataLabels={true}
