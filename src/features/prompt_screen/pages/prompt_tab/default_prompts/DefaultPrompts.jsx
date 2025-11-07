@@ -201,7 +201,7 @@ const transformMultilineData = (rawData) => {
 
 const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries, defaultData, setDefaultData }) => {
     const { theme } = useTheme()
-    const [loading, setLoading] = useState(false);
+    const [loading, setIsLoading] = useState(false);
     const path = useLocation()?.pathname;
     const DashShow = useLocation()?.state
 
@@ -420,7 +420,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
             // });
 
             await fetchAllQuestions({
-                setLoading,
+                setIsLoading,
                 setDefaultData,
                 fetchApi,
                 url,
