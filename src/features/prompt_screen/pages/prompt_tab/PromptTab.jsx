@@ -214,25 +214,86 @@ export const handleCopy = (setCopied, i, quesORres) => {
     });
   }, 1500);
 };
+export const fetchAllQuestions = async ({
+  setLoading,
+  setDefaultData,
+  fetchApi,
+  url,
+  path,
+  defaultData,
+  actBody,
+  moduleNames,
+}) => {
+  setLoading(true);
+
+  const dataset_id = sessionStorage.getItem("tabId");
+  const username = sessionStorage.getItem('userName');
+
+  try {
+    const body = {
+      username,
+      dataset_id
+    };
+
+    const apiResponse = await fetchApi("POST", url.prompt.getAllQuestions, false, body);
+    // console.log("fetchAllQuestions apiResponse ->", apiResponse);
+
+    if (Array.isArray(apiResponse) && apiResponse.length > 0) {
+      const apiQueries = apiResponse
+        .filter(item => item?.success)
+        .map(item => ({
+          question_id: item.ChatHistory_id,
+          question: item.question,
+          visualization: item.visualization,
+          data_preview: item.visualization.data,
+          response: item.response,
+          sql_query: item.sql_query
+        }))
+        .sort((a, b) => b.question_id - a.question_id);
+
+      setDefaultData(prevData => ({
+        ...prevData,
+        queries: apiQueries
+      }));
+
+
+    } else {
+      setDefaultData(prevData => ({
+        ...prevData,
+        queries: []
+      }));
+    }
+  } catch (error) {
+    console.error("Error fetching questions:", error);
+    setDefaultData(prevData => ({
+      ...prevData,
+      queries: []
+    }));
+  } finally {
+    setLoading(false);
+  }
+};
 
 export const handleClickFavourite = async ({
   item,
   fetchApi,
   url,
-  setIsLoading,
+  setLoading,
   setFavouriteStars,
   onSuccess,
+  defaultData,
+  setDefaultData
 }) => {
-  setIsLoading(true);
+  setLoading(true);
 
   try {
     const favouriteRespo = await fetchApi("POST", url.prompt.favourite, false, {
       "ChatHistory_id": item?.chat_history_id,
     });
     if (favouriteRespo.success) {
-      setIsLoading(false);
+      setLoading(false);
       if (onSuccess) {
-        setIsLoading(false);
+        setLoading(false);
         onSuccess();
       }
     }
@@ -240,10 +301,20 @@ export const handleClickFavourite = async ({
       ...prev,
       [item.chat_history_id]: !prev[item.chat_history_id],
     }));
+    await fetchAllQuestions({
+      setLoading,
+      setDefaultData,
+      fetchApi,
+      url,
+      // path,
+      defaultData,
+      // actBody,
+      // moduleNames,
+    });
 
   } catch (error) {
     console.error(error);
-    setIsLoading(false);
+    setLoading(false);
   }
 };
 
@@ -742,7 +813,17 @@ const PromptTab = () => {
   const [currentMessage, setCurrentMessage] = useState("");
   const [sessionId, setSessionId] = useState(null);
   const [refreshQueries, setRefreshQueries] = useState(false);
-
+  const [defaultData, setDefaultData] = useState({
+    line: { data: [] },
+    multLine: { data: [] },
+    multiBar: { data: [] },
+    multiStack: { data: [] },
+    donut: { data: [] },
+    bubble: { data: [] },
+    bar: { data: [] },
+    change: true,
+    queries: []
+  });
   const [hitQuestion, setHitQuestion] = useState({
     clicked: false,
     queryToHit: "",
@@ -764,7 +845,7 @@ const PromptTab = () => {
       [i]: !prevState[i],
     }));
   };
-  
+
 
   const [expandable, setExpandable] = useState(false);
   const [recentTrendingQueries, setRecentTrendingQueries] = useState({
@@ -806,7 +887,7 @@ const PromptTab = () => {
     "/main/prompt/loan-performance": "Loan Performance",
   };
 
-  
+
   const currentTabAnswers = answers[`answerTab${tabId}`] || [];
 
   const style = {
@@ -1037,6 +1118,7 @@ const PromptTab = () => {
   useEffect(() => {
     setAnswers((prev) => ({ ...prev }));
     setIsOpen(true);
+    console.log("Prompt Tab Mounted or Path Changed");
     fetchRecentAndTrendingQueries({
       fetchApi,
       url,
@@ -1046,7 +1128,7 @@ const PromptTab = () => {
     });
 
     setisRefreshed(false);
-  }, [allPaths[currentPath], isRefreshed]);
+  }, [allPaths[currentPath]]);
 
   useEffect(() => {
     const currentTabAnswers = answers[`answerTab${tabId}`] || [];
@@ -1157,7 +1239,7 @@ const PromptTab = () => {
       return () => scrollContainer.removeEventListener("scroll", handleScroll);
     }
   }, [currentTabAnswers]);
- 
+
   return (
     <div className={Styles["main-container"]}>
       <div
@@ -1198,10 +1280,6 @@ const PromptTab = () => {
               height={"7vh"}
               onSubmit={() => {
                 submitQuery(promptText);
-                setRecentTrendingQueries((prevState) => ({
-                  ...prevState,
-                  open: false,
-                }));
               }}
               onClear={() => handleClearChat(setAnswers, allPaths, currentPath, tabId)}
               hoverable={
@@ -1213,12 +1291,11 @@ const PromptTab = () => {
         </Show>
 
         <DefaultPrompts
-          showDashboard={showDashboard} handleSubmiQuery={submitQuery} loadingState={loading} refreshQueries={refreshQueries}
+          showDashboard={showDashboard} handleSubmiQuery={submitQuery} loadingState={loading} refreshQueries={refreshQueries} defaultData={defaultData} setDefaultData={setDefaultData}
         />
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
-          console.log("Rendering answer item:", item);
 
           return (
             <div
@@ -1561,7 +1638,7 @@ const PromptTab = () => {
                     chartQuestion={item?.question}
                     chartName={item?.chart_description}
                     chartHeight={300}
-                    chartWidth={450}
+                    chartWidth={550}
                     bgWhite={true}
                     chartData={Array.isArray(item?.data) ? item.data : []}
                     content={item?.chart_description}
@@ -1652,9 +1729,11 @@ const PromptTab = () => {
                       item: { ...item, chat_history_id: itemId },
                       fetchApi,
                       url,
-                      setIsLoading,
+                      setLoading,
                       setFavouriteStars,
-                      onSuccess: () => setRefreshQueries((prev) => !prev)
+                      onSuccess: () => setRefreshQueries((prev) => !prev),
+                      defaultData,
+                      setDefaultData
                     })
                   }}
                 >

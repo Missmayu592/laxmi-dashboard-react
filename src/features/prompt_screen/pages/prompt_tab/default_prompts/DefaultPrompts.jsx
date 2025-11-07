@@ -23,6 +23,7 @@ import { GrFormEdit, GrCheckmark, GrClose } from "react-icons/gr";
 import Fail from '../../../../../shared/modals/fail/Fail';
 import Success from '../../../../../shared/modals/success/Success';
 import TableChart from '../../../../../shared/components/common_charts/table_chart/TableChart';
+import { fetchAllQuestions } from '../PromptTab';
 
 
 export const handleHitQuery = (question, handleSubmiQuery) => {
@@ -32,111 +33,52 @@ export const handleCloseAfterSuccess = (setOpenModal) => {
     setOpenModal({ success: false, message: "", fail: false });
 };
 
-export const fetchAllQuestions = async ({
-    setLoading,
-    setDefaultData,
-    fetchApi,
-    url,
-    path,
-    defaultData,
-    actBody,
-    moduleNames,
-}) => {
-    setLoading(true);
 
-    const dataset_id = sessionStorage.getItem("tabId");
-    const username = sessionStorage.getItem('userName');
+// export const fetchDefaultData = async ({
+//     setLoading,
+//     setDefaultData,
+//     fetchApi,
+//     url,
+//     currentfileNo,
+//     path,
+//     defaultData,
+//     defaultStates,
+//     actBody,
+//     moduleNames,
+// }) => {
+//     setLoading(true);
+//     const token = sessionStorage.getItem('token');
+//     const currentTab = sessionStorage.getItem("tabId")
+//     try {
+//         const { response, success } = await fetchApi("GET", `${url.prompt.getDefaultCharts}${currentTab}`, token);
 
-    try {
-        const body = {
-            username,
-            dataset_id
-        };
+//         if (success) {
+//             const barResponse = { ...response[0].responseText[0], question: response[0].question };
+//             const multibarResponse = { ...response[1].responseText[0], question: response[1].question };
+//             const lineResponse = { ...response[2].responseText[0], question: response[2].question };
+//             const donuteResponse = { ...response[3].responseText[0], question: response[3].question };
+//             const multiLine = { ...response[4].responseText[0], question: response[4].question };
+//             const multiStack = { ...response[5].responseText[0], question: response[5].question };
 
-        const apiResponse = await fetchApi("POST", url.prompt.getAllQuestions, false, body);
-        // console.log("fetchAllQuestions apiResponse ->", apiResponse);
-
-        if (Array.isArray(apiResponse) && apiResponse.length > 0) {
-            const apiQueries = apiResponse
-                .filter(item => item?.success)
-                .map(item => ({
-                    question_id: item.ChatHistory_id,
-                    question: item.question,
-                    visualization: item.visualization,
-                    data_preview: item.visualization.data,
-                    response: item.response,
-                    sql_query: item.sql_query
-                }))
-                .sort((a, b) => b.question_id - a.question_id);
-
-            setDefaultData(prevData => ({
-                ...prevData,
-                queries: apiQueries
-            }));
-
-
-        } else {
-            setDefaultData(prevData => ({
-                ...prevData,
-                queries: []
-            }));
-        }
-    } catch (error) {
-        console.error("Error fetching questions:", error);
-        setDefaultData(prevData => ({
-            ...prevData,
-            queries: []
-        }));
-    } finally {
-        setLoading(false);
-    }
-};
-
-export const fetchDefaultData = async ({
-    setLoading,
-    setDefaultData,
-    fetchApi,
-    url,
-    currentfileNo,
-    path,
-    defaultData,
-    defaultStates,
-    actBody,
-    moduleNames,
-}) => {
-    setLoading(true);
-    const token = sessionStorage.getItem('token');
-    const currentTab = sessionStorage.getItem("tabId")
-    try {
-        const { response, success } = await fetchApi("GET", `${url.prompt.getDefaultCharts}${currentTab}`, token);
-
-        if (success) {
-            const barResponse = { ...response[0].responseText[0], question: response[0].question };
-            const multibarResponse = { ...response[1].responseText[0], question: response[1].question };
-            const lineResponse = { ...response[2].responseText[0], question: response[2].question };
-            const donuteResponse = { ...response[3].responseText[0], question: response[3].question };
-            const multiLine = { ...response[4].responseText[0], question: response[4].question };
-            const multiStack = { ...response[5].responseText[0], question: response[5].question };
-
-            setDefaultData({
-                change: !defaultData?.change,
-                bar: barResponse,
-                multiBar: multibarResponse,
-                line: lineResponse,
-                multLine: multiLine,
-                donut: donuteResponse,
-                bubble: [],
-                multiStack: multiStack,
-            });
-        } else {
-            setDefaultData({ ...defaultStates, change: !defaultData?.change });
-        }
-    } catch (error) {
-        setDefaultData({ ...defaultStates, change: !defaultData?.change });
-    } finally {
-        setLoading(false);
-    }
-};
+//             setDefaultData({
+//                 change: !defaultData?.change,
+//                 bar: barResponse,
+//                 multiBar: multibarResponse,
+//                 line: lineResponse,
+//                 multLine: multiLine,
+//                 donut: donuteResponse,
+//                 bubble: [],
+//                 multiStack: multiStack,
+//             });
+//         } else {
+//             setDefaultData({ ...defaultStates, change: !defaultData?.change });
+//         }
+//     } catch (error) {
+//         setDefaultData({ ...defaultStates, change: !defaultData?.change });
+//     } finally {
+//         setLoading(false);
+//     }
+// };
 
 // Chart assets configuration with CSS custom properties approach
 // const DEFAULT_CHART_ASSETS = {
@@ -257,7 +199,7 @@ const transformMultilineData = (rawData) => {
 
 
 
-const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries }) => {
+const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQueries, defaultData, setDefaultData }) => {
     const { theme } = useTheme()
     const [loading, setLoading] = useState(false);
     const path = useLocation()?.pathname;
@@ -348,17 +290,17 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
     };
 
-    const [defaultData, setDefaultData] = useState({
-        line: { data: [] },
-        multLine: { data: [] },
-        multiBar: { data: [] },
-        multiStack: { data: [] },
-        donut: { data: [] },
-        bubble: { data: [] },
-        bar: { data: [] },
-        change: true,
-        queries: []
-    });
+    // const [defaultData, setDefaultData] = useState({
+    //     line: { data: [] },
+    //     multLine: { data: [] },
+    //     multiBar: { data: [] },
+    //     multiStack: { data: [] },
+    //     donut: { data: [] },
+    //     bubble: { data: [] },
+    //     bar: { data: [] },
+    //     change: true,
+    //     queries: []
+    // });
 
     const defaultStates = {
         line: { data: [] },
@@ -490,7 +432,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         };
 
         fetchData();
-    }, [path]);
+    }, [path],[defaultData]);
 
     const handleDeleteQuery = async (queryObj) => {
         const token = sessionStorage.getItem('token');
@@ -504,16 +446,16 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 "emp_id": empId
             }
             const response = await fetchApi("DELETE", `${url.prompt.delete_question}`, token, body)
-            await fetchAllQuestions({
-                setLoading,
-                setDefaultData,
-                fetchApi,
-                url,
-                path,
-                defaultData,
-                actBody,
-                moduleNames,
-            });
+            // await fetchAllQuestions({
+            //     setLoading,
+            //     setDefaultData,
+            //     fetchApi,
+            //     url,
+            //     path,
+            //     defaultData,
+            //     actBody,
+            //     moduleNames,
+            // });
 
             if (response.status) {
                 setOpenModal({ success: true, message: response?.message, fail: false });
@@ -541,16 +483,16 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
 
             if (response?.status) {
-                await fetchAllQuestions({
-                    setLoading,
-                    setDefaultData,
-                    fetchApi,
-                    url,
-                    path,
-                    defaultData,
-                    actBody,
-                    moduleNames,
-                });
+                // await fetchAllQuestions({
+                //     setLoading,
+                //     setDefaultData,
+                //     fetchApi,
+                //     url,
+                //     path,
+                //     defaultData,
+                //     actBody,
+                //     moduleNames,
+                // });
 
                 setEditingStates(prev => ({ ...prev, [questionId]: false }));
                 setOpenModal({ success: true, message: response?.message, fail: false });
