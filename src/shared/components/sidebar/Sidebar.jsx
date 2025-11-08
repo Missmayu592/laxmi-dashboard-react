@@ -54,7 +54,7 @@ export const handleNewChat = async ({
 };
 
 
-export const fetchHistory = async (fetchApi, url, allPaths, path, tabId, setHistory) => {
+export const fetchHistory = async (fetchApi, url, tabId, setHistory) => {
     const token = sessionStorage.getItem('token');
     const emp = sessionStorage.getItem("userId");
     const username = sessionStorage.getItem("userName")
@@ -97,8 +97,8 @@ const Sidebar = () => {
     const tabId = parseInt(sessionStorage.getItem('tabId'));
 
 
-    const [history, setHistory] = useState({})
-    const { fetchLeftHistory, setCurrentTab, currentTab, setAnalyzePrompt, answers, setAnswers, setFetchLeftHistory } = useContext(contextData);
+    // const [history, setHistory] = useState({})
+    const { fetchLeftHistory, setCurrentTab, currentTab, setAnalyzePrompt, answers, setAnswers, setFetchLeftHistory ,history,setHistory} = useContext(contextData);
     const location = useLocation();
     const path = location?.pathname;
     // setCurrentTab(currentTab)
@@ -125,8 +125,11 @@ const Sidebar = () => {
     const decryptedRole = decryptData(role?.ciphertext, role?.iv)
 
     useEffect(() => {
-        fetchHistory(fetchApi, url, allPaths, path, tabId, setHistory);
+        fetchHistory(fetchApi, url, tabId, setHistory);
     }, [fetchLeftHistory]);
+
+
+ 
 
     const types = Object.keys(history) || [];
     const past = {
@@ -147,6 +150,7 @@ const Sidebar = () => {
     };
 
     const HistoryTab = ({ historyName }) => {
+        console.log("History->",history[historyName])
 
         return (
             <div className={' '} >
@@ -239,161 +243,7 @@ const Sidebar = () => {
 
             </div>
 
-
-            {/* <div className={Styles.sidebarWrapper}>
-                <div className={Styles.wrapperTab}>
-                    <div
-                        onClick={() => toggleSection('loanPerformance')}
-                        // className={Styles.sidebarItem}
-                        data-testid='Loan_Performance'
-                        className={`${Styles.sidebarItem} ${(isActive(paths.loanPerformance.module) || path?.includes('loan-performance')) ? Styles.activeSidebarItem : ''}`}
-                    >
-                        <img className={Styles.logoImage} src={(isActive(paths.loanPerformance.module) || path?.includes('loan-performance')) ? loanPerfActive : loanPerfNormal} alt="logo" />
-                        Loan Performance
-                        <Show when={isOpen.loanPerformance}>
-                            <IoIosArrowUp size={15} />
-                        </Show>
-                        <Show when={!isOpen.loanPerformance}>
-                            <IoIosArrowDown size={15} />
-                        </Show>
-                    </div>
-                    <div
-                        style={{ display: isOpen.loanPerformance ? 'block' : 'none' }}
-                        className={Styles.subOptions}
-                    >
-                        <span
-                            onClick={() => { switchModule('loan-performance'); setCurrentTab(1); }}
-                            className={`${Styles.options} ${isActive(paths.loanPerformance.module) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T1-1'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.loanPerformance.module) ? trymeActive : trymeNormal} alt="logo" />
-                            Try Me!
-                        </span>
-                        <span
-                            onClick={() => handleAnalyzeNavigate('/loan-performance')}
-                            className={`${Styles.options} ${isActive(paths.loanPerformance.analyze) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T1-2'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.loanPerformance.analyze) ? analyzeActive : analyzeNormal} alt="logo" />
-                            Analyze
-                        </span>
-                        <span
-                            onClick={() => handleQueries('/loan-performance')}
-                            className={`${Styles.options} ${isActive(paths.loanPerformance.queries) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T1-3'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.loanPerformance.queries) ? queriesActive : queriesNormal} alt="logo" />
-                            Queries
-                        </span>
-                    </div>
-                </div>
-                <div className={Styles.wrapperTab}>
-                    <div
-                        onClick={() => { toggleSection('customerService') }}
-                        data-testid='Customer_Service'
-                        className={`${Styles.sidebarItem} ${(isActive(paths.customerService.module) || path?.includes('customer-service')) ? Styles.activeSidebarItem : ''}`}
-                    >
-                        <img className={Styles.logoImage} src={(isActive(paths.customerService.module) || path?.includes('customer-service')) ? customerServiceActive : customerServiceNormal} alt="logo" />
-                        Customer Service
-                        <Show when={isOpen.customerService}>
-                            <IoIosArrowUp size={15} />
-                        </Show>
-                        <Show when={!isOpen.customerService}>
-                            <IoIosArrowDown size={15} />
-                        </Show>
-                    </div>
-                    <div
-                        style={{ display: isOpen.customerService ? 'block' : 'none' }}
-                        className={Styles.subOptions}
-                    >
-                        <span
-                            onClick={() => { switchModule('customer-service'); setCurrentTab(2); }}
-                            className={`${Styles.options} ${isActive(paths.customerService.module) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T2-1'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.customerService.module) ? trymeActive : trymeNormal} alt="logo" />
-                            Try Me!
-                        </span>
-                        <span
-                            onClick={() => handleAnalyzeNavigate('/customer-service')}
-                            className={`${Styles.options} ${isActive(paths.customerService.analyze) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T2-2'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.customerService.analyze) ? analyzeActive : analyzeNormal} alt="logo" />
-                            Analyze
-                        </span>
-                        <span
-                            onClick={() => handleQueries('/customer-service')}
-                            className={`${Styles.options} ${isActive(paths.customerService.queries) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T2-3'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.customerService.queries) ? queriesActive : queriesNormal} alt="logo" />
-                            Queries
-                        </span>
-                    </div>
-                </div>
-                <div className={Styles.wrapperTab}>
-                    <div
-                        onClick={() => toggleSection('bankRecol')}
-                        data-testid='Bank_Reconciliation'
-                        className={`${Styles.sidebarItem} ${(isActive(paths.bankRecol.module) || path?.includes('bank-reconciliation')) ? Styles.activeSidebarItem : ''}`}
-                    >
-                        <img className={Styles.logoImage} src={(isActive(paths.bankRecol.module) || path?.includes('bank-reconciliation')) ? bankRecolActive : bankRecolNormal} alt="logo" />
-                        Bank Reconciliation
-                        <Show when={isOpen.bankRecol}>
-                            <IoIosArrowUp size={15} />
-                        </Show>
-                        <Show when={!isOpen.bankRecol}>
-                            <IoIosArrowDown size={15} />
-                        </Show>
-                    </div>
-                    <div
-                        style={{ display: isOpen.bankRecol ? 'block' : 'none' }}
-                        className={Styles.subOptions}
-                    >
-                        <span
-                            onClick={() => { switchModule('bank-reconciliation'); setCurrentTab(3); }}
-                            className={`${Styles.options} ${isActive(paths.bankRecol.module) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T3-1'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.bankRecol.module) ? trymeActive : trymeNormal} alt="logo" />
-                            Try Me!
-                        </span>
-                        <span
-                            onClick={() => handleAnalyzeNavigate('/bank-reconciliation')}
-                            className={`${Styles.options} ${isActive(paths.bankRecol.analyze) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T3-2'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.bankRecol.analyze) ? analyzeActive : analyzeNormal} alt="logo" />
-                            Analyze
-                        </span>
-                        <span
-                            onClick={() => handleQueries('/bank-reconciliation')}
-                            className={`${Styles.options} ${isActive(paths.bankRecol.queries) ? Styles.activeOption : ''}`}
-                            data-testid='Loan_Performance_T3-3'
-                        >
-                            <img className={Styles.logoImage} src={isActive(paths.bankRecol.queries) ? queriesActive : queriesNormal} alt="logo" />
-                            Queries
-                        </span>
-                    </div>
-                </div>
-                <Show when={decryptedRole === "admin"} >
-                    <div className={Styles.wrapperTab}>
-                        <div
-                            onClick={() => navigate('/main/admin/users')}
-                            className={`${Styles.sidebarItem} ${(path?.includes('admin')) ? Styles.activeSidebarItem : ''}`}
-                        >
-                            <img className={Styles.logoImage} src={(path?.includes('admin')) ? adminIcon : adminIcon} alt="logo" />
-                            <p className={Styles['module-name']}>
-                                History
-                            </p>
-                            <span style={{ visibility: "hidden" }}>
-                                <IoIosArrowDown size={15} />
-                            </span>
-                        </div>
-                    </div>
-                </Show>
-            </div> */}
+ 
             <div className={Styles['sidebar-history-main']}>
                 {Object.keys(history).map((historyName) => (
                     <HistoryTab key={historyName} historyName={historyName} />

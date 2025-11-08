@@ -43,6 +43,7 @@ import { IoArrowDown, IoArrowUp } from "react-icons/io5";
 import scroll from "../../../../assets/svgs/scrollup-down.svg";
 import moment from "moment";
 import Loader from "../../../../shared/components/loader/Loader";
+import { fetchHistory } from "../../../../shared/components/sidebar/Sidebar";
 
 export const useClickOutsideHandler = (
   inputContainerRef,
@@ -389,6 +390,8 @@ export const fetchQueryResponse = async ({
   NewChatId,
   setNewChatId,
   tabId,
+  history,
+  setHistory
 }) => {
   const chatIdKey = `chat_id_${tabId}`;
   const sessionIdKey = `session_id_${tabId}`;
@@ -411,7 +414,7 @@ export const fetchQueryResponse = async ({
 
   setPromptText("");
   setLoading(true);
-
+debugger
 
   try {
     const response = await fetchApi(
@@ -441,6 +444,10 @@ export const fetchQueryResponse = async ({
           chat_history_id: chat_history_id,
         };
 
+
+       
+    
+
         if (!prevData[key]) prevData[key] = [];
         const lastIndex = prevData[key].length - 1;
 
@@ -457,7 +464,7 @@ export const fetchQueryResponse = async ({
       setLoaderState(false);
       return;
     }
-
+ fetchHistory(fetchApi, url, tabId, setHistory);
     const responseQuestion = raw.question ?? raw.Question ?? bodyToSend.question;
     const new_chat_id = raw.new_chat_id ?? raw.newChatId ?? null;
     const chat_history_id = raw.chat_history_id ?? raw.ChatHistory_id ?? null;
@@ -639,6 +646,7 @@ export const fetchQueryResponse = async ({
       };
     });
 
+   
     if (new_chat_id && !storedSessionId) {
       sessionStorage.setItem(sessionIdKey, new_chat_id);
       setSessionId(new_chat_id);
@@ -703,7 +711,10 @@ export const handleRefresh = () => {
 
 const PromptTab = () => {
   const {
+    fetchLeftHistory,
+    
     setAnalyzedata,
+    analyzeData,
     answers,
     setAnswers,
     setFetchLeftHistory,
@@ -711,7 +722,9 @@ const PromptTab = () => {
     favouriteStars,
     setfavoriteList,
     favoriteList,
-    setCurrentTab
+    setCurrentTab,
+    history,
+    setHistory
   } = useContext(contextData);
   const [isLoading, setIsLoading] = useState(false);
   const [expandedInsights, setExpandedInsights] = useState({});
@@ -819,7 +832,7 @@ const PromptTab = () => {
     "Processing the customer service information for visualization...",
     "Visualizations are being generated and will be displayed soon...",
   ];
-
+ console.log('anaylze data->',analyzeData)
   const LoaderMsg3 = [
     "Your request is being received and queued for analysis...",
     "We're analyzing the bank reconciliation data to extract insights...",
@@ -1097,6 +1110,8 @@ const PromptTab = () => {
         NewChatId,
         setNewChatId,
         tabId,
+        history,
+        setHistory
       });
     }
   }, [hitQuestion.clicked]);
@@ -1207,6 +1222,7 @@ const PromptTab = () => {
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
+          console.log("item->",item)
 
           return (
             <div

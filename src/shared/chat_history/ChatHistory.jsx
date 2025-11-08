@@ -202,7 +202,7 @@ const ChatHistory = () => {
                                                 style={{ cursor: "pointer" }}
                                             >
                                                 <span><RiSparkling2Line size={16} />&nbsp;</span>
-                                                <span style={{ fontWeight: "600" }}> {item?.visualization_data?.insight_title || 'Insights'}  </span>
+                                                {/* <span style={{ fontWeight: "600" }}> {item?.visualization_data?.insight_title || 'Insights'}  </span> */}
                                                 {/* <span style={{ marginLeft: "8px", marginTop: "5px" }}>
                                                 {!showInsights ? (
                                                     <img title="Expand" style={{ width: "13px" }} src={expand_open} alt="" />
@@ -220,7 +220,7 @@ const ChatHistory = () => {
                                                         <li key={index}>{insight}</li>
                                                     ))}
                                             </ul> */}
-                                            <p>{item?.visualization_data?.insights}</p>
+                                            <p>{item?.response}</p>
 
 
                                             {/* Expandable insights with smooth transition */}
@@ -234,7 +234,7 @@ const ChatHistory = () => {
                                                         <li key={index}>{insight}</li>
                                                     ))}
                                                 </ul> */}
-                                                <p>{item?.visualization_data?.expandable_insights}</p>
+                                                {/* <p>{item?.visualization_data?.expandable_insights}</p> */}
 
                                             </div>
                                             {/* <div style={{ marginLeft: "-20px", marginBottom: "8px" }}>
@@ -244,7 +244,7 @@ const ChatHistory = () => {
                                                     <span className={Styles['read_more']} onClick={() => setShowInsights(!showInsights)}>Read less...</span>
                                                 )}
                                             </div> */}
-                                            <div style={{ marginLeft: "-20px", marginBottom: "8px" }}>
+                                            {/* <div style={{ marginLeft: "-20px", marginBottom: "8px" }}>
                                                 {expandedInsights[i] ? (
                                                     <span
                                                         className={Styles['read_more']}
@@ -260,7 +260,7 @@ const ChatHistory = () => {
                                                         Read More...
                                                     </span>
                                                 )}
-                                            </div>
+                                            </div> */}
                                         </>
                                     )}
                                 </div>

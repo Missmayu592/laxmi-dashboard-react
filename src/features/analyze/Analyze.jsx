@@ -30,14 +30,15 @@ const Analyze = () => {
   const navigate = useNavigate();
   const currentPath = useLocation()?.pathname;
   const currentTab = Number(sessionStorage.getItem("tabId"));
+  const tabId = sessionStorage.getItem('tabId')
   const allPaths = {
-    "/main/loan-performance/Analyze/": 1,
+    "/main/loan-performance/Analyze/": tabId,
     // "/main/customer-service/Analyze/": 2,
     // "/main/bank-reconciliation/Analyze/": 3,
   };
   const analyzeTabData =
-    analyzeData[`analyzeTab${allPaths[currentPath]}`] || [];
-  console.log({ analyzeTabData });
+    analyzeData[`analyzeTab${tabId}`] || [];
+  console.log("anylyxe--->",{ analyzeTabData });
 
   useEffect(() => {
     const element = document.getElementById("lastResponse");
