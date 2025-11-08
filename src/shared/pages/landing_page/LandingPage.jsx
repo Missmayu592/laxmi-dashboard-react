@@ -123,7 +123,7 @@ const LandingPage = () => {
             const body = {
                 "dataset_id": dataset_id
             }
-            const response = await fetchApi("Post", url.logs.deleteDataSet, false, body)
+            const response = await fetchApi("DELETE", url.logs.deleteDataSet, false, body)
 
             if (response.success) {
                 console.log("response")
