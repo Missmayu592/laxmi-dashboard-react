@@ -25,7 +25,7 @@ export const currentBackPath = () => {
 };
 
 const Analyze = () => {
-  
+
   const { analyzeData } = useContext(contextData);
   const navigate = useNavigate();
   const currentPath = useLocation()?.pathname;
@@ -38,7 +38,7 @@ const Analyze = () => {
   };
   const analyzeTabData =
     analyzeData[`analyzeTab${tabId}`] || [];
-  console.log("anylyxe--->",{ analyzeTabData });
+  console.log("anylyxe--->", { analyzeTabData });
 
   useEffect(() => {
     const element = document.getElementById("lastResponse");
@@ -102,12 +102,12 @@ const Analyze = () => {
                       <div className={Styles.responseMessage}>
                         <div className={Styles.output}>
                           {Array.isArray(data.responseJson) ? (
-  <pre>{JSON.stringify(data.responseJson, null, 2)}</pre>
-) : typeof data.responseJson === "object" ? (
-  <pre>{JSON.stringify(data.responseJson, null, 2)}</pre>
-) : (
-  data.responseJson || "No response available."
-)}
+                            <pre>{JSON.stringify(data.responseJson, null, 2)}</pre>
+                          ) : typeof data.responseJson === "object" ? (
+                            <pre>{JSON.stringify(data.responseJson, null, 2)}</pre>
+                          ) : (
+                            data.responseJson || "No response available."
+                          )}
 
                         </div>
                       </div>
@@ -138,7 +138,9 @@ const Analyze = () => {
                         <span style={{ fontWeight: "500", marginLeft: "5px" }}>
                           Visualization:
                         </span>{" "}
-                        {`${data.visualization}`}
+                        {data.visualization_type !== null && data.visualization_type !== "Descriptive" && (
+                          <span>true</span>
+                        )}
                       </div>
                     </div>
                   </div>

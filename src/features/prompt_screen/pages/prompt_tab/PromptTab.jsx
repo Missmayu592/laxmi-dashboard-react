@@ -414,7 +414,7 @@ export const fetchQueryResponse = async ({
 
   setPromptText("");
   setLoading(true);
-debugger
+
 
   try {
     const response = await fetchApi(
@@ -469,7 +469,7 @@ debugger
     const new_chat_id = raw.new_chat_id ?? raw.newChatId ?? null;
     const chat_history_id = raw.chat_history_id ?? raw.ChatHistory_id ?? null;
     const returned_query = raw.returned_query ?? raw.sql_query ?? raw.returnedQuery ?? "";
-    const query_status = raw.query_status ?? raw.queryStatus ?? null;
+    const query_status = raw.success ?? raw.queryStatus ?? null;
 
     const visualization = raw.visualization ?? null;
     const visualization_status = raw.visualization_status ?? null;
@@ -638,9 +638,10 @@ debugger
             queryText: returned_query,
             question: responseQuestion,
             responseText: mainResponse,
-            query_status: query_status,
-            visualization: visualization_status,
+            query_status: Success,
+            visualization_type: finalVizType,
             chat_history_id: chat_history_id,
+            
           },
         ],
       };
