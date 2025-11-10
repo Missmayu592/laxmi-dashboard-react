@@ -8,7 +8,7 @@ const MainContext = ({ children }) => {
         name: "data1",
         size: "size1",
     }
-   
+
     const [currentTab, setCurrentTab] = useState(1)
     const [isLoggedOut, setIsLoggedOut] = useState(false);
     const [analyzePrompt, setAnalyzePrompt] = useState(false);
@@ -24,7 +24,7 @@ const MainContext = ({ children }) => {
         answerTab2: [],
         answerTab3: []
     })
-
+    const [history, setHistory] = useState({})
     const [loaderState, setLoaderState] = useState(false)
 
     const [filter, setFilter] = useState({
@@ -41,9 +41,9 @@ const MainContext = ({ children }) => {
     })
     const [favoriteList, setfavoriteList] = useState([])
 
-    
+
     return (
-        <contextData.Provider value={{ loaderState, setLoaderState, dataToSend, setCurrentTab, currentTab, setAnalyzePrompt, analyzePrompt, setAnalyzedata, analyzeData, setAnswers, answers, setIsLoggedOut, isLoggedOut, filter, setFilter, fetchLeftHistory, setFetchLeftHistory, setFavouriteStars, favouriteStars, setfavoriteList, favoriteList }}>
+        <contextData.Provider value={{ loaderState, setLoaderState, dataToSend, setCurrentTab, currentTab, setAnalyzePrompt, analyzePrompt, setAnalyzedata, analyzeData, setAnswers, answers, setIsLoggedOut, isLoggedOut, filter, setFilter, fetchLeftHistory, setFetchLeftHistory, setFavouriteStars, favouriteStars, setfavoriteList, favoriteList, history, setHistory }}>
             {children}
         </contextData.Provider>
     )

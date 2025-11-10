@@ -161,6 +161,8 @@ export const handleLogout = async ({
   }
 };
 
+
+ 
 const FeatureBar = () => {
   const { loaderState } = useContext(contextData);
   // console.log("loaderState", loaderState)
@@ -178,6 +180,36 @@ const FeatureBar = () => {
   });
 
   const menuRef = useRef(null);
+
+  const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
+const [selectedModel, setSelectedModel] = useState("gpt-4o");
+const modelOptions = ["gpt-4o", "gpt-5-min"];
+const modelDropdownRef = useRef(null);
+
+useEffect(() => {
+  const handleOutsideModelClick = (e) => {
+    if (modelDropdownRef.current && !modelDropdownRef.current.contains(e.target)) {
+      setIsModelDropdownOpen(false);
+    }
+  };
+  document.addEventListener("mousedown", handleOutsideModelClick);
+  return () => {
+    document.removeEventListener("mousedown", handleOutsideModelClick);
+  };
+}, []);
+
+// --- Add with other handler functions (inside the component) ---
+const toggleModelDropdown = () => {
+  setIsModelDropdownOpen(!isModelDropdownOpen);
+};
+
+const handleModelSelect = (model) => {
+  setSelectedModel(model);
+  setIsModelDropdownOpen(false);
+  // You can add any logic here to update context or make an API call
+  console.log("Selected model:", model);
+};
+
 
   useEffect(() => {
     const listener = (e) => handleOutsideClick(e, menuRef, setToggleDataSet);
@@ -412,6 +444,29 @@ const FeatureBar = () => {
             </span>
           )}
         </button>
+
+
+            <div className={Styles["model-dropdown-container"]} ref={modelDropdownRef}>
+  <button onClick={toggleModelDropdown} className={Styles["model-dropdown-button"]}>
+    <span>{selectedModel}</span>
+    <span className={`${Styles["model-dropdown-arrow"]} ${isModelDropdownOpen ? Styles["open"] : ""}`}>
+      ▼
+    </span>
+  </button>
+  {isModelDropdownOpen && (
+    <ul className={Styles["model-dropdown-list"]}>
+      {modelOptions.map((model) => (
+        <li
+          key={model}
+          className={Styles["model-dropdown-item"]}
+          onClick={() => handleModelSelect(model)}
+        >
+          {model}
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
 
           {/* <button data-testid="handleUser" className={`${isActive(paths.admin.archive) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
           onClick={() => navigate('/main/admin/users')}>

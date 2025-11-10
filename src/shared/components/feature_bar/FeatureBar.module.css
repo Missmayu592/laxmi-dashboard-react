@@ -1,6 +1,6 @@
 .main-container {
     z-index: 1;
-    width: 5vw;
+    width: 6vw;
     padding: 0px 5px;
     border-radius: 13px;
     margin: 5px 5px 5px 0px;
@@ -209,3 +209,97 @@
     visibility: visible;
     opacity: 1;
 }
+
+/* --- Model Dropdown Styles --- */
+
+/* Container for the model dropdown */
+.model-dropdown-container {
+  position: relative;
+  margin: 12px 8px;
+  width: calc(100% - 4px); /* Increased width slightly */
+}
+
+/* The main button showing the selected model */
+.model-dropdown-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 85%;
+  padding: 9px 0px 12px 0px ; /* Decreased padding to reduce height */
+  font-size: 14px; /* Decreased font size */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #202124;
+  background-color: #ffffff;
+  border: 1px solid #c0c0c0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.2; /* Ensure single line */
+  white-space: nowrap; /* Ensure text stays on one line */
+}
+
+/* The dropdown arrow */
+.model-dropdown-arrow {
+  font-size: 9px; /* Slightly decreased arrow size */
+  color: #333;
+  transition: transform 0.2s ease;
+  margin-left: 8px; /* Added some space between text and arrow */
+}
+
+/* Rotates the arrow when the dropdown is open */
+.model-dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* The list of options */
+.model-dropdown-list {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  width: 85%;
+  background-color: #ffffff;
+  border: 1px solid #c0c0c0;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  z-index: 100;
+  overflow: hidden;
+}
+
+/* Base style for each item in the list */
+.model-dropdown-item {
+  padding: 8px 5px; /* Decreased padding to reduce item height */
+  font-size: 14px; /* Decreased font size */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+  line-height: 1.2; /* Ensure single line */
+  white-space: nowrap; /* Ensure text stays on one line */
+}
+
+/* --- Styles to match your image exactly --- */
+
+/* First item ("04-Mini") */
+.model-dropdown-item:nth-child(1) {
+  background-color: #808080;
+  color: white;
+}
+
+/* Second item ("GPT-4o") */
+.model-dropdown-item:nth-child(2) {
+  background-color: white;
+  color: #005a9e;
+  font-weight: 500;
+}
+
+/* Hover effect for the first item */
+.model-dropdown-item:nth-child(1):hover {
+  background-color: #707070;
+}
+
+/* Hover effect for the second item */
+.model-dropdown-item:nth-child(2):hover {
+  background-color: #f0f0f0;
+}
+ 
