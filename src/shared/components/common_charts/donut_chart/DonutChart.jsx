@@ -105,17 +105,20 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
             show: legends ?? false,
             position: 'bottom',
         },
-        title: {
-            text: showLabels ? XYlabelKeys?.[0] ?? "" : "",
-            align: 'top',
-            margin: 10,
-            offsetY: 0,
-            style: {
-                fontSize: '16px',
-                fontWeight: 600,
-                color: theme === "dark" ? "#ECECEC" : "#000",
-            },
-        },
+    title: {
+  text: chartName, // This displays "gpt-5-mini"
+  align: 'left',
+  
+  // This is the equivalent of 'left: 15px'
+  offsetX: 15, 
+
+  style: {
+    // These styles were already correct
+    fontSize: '14px',
+    fontWeight: '500',
+    color: '#333'
+  }
+},
     });
 
     // const handleDownload = () => {
@@ -124,7 +127,10 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
 
 
     return (
+
+
         <div
+
             data-testid="chart-testid"
             className={reduceMinHeight ? 'chart-min-height-wrapper' : ''}
             style={{
@@ -136,6 +142,7 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
+            
             <div style={{
                 display: download ? "flex" : "none",
                 alignItems: "center",
@@ -143,11 +150,15 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
                 cursor: "pointer",
                 padding: "5px",
                 opacity: isHovered ? 1 : 0,
-                transition: "opacity 0.3s ease"
+                transition: "opacity 0.3s ease",
+                position: 'absolute', // Added
+                top: '5px',          // Added
+                right: '10px',         // Added
+                zIndex: 10           // Added
             }}>
                 {/* <span title='Download Excel' onClick={handleDownload} >
-                    <MdOutlineFileDownload size={20} />
-                </span> */}
+      <MdOutlineFileDownload size={20} />
+    </span> */}
             </div>
 
             <div ref={chartRef}>

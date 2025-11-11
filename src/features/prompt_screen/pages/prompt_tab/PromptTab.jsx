@@ -473,7 +473,7 @@ export const fetchQueryResponse = async ({
 
     const visualization = raw.visualization ?? null;
     const visualization_status = raw.visualization_status ?? null;
-
+    const modle = raw.modle?? null;
     let responseText = raw.response || raw.responseText || raw.response_text || "";
 
     const mainResponse = typeof responseText === 'string' ? responseText :
@@ -610,6 +610,7 @@ export const fetchQueryResponse = async ({
         data: normalizedData,
         chat_history_id: chat_history_id,
         visualization_status: visualization_status,
+        modle:modle,
         message: mainResponse,
         multiLine: multiLine,
         response: response.response
@@ -1343,7 +1344,7 @@ const PromptTab = () => {
                     columnWidth={"40%"}
                     bgWhite={true}
                     chartData={Array.isArray(item?.data) ? item.data : []}
-                    chartName={item?.chart_description}
+                    chartName= {item?.modle}
                     dataLabels={true}
                     legends={true}
                     showLabels={true}
@@ -1379,7 +1380,7 @@ const PromptTab = () => {
                     columnWidth={"40%"}
                     bgWhite={true}
                     chartData={Array.isArray(item?.data) ? item.data : []}
-                    chartName={item?.chart_description}
+                    chartName={item?.modle}
                     dataLabels={true}
                     legends={true}
                     showLabels={true}
@@ -1416,7 +1417,7 @@ const PromptTab = () => {
                     chartWidth={700}
                     bgWhite={true}
                     chartData={Array.isArray(item?.data) ? item.data : []}
-                    chartName={item?.chart_description}
+                    chartName={item?.modle}
                     dataLabels={false}
                     legends={true}
                     showLabels={true}
@@ -1451,7 +1452,7 @@ const PromptTab = () => {
                     chartQuestion={item?.question}
                     chartData={Array.isArray(item?.data) ? item.data : []}
                     bgWhite={true}
-                    chartName={item?.chart_description}
+                    chartName={item?.modle}
                     dataLabels={true}
                     legends={true}
                     showLabels={true}
@@ -1488,7 +1489,7 @@ const PromptTab = () => {
                     chartWidth={700}
                     columnWidth={"40%"}
                     bgWhite={true}
-                    chartName={item?.chart_description}
+                    chartName={item?.modle}
                     chartData={ Array.isArray(item?.data) ? item.data : []}
                     content={item?.chart_description}
                     autoStart={lastAnswer}
@@ -1531,7 +1532,7 @@ const PromptTab = () => {
                     chartData={Array.isArray(item?.data) ? item.data : []}
                     content={item?.chart_description}
                     autoStart={lastAnswer}
-                    chartName={item?.chart_description}
+                    chartName={item?.modle}
                     dataLabels={false}
                     legends={true}
                     showLabels={true}
@@ -1564,7 +1565,7 @@ const PromptTab = () => {
                 >
                   <DonutChart
                     chartQuestion={item?.question}
-                    chartName={item?.chart_description}
+                    chartName={item?.modle}
                     chartHeight={300}
                     chartWidth={550}
                     bgWhite={true}
@@ -1599,7 +1600,7 @@ const PromptTab = () => {
                 )} */}
                 <TableChart
                   chartQuestion={item?.question}
-                  chartName={item?.chart_description}
+                  chartName={item?.modle}
                   chartData={Array.isArray(item?.data) ? item.data : []}
                   chartDescription={item?.chart_description}
                   dataDescription={item?.data_description}

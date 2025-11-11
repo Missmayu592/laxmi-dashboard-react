@@ -133,6 +133,21 @@ const MultiLine = ({
       position: 'top',
       horizontalAlign: 'center',
     },
+
+    title: {
+  text: chartName, // This displays "gpt-5-mini"
+  align: 'left',
+  
+  // This is the equivalent of 'left: 15px'
+  offsetX: 15, 
+
+  style: {
+    // These styles were already correct
+    fontSize: '14px',
+    fontWeight: '500',
+    color: '#333'
+  }
+},
  
     xaxis: {
       type: 'category',
@@ -190,24 +205,27 @@ const MultiLine = ({
         maxWidth: 'fit-content',
       }}
     >
-      <div
-        style={{
-          display: download ? "flex" : "none",
-          alignItems: "center",
-          justifyContent: "end",
-          cursor: "pointer",
-          padding: "5px",
-          opacity: isHovered ? 1 : 0,
-          transition: "opacity 0.3s ease",
-        }}
-      >
-        <span
-          title="Download Excel"
-          onClick={() => downloadChart(chartRef, chartQuestion, chartName)}
-        >
-          <MdOutlineFileDownload size={20} />
-        </span>
-      </div>
+     
+  {/* 3. Position the download div in the top-right corner */}
+  <div
+    style={{
+      display: download ? "flex" : "none",
+      alignItems: "center",
+      justifyContent: "end",
+      cursor: "pointer",
+      padding: "5px",
+      opacity: isHovered ? 1 : 0,
+      transition: "opacity 0.3s ease",
+      position: 'absolute', // <-- Add this
+      top: '5px',          // <-- Add this
+      right: '10px',         // <-- Add this
+      zIndex: 10           // <-- Add this
+    }}
+  >
+    {/* <span title="Download Excel" onClick={handleDownload}>
+      <MdOutlineFileDownload size={20} />
+    </span> */}
+  </div>
  
       <div ref={chartRef}>
         <ReactApexChart

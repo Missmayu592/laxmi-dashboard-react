@@ -137,6 +137,7 @@ const BarChart = ({
   //     },
   //   },
   // });
+ 
 
 const [chartState] = useState({
   series: seriesData, // ✅ Directly use data
@@ -166,7 +167,9 @@ const [chartState] = useState({
             headerValue: "Value",
           },
           svg: { filename: "bar-chart-snapshot" },
-          png: { filename: "bar-chart" },
+          png: { filename:  "bar-chart" },
+
+
         },
       },
       zoom: {
@@ -192,9 +195,27 @@ const [chartState] = useState({
               ? "40%"
               : "30%",
         endingShape: "rounded",
-        borderRadius: 3,
+        borderRadius: 3,       
       },
     },
+
+
+    title: {
+  text: chartName, // This displays "gpt-5-mini"
+  align: 'left',
+  
+  // This is the equivalent of 'left: 15px'
+  offsetX: 15, 
+
+  style: {
+    // These styles were already correct
+    fontSize: '14px',
+    fontWeight: '500',
+    color: '#333'
+  }
+},
+    
+ 
 
     xaxis: {
       categories: labelsToShow || [],
@@ -280,24 +301,27 @@ const [chartState] = useState({
         position: "relative",
       }}
     >
-      <div
-        style={{
-          display: download ? "flex" : "none",
-          alignItems: "center",
-          justifyContent: "end",
-          cursor: "pointer",
-          // position: "absolute",
-          // right: "0px",
-          // top: "-12px",
-          padding: "5px",
-          opacity: isHovered ? 1 : 0,
-          transition: "opacity 0.3s ease",
-        }}
-      >
-        {/* <span title="Download Excel" onClick={handleDownload}>
-          <MdOutlineFileDownload size={20} />
-        </span> */}
-      </div>
+    
+  {/* 3. Position the download div in the top-right corner */}
+  <div
+    style={{
+      display: download ? "flex" : "none",
+      alignItems: "center",
+      justifyContent: "end",
+      cursor: "pointer",
+      padding: "5px",
+      opacity: isHovered ? 1 : 0,
+      transition: "opacity 0.3s ease",
+      position: 'absolute', // <-- Add this
+      top: '5px',          // <-- Add this
+      right: '10px',         // <-- Add this
+      zIndex: 10           // <-- Add this
+    }}
+  >
+    {/* <span title="Download Excel" onClick={handleDownload}>
+      <MdOutlineFileDownload size={20} />
+    </span> */}
+  </div>
 
       <div>
         <ReactApexChart
@@ -305,9 +329,11 @@ const [chartState] = useState({
           series={chartState.series}
           type="bar"
           width={chartWidth || 700}
-          height={chartHeight || 250}
+          height={chartHeight || 265}
         />
+        
       </div>
+
     </div>
   );
 };

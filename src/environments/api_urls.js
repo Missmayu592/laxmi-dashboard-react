@@ -43,7 +43,10 @@ const url = {
     },
     download: {
         downloadChart: `${baseUrl}/get_excel_blob_gpt/`
-    }
+    },
+    model: {
+        select: `${baseUrl}/select_model/`
+    }
 }
 
 export { url };
