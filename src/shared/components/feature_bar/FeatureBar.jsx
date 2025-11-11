@@ -162,7 +162,7 @@ export const handleLogout = async ({
 };
 
 
- 
+
 const FeatureBar = () => {
   const { loaderState } = useContext(contextData);
   // console.log("loaderState", loaderState)
@@ -182,38 +182,38 @@ const FeatureBar = () => {
   const menuRef = useRef(null);
 
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
-const [selectedModel, setSelectedModel] = useState("gpt-5-mini");
-const modelOptions = ["gpt-4o", "gpt-5-mini"];
-const modelDropdownRef = useRef(null);
+  const [selectedModel, setSelectedModel] = useState("gpt-5-mini");
+  const modelOptions = ["gpt-4o", "gpt-5-mini"];
+  const modelDropdownRef = useRef(null);
 
-useEffect(() => {
-  const handleOutsideModelClick = (e) => {
-    if (modelDropdownRef.current && !modelDropdownRef.current.contains(e.target)) {
-      setIsModelDropdownOpen(false);
-    }
+  useEffect(() => {
+    const handleOutsideModelClick = (e) => {
+      if (modelDropdownRef.current && !modelDropdownRef.current.contains(e.target)) {
+        setIsModelDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideModelClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideModelClick);
+    };
+  }, []);
+
+  const toggleModelDropdown = () => {
+    setIsModelDropdownOpen(!isModelDropdownOpen);
   };
-  document.addEventListener("mousedown", handleOutsideModelClick);
-  return () => {
-    document.removeEventListener("mousedown", handleOutsideModelClick);
-  };
-}, []);
 
-const toggleModelDropdown = () => {
-  setIsModelDropdownOpen(!isModelDropdownOpen);
-};
+  const handleModelSelect = async (model) => {
+    setSelectedModel(model);
+    setIsModelDropdownOpen(false);
+    const username = sessionStorage.getItem("userName");
 
-const handleModelSelect = async (model) => {
-  setSelectedModel(model);
-  setIsModelDropdownOpen(false);
-   const username = sessionStorage.getItem("userName"); 
-    
     // 2. Define the request body
     const bodyData = {
       username: username,
       selected_model: model,
     };
 
-   try {
+    try {
       // 3. Call the API using the url object
       const response = await fetchApi(
         "POST",
@@ -246,7 +246,7 @@ const handleModelSelect = async (model) => {
   const [toggleDataSet, setToggleDataSet] = useState(false);
 
   const toggleSwitch = () => {
-    
+
     setToggleDataSet(!toggleDataSet);
     navigate("/landing-page");
   };
@@ -329,7 +329,7 @@ const handleModelSelect = async (model) => {
               </span>
             )}
         </button>
- 
+
 
         <button onClick={toggleSwitch} ref={menuRef}
           className={`
@@ -395,27 +395,27 @@ const handleModelSelect = async (model) => {
         </button>
 
 
-            <div className={Styles["model-dropdown-container"]} ref={modelDropdownRef}>
-  <button onClick={toggleModelDropdown} className={Styles["model-dropdown-button"]}>
-    <span>{selectedModel}</span>
-    <span className={`${Styles["model-dropdown-arrow"]} ${isModelDropdownOpen ? Styles["open"] : ""}`}>
-      ▼
-    </span>
-  </button>
-  {isModelDropdownOpen && (
-    <ul className={Styles["model-dropdown-list"]}>
-      {modelOptions.map((model) => (
-        <li
-          key={model}
-          className={Styles["model-dropdown-item"]}
-          onClick={() => handleModelSelect(model)}
-        >
-          {model}
-        </li>
-      ))}
-    </ul>
-  )}
-</div>
+        <div className={Styles["model-dropdown-container"]} ref={modelDropdownRef}>
+          <button onClick={toggleModelDropdown} className={Styles["model-dropdown-button"]}>
+            <span>{selectedModel}</span>
+            <span className={`${Styles["model-dropdown-arrow"]} ${isModelDropdownOpen ? Styles["open"] : ""}`}>
+              ▼
+            </span>
+          </button>
+          {isModelDropdownOpen && (
+            <ul className={Styles["model-dropdown-list"]}>
+              {modelOptions.map((model) => (
+                <li
+                  key={model}
+                  className={Styles["model-dropdown-item"]}
+                  onClick={() => handleModelSelect(model)}
+                >
+                  {model}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
       </div>
       {/* <img src={divider} alt="" /> */}
