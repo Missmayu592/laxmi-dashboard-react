@@ -182,8 +182,8 @@ const FeatureBar = () => {
   const menuRef = useRef(null);
 
   const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
-const [selectedModel, setSelectedModel] = useState("gpt-4o");
-const modelOptions = ["gpt-4o", "gpt-5-min"];
+const [selectedModel, setSelectedModel] = useState("gpt-5-mini");
+const modelOptions = ["gpt-4o", "gpt-5-mini"];
 const modelDropdownRef = useRef(null);
 
 useEffect(() => {
@@ -198,18 +198,39 @@ useEffect(() => {
   };
 }, []);
 
-// --- Add with other handler functions (inside the component) ---
 const toggleModelDropdown = () => {
   setIsModelDropdownOpen(!isModelDropdownOpen);
 };
 
-const handleModelSelect = (model) => {
+const handleModelSelect = async (model) => {
   setSelectedModel(model);
   setIsModelDropdownOpen(false);
-  // You can add any logic here to update context or make an API call
-  console.log("Selected model:", model);
-};
+   const username = sessionStorage.getItem("userName"); 
+    
+    // 2. Define the request body
+    const bodyData = {
+      username: username,
+      selected_model: model,
+    };
 
+   try {
+      // 3. Call the API using the url object
+      const response = await fetchApi(
+        "POST",
+        url.model.select, // Using the new path from your url file
+        false,
+        bodyData
+      );
+
+      // 4. Handle response
+      console.log("Model selection saved:", response);
+      // You can add a success notification here if you want
+
+    } catch (error) {
+      console.error("Failed to save model selection:", error);
+      // You can add an error notification here
+    }
+  };
 
   useEffect(() => {
     const listener = (e) => handleOutsideClick(e, menuRef, setToggleDataSet);
@@ -308,21 +329,7 @@ const handleModelSelect = (model) => {
               </span>
             )}
         </button>
-
-        {/* <button data-testid='chartClick' className={`${isActive(paths?.chart?.charts) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
-          onClick={() => handleCharts(navigate, true)}>
-          {
-            (isActive(paths?.chart?.charts)) ?
-              <img className={Styles["feature-image"]} src={active_chart} alt="" />
-              :
-              <img className={Styles["feature-image"]} src={charTab} alt="" />
-          }
-          <p className={Styles['hoverTab-name']}>Chart</p>
-
-          {(isActive(paths?.chart?.charts)) && <span className={Styles["acitvesidebar-span"]} >
-            <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
-          </span>}
-        </button> */}
+ 
 
         <button onClick={toggleSwitch} ref={menuRef}
           className={`
@@ -332,61 +339,6 @@ const handleModelSelect = (model) => {
           <img className={Styles["feature-image"]} src={dataSet} alt="" style={{ height: '24px' }} />
           <p className={Styles['hoverTab-name']}>Dataset</p>
 
-          {/* <Show when={toggleDataSet}>
-            <ul className={Styles["dataset-list-container"]}>
-
-
-              <li className={Styles["list-item"]}>
-                <button
-                  disabled={Boolean(loaderState)}
-                  title={loaderState ? "Wait while response is being generated" : ""}
-                  className={`${(isActive(paths.bankRecol.module) || tabId === 3) ? Styles.activeOption : ''}`}
-                  onClick={() => switchModule('bank-reconciliation', 3, navigate)}
-                >
-                  {
-                    (isActive(paths.bankRecol.module) || tabId === 3) ?
-                      <img src={bankTab_active} alt="" className={Styles['datasetTab']} />
-                      :
-                      <img src={bankTab} alt="" className={Styles['datasetTab']} />
-                  }
-
-                </button>
-              </li>
-              <li className={Styles["list-item"]}>
-                <button
-                  disabled={Boolean(loaderState)}
-                  title={loaderState ? "Wait while response is being generated" : ""}
-                  className={`${(isActive(paths.customerService.module) || path?.includes('customer-service') || tabId === 2) ? Styles.activeOption : ''}`}
-                  onClick={() => switchModule('customer-service', 2, navigate)}
-                >
-                  {
-                    (isActive(paths.customerService.module) || path?.includes('customer-service') || tabId === 2) ?
-                      <img src={customerTab_active} alt="" className={Styles['datasetTab']} />
-                      :
-                      <img src={customerTab} alt="" className={Styles['datasetTab']} />
-                  }
-
-                </button>
-              </li>
-              <li className={Styles["list-item"]}>
-                <button
-                  disabled={Boolean(loaderState)}
-                  title={loaderState ? "Wait while response is being generated" : ""}
-                  data-testid="LoanPerf"
-                  className={`${(isActive(paths.loanPerformance.module) || tabId === 1) ? Styles.activeOption : ''}`}
-                  onClick={() => switchModule('loan-performance', 1, navigate)}
-                >
-                  {
-                    (isActive(paths.loanPerformance.module) || tabId === 1) ?
-                      <img src={loanperfIcon_active} alt="" className={Styles['datasetTab']} />
-                      :
-                      <img src={loanperfIcon} alt="" className={Styles['datasetTab']} />
-                  }
-                </button>
-              </li>
-            </ul>
-
-          </Show> */}
         </button>
 
         <button data-testid="handleFavs" className={`${isActive(paths.loanPerformance.favorites) || isActive(paths.customerService.favorites) || isActive(paths.bankRecol.favorites) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
@@ -403,9 +355,6 @@ const handleModelSelect = (model) => {
             <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
           </span>}
         </button>
-
-      
-
 
         <button
           data-testid="handleAnalyze"
@@ -468,41 +417,6 @@ const handleModelSelect = (model) => {
   )}
 </div>
 
-          {/* <button data-testid="handleUser" className={`${isActive(paths.admin.archive) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
-          onClick={() => navigate('/main/admin/users')}>
-          {
-            isActive(paths.admin.archive) ?
-              <img className={Styles["feature-image"]} src={active_archive} alt="" />
-              :
-              <img className={Styles["feature-image"]} src={Archieve} alt="" />
-          }
-          <p className={Styles['hoverTab-name']}>Archive</p>
-
-          {isActive(paths.admin.archive) && <span>
-            <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
-          </span>}
-        </button> */}
-
-        {/* <button
-          data-testid="handleAnalyze"
-          onClick={() => handleActivityNavigate(setToggleDataSet, setAnalyzePrompt, navigate, tabId, paths)}
-          className={`${(isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) ? Styles["feature-container-active"] : Styles["feature-container"]}`}
-        >
-          {
-            (isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) ?
-              // <img className={Styles["feature-image"]} src={active_analyze} alt="" />
-              <FiActivity color='#651FFB' size={18} />
-              :
-              // <img className={Styles["feature-image"]} src={Analyze} alt="" />
-              <FiActivity color='#6a6969' size={18} />
-
-          }
-          <p className={Styles['hoverTab-name']}>Activity</p>
-
-          {(isActive(paths.loanPerformance.activity) || isActive(paths.customerService.activity) || isActive(paths.bankRecol.activity)) && <span>
-            <img src={activeTabline} alt="" className={Styles["acitvesidebar"]} />
-          </span>}
-        </button> */}
       </div>
       {/* <img src={divider} alt="" /> */}
       <div

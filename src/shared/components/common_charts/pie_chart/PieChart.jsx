@@ -41,10 +41,20 @@ const PieChart = ({ chartQuestion, chartName, chartData, chartWidth, chartHeight
             width: 0, // Removes the borders of the donut chart segments
         },
         labels: labelsToShow || [],
-        title: {
-            text: labelKey,
-            align: 'center',
-        },
+      title: {
+  text: chartName, // This displays "gpt-5-mini"
+  align: 'left',
+  
+  // This is the equivalent of 'left: 15px'
+  offsetX: 15, 
+
+  style: {
+    // These styles were already correct
+    fontSize: '14px',
+    fontWeight: '500',
+    color: '#333'
+  }
+},
         responsive: [
             {
                 breakpoint: 480,
@@ -82,23 +92,28 @@ const PieChart = ({ chartQuestion, chartName, chartData, chartWidth, chartHeight
                 position: 'relative',
             }}
         >
-            {/* Download Button */}
-            <div style={{
-                display: download ? "flex" : "none",
-                alignItems: "center",
-                justifyContent: "end",
-                cursor: "pointer",
-                // position: "absolute",
-                // top: 10,
-                // right: 10,
-                padding: "5px",
-                opacity: isHovered ? 1 : 0,
-                transition: "opacity 0.3s ease"
-            }}>
-                <span title='Download Excel' onClick={() => downloadChart(chartRef, chartQuestion, chartName)} >
-                    <MdOutlineFileDownload size={20} />
-                </span>
-            </div>
+    
+
+  {/* 3. Position the download div in the top-right corner */}
+  <div
+    style={{
+      display: download ? "flex" : "none",
+      alignItems: "center",
+      justifyContent: "end",
+      cursor: "pointer",
+      padding: "5px",
+      opacity: isHovered ? 1 : 0,
+      transition: "opacity 0.3s ease",
+      position: 'absolute', // <-- Add this
+      top: '5px',          // <-- Add this
+      right: '10px',         // <-- Add this
+      zIndex: 10           // <-- Add this
+    }}
+  >
+    {/* <span title="Download Excel" onClick={handleDownload}>
+      <MdOutlineFileDownload size={20} />
+    </span> */}
+  </div>
 
             <div ref={chartRef}>
                 <ReactApexChart
