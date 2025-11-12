@@ -26,7 +26,7 @@
     justify-content: space-around;
     align-items: center;
     /* background-color: rgba(0, 0, 0, 0.1); */
-    background-color: #FFFFFF;
+    background-color: lavender;
 }
 
 .logo {
@@ -206,7 +206,7 @@
         flex-direction: column;
         justify-content: space-around;
         align-items: center;
-        background-color: #FFFFFF;
+        background-color:lavender;
     }
 
     .login-VerticalLine {
@@ -734,10 +734,12 @@
 @media (min-width: 1200px) {
     .loginWrapper {
         background-size: cover;
+        
     }
 
     .formArea {
         width: 42vw;
+        background-color: lavender;
     }
 
     .login-message {

@@ -181,57 +181,32 @@ const FeatureBar = () => {
 
   const menuRef = useRef(null);
 
-  const [isModelDropdownOpen, setIsModelDropdownOpen] = useState(false);
-  const [selectedModel, setSelectedModel] = useState("gpt-5-mini");
-  const modelOptions = ["gpt-4o", "gpt-5-mini"];
-  const modelDropdownRef = useRef(null);
+ 
+// const [selectedModel, setSelectedModel] = useState("gpt-5-mini");
+// const modelOptions = ["gpt-4o", "gpt-5-mini"];
+// const handleModelChange = async (e) => {
+//   const newModel = e.target.value;
+//   setSelectedModel(newModel);
+//   const username = sessionStorage.getItem("userName");
+//   const bodyData = {
+//     username: username,
+//     selected_model: newModel, // Use the value from e.targe.value
+//   };
 
-  useEffect(() => {
-    const handleOutsideModelClick = (e) => {
-      if (modelDropdownRef.current && !modelDropdownRef.current.contains(e.target)) {
-        setIsModelDropdownOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleOutsideModelClick);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideModelClick);
-    };
-  }, []);
-
-  const toggleModelDropdown = () => {
-    setIsModelDropdownOpen(!isModelDropdownOpen);
-  };
-
-  const handleModelSelect = async (model) => {
-    setSelectedModel(model);
-    setIsModelDropdownOpen(false);
-    const username = sessionStorage.getItem("userName");
-
-    // 2. Define the request body
-    const bodyData = {
-      username: username,
-      selected_model: model,
-    };
-
-    try {
-      // 3. Call the API using the url object
-      const response = await fetchApi(
-        "POST",
-        url.model.select, // Using the new path from your url file
-        false,
-        bodyData
-      );
-
-      // 4. Handle response
-      console.log("Model selection saved:", response);
-      // You can add a success notification here if you want
-
-    } catch (error) {
-      console.error("Failed to save model selection:", error);
-      // You can add an error notification here
-    }
-  };
-
+//   try {
+//     const response = await fetchApi(
+//       "POST",
+//       url.model.select,
+//       false,
+//       bodyData
+//     );
+//     console.log("Model selection saved:", response);
+//     // You can add a success notification here
+//   } catch (error) {
+//     console.error("Failed to save model selection:", error);
+//     // You can add an error notification here
+//   }
+// };
   useEffect(() => {
     const listener = (e) => handleOutsideClick(e, menuRef, setToggleDataSet);
     document.addEventListener("mousedown", listener);
@@ -395,27 +370,19 @@ const FeatureBar = () => {
         </button>
 
 
-        <div className={Styles["model-dropdown-container"]} ref={modelDropdownRef}>
-          <button onClick={toggleModelDropdown} className={Styles["model-dropdown-button"]}>
-            <span>{selectedModel}</span>
-            <span className={`${Styles["model-dropdown-arrow"]} ${isModelDropdownOpen ? Styles["open"] : ""}`}>
-              ▼
-            </span>
-          </button>
-          {isModelDropdownOpen && (
-            <ul className={Styles["model-dropdown-list"]}>
-              {modelOptions.map((model) => (
-                <li
-                  key={model}
-                  className={Styles["model-dropdown-item"]}
-                  onClick={() => handleModelSelect(model)}
-                >
-                  {model}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+    {/* <div className={Styles["model-dropdown-container"]}>
+    <select 
+      className={Styles["model-select-dropdown"]}
+      value={selectedModel} 
+      onChange={handleModelChange} // <-- Use the new async handler
+    >
+      {modelOptions.map((model) => (
+        <option key={model} value={model}>
+          {model}
+        </option>
+      ))}
+    </select>
+  </div> */}
 
       </div>
       {/* <img src={divider} alt="" /> */}
