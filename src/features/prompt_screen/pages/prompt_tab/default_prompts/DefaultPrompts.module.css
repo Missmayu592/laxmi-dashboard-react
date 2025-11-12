@@ -427,7 +427,7 @@ textarea {
         position: absolute;
         top: 50%;
         /* left: -56px; */
-        left: -36px;
+        left: -27px;
         transform: translateY(-55%);
         z-index: 10;
         box-sizing: border-box;
