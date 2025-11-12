@@ -965,7 +965,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                             left: `${tooltipState.x}px`,
                             top: `${tooltipState.y}px`,
                             transform: 'translateX(-50%) translateY(-100%)',
-                           backgroundColor: 'rgba(231, 180, 30, 0.95)',
+                           backgroundColor: 'rgba(45, 12, 106, 0.95)',
                             color: '#fff',
                             padding: '10px 12px',
                             borderRadius: '6px',

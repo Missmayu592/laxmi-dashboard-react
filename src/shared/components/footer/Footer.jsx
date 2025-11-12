@@ -3,7 +3,7 @@ import Styles from './Footer.module.css';
 const Footer = () => {
   return (
     <div className={Styles['main-container']}>
-      {/* © {new Date().getFullYear()}, Aditya Birla Finance Ltd. All Rights Reserved */}
+        © 2025 Rabbit and Tortoise Technology Solutions
     </div>
   )
 }
