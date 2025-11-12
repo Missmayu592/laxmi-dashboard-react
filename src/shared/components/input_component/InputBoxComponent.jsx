@@ -1,17 +1,19 @@
 import React, { useState, useCallback, useRef } from 'react';
 import Styles from './InputBoxComponent.module.css';
-import { FiRefreshCcw } from 'react-icons/fi';
-import { IoMdSend } from 'react-icons/io';
+import { FiRefreshCcw } from 'react-icons/fi'; // Note: Not used in the JSX below
+import { IoMdSend } from 'react-icons/io'; // Note: Not used in the JSX below
 import Show from '../show/Show';
 import useTheme from '../../../shared/hooks/use_theme/useTheme';
 import { FaStopCircle } from 'react-icons/fa';
 import magicPencil from "../../../assets/svgs/inputbar/magic-pencil.svg";
 import refresh from "../../../assets/svgs/inputbar/refresh.svg";
-import submitPrompt from "../../../assets/svgs/inputbar/submit-prompt.svg";
+import submitPrompt from "../../../assets/svgs/inputbar/submit-prompt.svg"; // Note: Not used in the JSX below
 import { IoArrowUp } from 'react-icons/io5';
-import { contextData } from '../../../contexts/MainContext';
+import { contextData } from '../../../contexts/MainContext'; // Note: Not used in the JSX below
 import star_gen from "../../../assets/svgs/star_gen.svg";
-import TextareaAutosize from 'react-textarea-autosize'; // ✅ imported package
+import TextareaAutosize from 'react-textarea-autosize';
+import { fetchApi } from '../../services/http/HttpMethod';
+import { url } from '../../../environments/api_urls';
 
 const InputBoxComponent = ({
     width,
@@ -33,8 +35,9 @@ const InputBoxComponent = ({
 }) => {
     const { theme } = useTheme();
     const textareaRef = useRef(null);
-
-    // ✅ Removed useEffect (no longer needed)
+    
+    const [selectedModel, setSelectedModel] = useState("gpt-5-mini");
+    const modelOptions = ["gpt-4o", "gpt-5-mini"];
 
     const handleOnChange = useCallback(
         (e) => {
@@ -42,6 +45,31 @@ const InputBoxComponent = ({
         },
         [onChange]
     );
+
+    // ✅ Wrapped in useCallback for consistency
+    const handleModelChange = useCallback(async (e) => {
+        const newModel = e.target.value;
+        setSelectedModel(newModel);
+        const username = sessionStorage.getItem("userName");
+        const bodyData = {
+            username: username,
+            selected_model: newModel,
+        };
+
+        try {
+            const response = await fetchApi(
+                "POST",
+                url.model.select,
+                false,
+                bodyData
+            );
+            console.log("Model selection saved:", response);
+            // You can add a success notification here
+        } catch (error) {
+            console.error("Failed to save model selection:", error);
+            // You can add an error notification here
+        }
+    }, []); // Dependencies are empty since fetchApi/url are static imports
 
     const handleKeyDown = useCallback(
         (e) => {
@@ -80,27 +108,42 @@ const InputBoxComponent = ({
                 </button>
             </Show>
 
-           <TextareaAutosize
-  ref={textareaRef}
-  placeholder={placeholder}
-  value={value}
-  onFocus={onFocus}
-  onBlur={onBlur}
-  onChange={handleOnChange}
-  className={Styles['input-field']}
-  onKeyDown={handleKeyDown}
-  disabled={loading}
-  data-testid='input_comp'
-  minRows={1}       
-  maxRows={8}
-  style={{
-    cursor: loading ? "not-allowed" : "text",
-    resize: 'none',
-    overflow: 'auto'
-  }}
-/>
+            <TextareaAutosize
+                ref={textareaRef}
+                placeholder={placeholder}
+                value={value}
+                onFocus={onFocus}
+                onBlur={onBlur}
+                onChange={handleOnChange}
+                className={Styles['input-field']}
+                onKeyDown={handleKeyDown}
+                disabled={loading}
+                data-testid='input_comp'
+                minRows={1}
+                maxRows={8}
+                style={{
+                    cursor: loading ? "not-allowed" : "text",
+                    resize: 'none',
+                    overflow: 'auto'
+                }}
+            />
 
+             {/* ✅ Dropdown MOVED to the right side */}
+            <div className={Styles["model-dropdown-container"]}>
+                <select 
+                    className={Styles["model-select-dropdown"]}
+                    value={selectedModel} 
+                    onChange={handleModelChange} 
+                >
+                    {modelOptions.map((model) => (
+                        <option key={model} value={model}>
+                            {model}
+                        </option>
+                    ))}
+                </select>
+            </div>
 
+            {/* Refresh/Clear Buttons */}
             <Show when={loading}>
                 <button className={Styles['add-button']}>
                     <img src={refresh} alt="" className={Styles['send-img']} />
@@ -113,6 +156,9 @@ const InputBoxComponent = ({
                 </button>
             </Show>
 
+            
+
+            {/* Generate/Stop Buttons */}
             <Show when={!loading}>
                 <button
                     data-testid="submitSend1"

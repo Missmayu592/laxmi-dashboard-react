@@ -133,3 +133,59 @@
     white-space: pre-wrap;
     line-height: 1.5; /* Better line spacing */
 }
+
+/* Container to keep it aligned (unchanged) */
+.model-dropdown-container {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0; 
+    margin: 0 5px; /* Adds space around it */
+}
+
+/* Updated style for your <select> */
+.model-select-dropdown {
+    /* 1. Reset default browser style */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    
+    /* 2. Make it look like the Gemini button */
+    background: #f0f4f9; /* Light grey-blue */
+    border: none; /* ✅ Ensure no border on default state */
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 10pt;
+    font-weight: 500;
+    color: #444; /* Default text color */
+    cursor: pointer;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease; /* Added box-shadow to transition */
+
+    /* 3. Remove the default focus outline */
+    outline: none; /* ✅ Remove default browser focus outline */
+
+    /* 4. Add back a custom arrow */
+    padding-right: 20px; /* Make room for the arrow */
+    background-image: url('data:image/svg+xml;utf8,<svg fill="gray" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+    background-repeat: no-repeat;
+    background-position: right 2px center;
+    background-size: 16px;
+}
+
+.model-select-dropdown:hover {
+    background: #e4e9ef; /* Slightly darker on hover */
+}
+
+/* ✅ Style for when the dropdown is focused (e.g., clicked or tabbed to) */
+.model-select-dropdown:focus {
+    /* outline: none;  Already handled above, but good to re-iterate if needed */
+    box-shadow: none;/* ✅ A subtle blue glow, like some modern UIs */
+    background-color: #e4e9ef; /* Keep hover background when focused */
+    color: #222; /* ✅ Slightly darker text on focus for better contrast */
+}
+
+/* This styles the <option> elements, but only in some browsers */
+.model-select-dropdown option {
+    font-size: 11pt;
+    color: #000;
+    background: #fff;
+}
