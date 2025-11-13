@@ -84,83 +84,9 @@
     display: none;
 }
 
-/* .scroll-arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-55%);
-    background-color: #BD9EFF;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 10;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-/* }
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(-110%);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(-100%);
-    }
-}
-.scroll-arrow:hover {
-    border: 1px solid #BD9EFF;
-    transform: translateY(-55%) scale(1.1);
-}
-
-.scroll-arrow:active {
-    transform: translateY(-55%) scale(0.95);
-}
-
-.scroll-arrow.left {
-    left: -1px;
-}
-
-.scroll-arrow.right {
-    right: -5px;
-}
-
-.scroll-arrow:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-    background-color: rgba(141, 33, 158, 0.5);
-}
-
-.scroll-arrow:disabled:hover {
-    transform: translateY(-55%);
-} */
+ 
 
 .query-card {
-    /* background-color: #FFFF;
-    color: rgba(45, 12, 106, 1);
-    padding: 10px;
-    width: 20%;
-    flex-shrink: 0;
-    
-    height: 20vh;
-    font-size: 10pt;
-    border-radius: 15px;
-    background-clip: border-box;
-    -webkit-background-clip: border-box;
-    cursor: pointer;
-    position: relative;
-    box-shadow: rgb(0 0 0 / 10%) 0px 1px 4px;
-    transition: transform 0.3s ease-in-out;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    text-align: start;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 540; */
     padding: 5px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     background-color: var(--global-linear-white-to-black-bg-color);
@@ -254,7 +180,7 @@
     background-color: #f1f1f100;
     border: none;
     border-radius: 50%;
-    padding: 0px 12px;
+    padding: 0px 1px;
     cursor: pointer;
     /* transition: all 0.3s 
 ease; */
@@ -295,7 +221,7 @@ ease; */
     background-color: #FFFF;
     color: rgba(45, 12, 106, 1);
     padding: 10px;
-    width: 19vw;
+    width: 20vw;
     flex-shrink: 0;
     /* min-height: 20vh; */
     height: 30vh;
@@ -402,7 +328,7 @@ textarea {
         align-items: center;
         justify-content: space-between;
         width: calc(100% + -10px);
-        position: absolute;
+        position:fixed ;
         top: 50%;
         left: -56px;
         transform: translateY(-55%);
@@ -416,7 +342,7 @@ textarea {
 
     .default-query-container {
         position: relative;
-        margin-left: 53px;
+        margin-left: 15px;
     }
 
     .pagination-controls {
