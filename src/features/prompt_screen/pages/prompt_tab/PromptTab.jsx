@@ -1012,14 +1012,15 @@ const PromptTab = () => {
       sessionStorage.setItem("tabId", tabId);
     }
   }, [tabId]);
-
+ 
   const getFavoritesList = async ({ empId, setfavoriteList }) => {
     try {
+      const tabId = sessionStorage.getItem("tabId")
       const favouriteRespo = await fetchApi(
         "POST",
         url.favorites.favorite_chat,
         false,
-        { "username": empId }
+        { "username": empId , dataset_id:tabId }
       );
 
       if (Array.isArray(favouriteRespo)) {

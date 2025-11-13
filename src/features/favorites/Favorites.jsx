@@ -16,11 +16,12 @@ export const getFavorites = async ({ setIsLoading, setFavList, setFilteredFavLis
     try {
         setIsLoading(true);
         const username = sessionStorage.getItem("userName")
+        const tabId = sessionStorage.getItem("tabId")
         const favouriteRespo = await fetchApi(
             "POST",
             url.favorites.favorite_chat,
             false,
-            { username: username }
+            { username: username ,dataset_id:tabId}
         );
 
         console.log("favouriteRespo", favouriteRespo);
