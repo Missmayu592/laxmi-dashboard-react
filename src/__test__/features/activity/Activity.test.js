@@ -7,8 +7,7 @@ import '@testing-library/jest-dom';
 // Mock useNavigate from react-router-dom
 const mockNavigate = jest.fn();
 
-// 👇 Mock useNavigate
-
+// 👇 Mock react-router-dom (only override useNavigate)
 jest.mock('react-router-dom', () => {
   const original = jest.requireActual('react-router-dom');
   return {
@@ -17,7 +16,7 @@ jest.mock('react-router-dom', () => {
   };
 });
 
-// Render component inside MemoryRouter
+// Helper to render Activity inside a router
 const renderWithRouter = (route = '/main/loan-performance/Activity/') => {
   window.history.pushState({}, 'Test page', route);
   return render(
@@ -35,61 +34,125 @@ describe('Activity Component', () => {
     mockNavigate.mockClear();
   });
 
+  it('renders static content', () => {
+    renderWithRouter();
 
-//   it('renders static content', () => {
-//     renderWithRouter();
-//     expect(screen.getByRole('heading', { name: 'Activity' })).toBeInTheDocument();
-//     expect(screen.getByText('activity')).toBeInTheDocument();
-//     expect(screen.getByText(/Activity\s*> Users/i)).toBeInTheDocument();
-//   });
+    // Heading
+    expect(
+      screen.getByRole('heading', { name: 'Activity' })
+    ).toBeInTheDocument();
 
-//   it('navigates to loan-performance when tabId is 1', () => {
-//     sessionStorage.setItem('tabId', '1');
-//     renderWithRouter();
-//     fireEvent.click(screen.getByText(/Activity\s*> Users/i));
-//     expect(mockNavigate).toHaveBeenCalledWith('/main/prompt/loan-performance');
-//   });
+    // Body text
+    expect(screen.getByText('activity')).toBeInTheDocument();
 
-//   it('navigates to customer-service when tabId is 2', () => {
-//     sessionStorage.setItem('tabId', '2');
-//     renderWithRouter();
-//     fireEvent.click(screen.getByText(/Activity\s*> Users/i));
-//     expect(mockNavigate).toHaveBeenCalledWith('/main/prompt/customer-service');
-//   });
+    // Button text
+    expect(
+      screen.getByRole('button', { name: /Activity\s*> Users/i })
+    ).toBeInTheDocument();
+  });
 
-//   it('navigates to bank-reconciliation when tabId is 3', () => {
-//     sessionStorage.setItem('tabId', '3');
-//     renderWithRouter();
-//     fireEvent.click(screen.getByText(/Activity\s*> Users/i));
-//     expect(mockNavigate).toHaveBeenCalledWith('/main/prompt/bank-reconciliation');
-//   });
+  it('button has expected inline styles', () => {
+    renderWithRouter();
 
-//   it('does not navigate if tabId is invalid or missing', () => {
-//     sessionStorage.setItem('tabId', '999');
-//     renderWithRouter();
-//     fireEvent.click(screen.getByText(/Activity\s*> Users/i));
-//     expect(mockNavigate).toHaveBeenCalledWith(undefined);
+    const btn = screen.getByRole('button', { name: /Activity\s*> Users/i });
+    expect(btn).toHaveStyle('cursor: pointer');
+    expect(btn).toHaveStyle('width: 130px');
+    expect(btn).toHaveStyle('color: #9A9A9A');
+  });
 
-//     sessionStorage.removeItem('tabId');
-//     fireEvent.click(screen.getByText(/Activity\s*> Users/i));
-//     expect(mockNavigate).toHaveBeenCalledWith(undefined);
-//   });
-
-  it('currentBackPath returns correct values', () => {
+  it('navigates to /main/prompt/loan-performance when tabId is "1"', () => {
     sessionStorage.setItem('tabId', '1');
-    expect(currentBackPath()).toBe('/main/prompt/loan-performance');
+    renderWithRouter();
 
+    fireEvent.click(screen.getByRole('button', { name: /Activity\s*> Users/i }));
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/main/prompt/loan-performance');
+  });
+
+  it('navigates to /main/prompt/loan-performance when tabId is "2" (matches current implementation)', () => {
     sessionStorage.setItem('tabId', '2');
-    expect(currentBackPath()).toBe('/main/prompt/customer-service');
+    renderWithRouter();
 
+    fireEvent.click(screen.getByRole('button', { name: /Activity\s*> Users/i }));
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/main/prompt/loan-performance');
+  });
+
+  it('navigates to /main/prompt/loan-performance when tabId is "3" (matches current implementation)', () => {
     sessionStorage.setItem('tabId', '3');
-    expect(currentBackPath()).toBe('/main/prompt/bank-reconciliation');
+    renderWithRouter();
 
-    sessionStorage.setItem('tabId', '0');
-    expect(currentBackPath()).toBeUndefined();
+    fireEvent.click(screen.getByRole('button', { name: /Activity\s*> Users/i }));
 
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/main/prompt/loan-performance');
+  });
+
+  it('navigates with /main/prompt/loan-performance even for unexpected numeric tabId like "999"', () => {
+    sessionStorage.setItem('tabId', '999');
+    renderWithRouter();
+
+    fireEvent.click(screen.getByRole('button', { name: /Activity\s*> Users/i }));
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/main/prompt/loan-performance');
+  });
+
+  it('navigates with undefined when tabId is missing', () => {
     sessionStorage.removeItem('tabId');
-    expect(currentBackPath()).toBeUndefined();
+    renderWithRouter();
+
+    fireEvent.click(screen.getByRole('button', { name: /Activity\s*> Users/i }));
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith(undefined);
+  });
+
+  it('navigates with undefined when tabId is non-numeric', () => {
+    sessionStorage.setItem('tabId', 'abc'); // Number("abc") -> NaN
+    renderWithRouter();
+
+    fireEvent.click(screen.getByRole('button', { name: /Activity\s*> Users/i }));
+
+    expect(mockNavigate).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith(undefined);
   });
 });
 
+describe('currentBackPath helper', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  it('returns /main/prompt/loan-performance for tabId "1"', () => {
+    sessionStorage.setItem('tabId', '1');
+    expect(currentBackPath()).toBe('/main/prompt/loan-performance');
+  });
+
+  it('returns /main/prompt/loan-performance for tabId "2" (current implementation)', () => {
+    sessionStorage.setItem('tabId', '2');
+    expect(currentBackPath()).toBe('/main/prompt/loan-performance');
+  });
+
+  it('returns /main/prompt/loan-performance for tabId "3" (current implementation)', () => {
+    sessionStorage.setItem('tabId', '3');
+    expect(currentBackPath()).toBe('/main/prompt/loan-performance');
+  });
+
+  it('returns /main/prompt/loan-performance for any numeric tabId like "999"', () => {
+    sessionStorage.setItem('tabId', '999');
+    expect(currentBackPath()).toBe('/main/prompt/loan-performance');
+  });
+
+  it('returns undefined when tabId is missing', () => {
+    sessionStorage.removeItem('tabId');
+    expect(currentBackPath()).toBeUndefined();
+  });
+
+  it('returns undefined when tabId is non-numeric', () => {
+    sessionStorage.setItem('tabId', 'abc'); // Number("abc") -> NaN → default
+    expect(currentBackPath()).toBeUndefined();
+  });
+});

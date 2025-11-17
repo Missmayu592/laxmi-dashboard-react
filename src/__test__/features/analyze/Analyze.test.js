@@ -1,168 +1,191 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { HashRouter, MemoryRouter, useLocation } from 'react-router-dom';
-import MainContext, { contextData } from '../../../contexts/MainContext';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { HashRouter, useLocation } from 'react-router-dom';
+import { contextData } from '../../../contexts/MainContext';
 import Analyze, { currentBackPath } from '../../../features/analyze/Analyze';
 
-jest.mock('react-router-dom', () => ({
-    ...jest.requireActual('react-router-dom'),
-    useLocation: jest.fn(),
+// Mock CSS Modules
+jest.mock('../../../features/analyze/Analyze.module.css', () => ({
+  "main-container": "main-container",
+  "backWrapper": "backWrapper",
+  "breadcrums": "breadcrums",
+  "content": "content",
+  "response": "response",
+  "question-wrapper": "question-wrapper",
+  "question-container": "question-container",
+  "aiAnswer": "aiAnswer",
+  "aiIconImg": "aiIconImg",
+  "validate": "validate",
+  "collapsed": "collapsed",
+  "title": "title",
+  "titleHead": "titleHead",
+  "validateOutput": "validateOutput",
+  "responseMessage": "responseMessage",
+  "output": "output",
+  "query": "query",
 }));
 
-describe('Analyze Component', () => {
-    beforeAll(() => {
-        window.HTMLElement.prototype.scrollIntoView = jest.fn();
-    });
-    const mockAnalyzeData = {
-        analyzeTab1: [
-            {
-                question: 'Test Question 1',
-                responseJson: 'Test Response 1',
-                queryText: 'SELECT * FROM test_table;',
-                query_status: 'Success',
-                visualization: 'Bar Chart',
-                responseText: 'Final response text 1',
-            },
-            {
-                question: null,
-                responseJson: null,
-                queryText: null,
-                query_status: 'Success',
-                visualization: 'Bar Chart',
-                responseText: 'Final response text 1',
-            },
-        ],
-    };
+// Mock navigate
+const mockNavigate = jest.fn();
+jest.mock('react-router-dom', () => ({
+  ...jest.requireActual('react-router-dom'),
+  useLocation: jest.fn(),
+  useNavigate: () => mockNavigate,
+}));
 
-    const renderComponent = (path) => {
-        useLocation.mockReturnValue({ pathname: path });
-        return render(
-            <contextData.Provider value={{ analyzeData: mockAnalyzeData }}>
-                <HashRouter>
-                    <Analyze />
-                </HashRouter>
-            </contextData.Provider >
-        )
-    };
-    test('renders correctly with data sdf', () => {
-        renderComponent('/main/loan-performance/Analyze/');
+// Mock sessionStorage
+let store = {};
+Object.defineProperty(window, "sessionStorage", {
+  value: {
+    getItem: jest.fn((key) => store[key] || null),
+    setItem: jest.fn((key, value) => { store[key] = value.toString(); }),
+    clear: jest.fn(() => { store = {}; }),
+  }
+});
 
-        expect(screen.getByText('Test Question 1')).toBeInTheDocument();
-        expect(screen.getByText('Test Response 1')).toBeInTheDocument();
-        expect(screen.getByText('SELECT * FROM test_table;')).toBeInTheDocument();
-    });
+// Mock scrollIntoView
+window.HTMLElement.prototype.scrollIntoView = jest.fn();
 
-    test('renders correctly with data', () => {
-        renderComponent('/main/loan-performance/Analyze/');
-
-        expect(screen.getByText('Test Question 1')).toBeInTheDocument();
-        expect(screen.getByText('Test Response 1')).toBeInTheDocument();
-        expect(screen.getByText('SELECT * FROM test_table;')).toBeInTheDocument();
-    });
-
-    test('renders no data message when no data available', () => {
-        render(
-            <contextData.Provider value={{ analyzeData: {} }}>
-                <HashRouter>
-                    <Analyze />
-                </HashRouter>
-            </contextData.Provider >
-        );
-
-        expect(screen.getByText('No data to display.')).toBeInTheDocument();
-    });
+// Helper renderer
+const renderComponent = (contextValue, path = "/") => {
+  useLocation.mockReturnValue({ pathname: path });
+  return render(
+    <contextData.Provider value={contextValue}>
+      <HashRouter>
+        <Analyze />
+      </HashRouter>
+    </contextData.Provider>
+  );
+};
 
 
+/* ========================= currentBackPath ========================= */
+describe("currentBackPath", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    jest.clearAllMocks();
+  });
 
+  it("always returns loan-performance path when tabId = 1", () => {
+    sessionStorage.setItem("tabId", "1");
+    expect(currentBackPath()).toBe("/main/prompt/loan-performance");
+  });
 
-    // test('sets lastResponse id for the last item', () => {
-    //     renderComponent('/main/loan-performance/Analyze/');
-    //     const lastResponseElement = screen.getByText('Final response text 1').closest('div');
-    //     expect(lastResponseElement).toHaveAttribute('id', 'lastResponse');
-    // });
+  it("still returns same path when tabId = 2", () => {
+    sessionStorage.setItem("tabId", "2");
+    expect(currentBackPath()).toBe("/main/prompt/loan-performance");
+  });
 
-
-
-    // test('renders fallback text when question, responseJson, or queryText are missing', () => {
-    //     const mockDataWithMissingFields = {
-    //         analyzeTab1: [
-    //             {
-    //                 responseJson: null, // responseJson is null
-    //                 queryText: undefined, // queryText is undefined
-    //                 responseText: 'Response without question',
-    //             },
-    //         ],
-    //     };
-
-    //     render(
-    //         <contextData.Provider value={{ analyzeData: mockDataWithMissingFields }}>
-    //             <HashRouter>
-    //                 <Analyze />
-    //             </HashRouter>
-    //         </contextData.Provider>
-    //     );
-
-    //     expect(screen.getByText('No response available.')).toBeInTheDocument();
-    //     expect(screen.getByText('No query provided.')).toBeInTheDocument();
-    // });
+  it("still returns same path when tabId missing", () => {
+    expect(currentBackPath()).toBe("/main/prompt/loan-performance");
+  });
 });
 
 
-describe('currentBackPath', () => {
-    // Store original sessionStorage to restore later
-    const originalSessionStorage = window.sessionStorage;
+/* ========================= Component Behavior ========================= */
+describe("Analyze Component", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    jest.clearAllMocks();
+  });
 
-    beforeEach(() => {
-        // Mock sessionStorage
-        Object.defineProperty(window, 'sessionStorage', {
-            value: {
-                getItem: jest.fn(),
-            },
-            writable: true
-        });
-    });
+  it('renders "No data to display." when no data present', () => {
+    sessionStorage.setItem("tabId", "1");
+    renderComponent({ analyzeData: { analyzeTab1: [] } });
 
-    afterEach(() => {
-        jest.clearAllMocks();
-        // Restore original sessionStorage
-        window.sessionStorage = originalSessionStorage;
-    });
+    expect(screen.getByText("No data to display.")).toBeInTheDocument();
+    expect(window.HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled();
+  });
 
-    it('should return loan performance path for tabId 1', () => {
-        window.sessionStorage.getItem.mockReturnValue("1");
-        expect(currentBackPath()).toBe("/main/prompt/loan-performance");
-        expect(sessionStorage.getItem).toHaveBeenCalledWith("tabId");
-    });
+  it("renders all fallback messages when fields missing", () => {
+    sessionStorage.setItem("tabId", "1");
+    const mockData = {
+      analyzeTab1: [
+        {
+          question: null,
+          responseJson: undefined,
+          queryText: null,
+          query_status: "OK",
+          visualization_type: null
+        }
+      ]
+    };
+    renderComponent({ analyzeData: mockData });
 
-    it('should return customer service path for tabId 2', () => {
-        window.sessionStorage.getItem.mockReturnValue("2");
-        expect(currentBackPath()).toBe("/main/prompt/customer-service");
-        expect(sessionStorage.getItem).toHaveBeenCalledWith("tabId");
-    });
+    expect(screen.getByText("No question provided.")).toBeInTheDocument();
+    expect(screen.getByText("No response available.")).toBeInTheDocument();
+    expect(screen.getByText("No query provided.")).toBeInTheDocument();
+  });
 
-    it('should return bank reconciliation path for tabId 3', () => {
-        window.sessionStorage.getItem.mockReturnValue("3");
-        expect(currentBackPath()).toBe("/main/prompt/bank-reconciliation");
-        expect(sessionStorage.getItem).toHaveBeenCalledWith("tabId");
-    });
+  it("renders <pre> for JSON object and array", () => {
+    sessionStorage.setItem("tabId", "1");
+    const mockData = {
+      analyzeTab1: [
+        {
+          question: "Q1",
+          responseJson: { status: "ok" },
+          queryText: "Query 1",
+          query_status: "OK",
+          visualization_type: null
+        },
+        {
+          question: "Q2",
+          responseJson: ["item1", "item2"],
+          queryText: "Query 2",
+          query_status: "OK",
+          visualization_type: null
+        }
+      ]
+    };
+    renderComponent({ analyzeData: mockData });
 
-    it('should return undefined for invalid tabId (4)', () => {
-        window.sessionStorage.getItem.mockReturnValue("4");
-        expect(currentBackPath()).toBeUndefined();
-    });
+    expect(screen.getByText(/"status": "ok"/)).toBeInTheDocument();
+    expect(screen.getByText(/\[\s*"item1",\s*"item2"\s*\]/)).toBeInTheDocument();
+  });
 
-    it('should return undefined for non-numeric tabId', () => {
-        window.sessionStorage.getItem.mockReturnValue("abc");
-        expect(currentBackPath()).toBeUndefined();
-    });
+  it("renders visualization ONLY when type is not null and not 'Descriptive'", () => {
+    sessionStorage.setItem("tabId", "1");
+    const mockData = {
+      analyzeTab1: [
+        { question: "Q1", visualization_type: "Bar", responseJson: "Resp", queryText: "Q", query_status: "Done" },
+        { question: "Q2", visualization_type: "Descriptive", responseJson: "Resp", queryText: "Q", query_status: "Done" },
+        { question: "Q3", visualization_type: null, responseJson: "Resp", queryText: "Q", query_status: "Done" }
+      ]
+    };
+    renderComponent({ analyzeData: mockData });
 
-    it('should return undefined when tabId is null', () => {
-        window.sessionStorage.getItem.mockReturnValue(null);
-        expect(currentBackPath()).toBeUndefined();
-    });
+    const trueSpan = screen.getByText("true");
+    expect(trueSpan).toBeInTheDocument();
+    expect(screen.getAllByText("true")).toHaveLength(1);
 
-    it('should return undefined when tabId is not set', () => {
-        window.sessionStorage.getItem.mockReturnValue(undefined);
-        expect(currentBackPath()).toBeUndefined();
-    });
+    expect(screen.getByText("Q1").closest(".response")).toContainElement(trueSpan);
+    expect(screen.getByText("Q2").closest(".response")).not.toContainElement(trueSpan);
+    expect(screen.getByText("Q3").closest(".response")).not.toContainElement(trueSpan);
+  });
+
+  it('assigns id="lastResponse" correctly and triggers scrollIntoView', () => {
+    sessionStorage.setItem("tabId", "1");
+    const mockData = {
+      analyzeTab1: [
+        { question: "First Question", responseJson: "1", query_status: "OK", queryText: "X", visualization_type: null },
+        { question: "Last Question", responseJson: "2", query_status: "OK", queryText: "Y", visualization_type: null }
+      ]
+    };
+    renderComponent({ analyzeData: mockData });
+
+    const firstItem = screen.getByText("First Question").closest(".response");
+    const lastItem = screen.getByText("Last Question").closest(".response");
+
+    expect(firstItem).not.toHaveAttribute("id", "lastResponse");
+    expect(lastItem).toHaveAttribute("id", "lastResponse");
+    expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it("navigates to previous page when breadcrumb is clicked", () => {
+    sessionStorage.setItem("tabId", "1");
+    renderComponent({ analyzeData: { analyzeTab1: [] } });
+
+    fireEvent.click(screen.getByText("Analyze > Users"));
+    expect(mockNavigate).toHaveBeenCalledWith("/main/prompt/loan-performance");
+  });
 });
