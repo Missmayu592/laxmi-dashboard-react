@@ -1,88 +1,137 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import MainContext from "../../../../contexts/MainContext";
-import { HashRouter } from "react-router-dom";
-import ThemeContext from "../../../../contexts/ThemeContext";
+import { render, screen, fireEvent } from "@testing-library/react";
 import InputBoxComponent from "../../../../shared/components/input_component/InputBoxComponent";
-import userEvent from "@testing-library/user-event";
-const mockOnClear = jest.fn();
-const mockOnSubmit = jest.fn();
-const mockOnChange = jest.fn((val) => console.log("onChange called with:", val));
+import { fetchApi } from "../../../../shared/services/http/HttpMethod";
+ 
+jest.mock("../../../../shared/hooks/use_theme/useTheme", () => ({
+  __esModule: true,
+  default: () => ({ theme: { mode: "light" } })
+}));
 
-const setup = (props = {}) => {
-    console.log({ props })
-    return render(
-        <ThemeContext>
-            <MainContext>
-                <HashRouter>
-                    <InputBoxComponent
-                        width={props.width || null}
-                        height={props.height || null}
-                        centered={props.centered || null}
-                        onClear={mockOnClear}
-                        onSubmit={mockOnSubmit}
-                        onChange={mockOnChange}
-                        value={props.value || ""}
-                        loading={props.loading || false}
-                        qerror={props.qerror || false}
-                    />
-                </HashRouter>
-            </MainContext>
-        </ThemeContext>
-    );
-};
+jest.mock(
+  "../../../../shared/services/http/HttpMethod",
+  () => ({
+    fetchApi: jest.fn().mockResolvedValue({ success: true }),
+  })
+);
 
-test("InputBoxComponent should render without crashing", () => {
-    setup({ centered: true });
-    const inputBox = screen.getByTestId("input_comp");
-    expect(inputBox).toBeInTheDocument(true);
-    fireEvent.change(inputBox)
-});
-test("should render input field", () => {
-    setup();
-    expect(screen.getByTestId("input_comp")).toBeInTheDocument();
+jest.mock(
+  "../../../../shared/components/show/Show",
+  () => ({ when, children }) => (when ? <>{children}</> : null)
+);
+
+Object.defineProperty(window, "sessionStorage", {
+  value: { getItem: jest.fn().mockReturnValue("testUser") },
 });
 
-test("should call onSubmit when Enter key is pressed", () => {
-    setup({ value: "Test input" });
-    const inputField = screen.getByTestId("input_comp");
-    fireEvent.keyUp(inputField, { key: "Enter", code: "Enter" });
-    expect(mockOnSubmit).toHaveBeenCalled();
+let mockOnSubmit, mockOnChange, mockOnClear, mockOnFocus, mockOnBlur;
+
+beforeEach(() => {
+  mockOnSubmit = jest.fn();
+  mockOnChange = jest.fn();
+  mockOnClear = jest.fn();
+  mockOnFocus = jest.fn();
+  mockOnBlur = jest.fn();
 });
 
-test("should not call onSubmit if Enter is pressed and value is empty", () => {
-    setup();
-    const inputField = screen.getByTestId("input_comp");
-    fireEvent.keyUp(inputField, { key: "Enter", code: "Enter" });
-    expect(mockOnSubmit).not.toHaveBeenCalled();
+const setup = (props = {}) =>
+  render(
+    <InputBoxComponent
+      value={props.value || ""}
+      ansLength={props.ansLength ?? 0}
+      loading={props.loading || false}
+      qerror={props.qerror || false}
+      onSubmit={mockOnSubmit}
+      onChange={mockOnChange}
+      onClear={mockOnClear}
+      onFocus={mockOnFocus}
+      onBlur={mockOnBlur}
+      placeholder="Need some more information?"
+    />
+  );
+
+ 
+test("renders input field", () => {
+  setup();
+  expect(screen.getByPlaceholderText("Need some more information?")).toBeInTheDocument();
 });
 
-test("should disable input field when loading is true", () => {
-    setup({ loading: true });
-    const inputField = screen.getByTestId("input_comp");
-    expect(inputField).toBeDisabled();
+test("calls onChange when typing", () => {
+  setup();
+  fireEvent.change(screen.getByTestId("input_comp"), { target: { value: "hello" } });
+  expect(mockOnChange).toHaveBeenCalledWith("hello");
 });
 
-test("should show error message when qerror is true", () => {
-    setup({ qerror: true });
-    expect(screen.getByText(/Please type the question first./i)).toBeInTheDocument();
+test("calls onSubmit on Enter when value exists", () => {
+  setup({ value: "text" });
+  fireEvent.keyDown(screen.getByTestId("input_comp"), { key: "Enter" });
+  expect(mockOnSubmit).toHaveBeenCalled();
 });
 
-test("Should call onChange of the debounceInput", async () => {
-    setup();
-    const inputField = screen.getByTestId("input_comp");
-
-    await userEvent.type(inputField, "Test input");
-
-    // await waitFor(() => {
-    //     expect(mockOnChange).toHaveBeenCalled();
-    // });
+test("does NOT call onSubmit when value empty", () => {
+  setup();
+  fireEvent.keyDown(screen.getByTestId("input_comp"), { key: "Enter" });
+  expect(mockOnSubmit).not.toHaveBeenCalled();
 });
 
-// =====================On Submit=================
-test("Should call onSubmit when send button is clicked and value is present", () => {
-    setup({ value: "Test input" }); // Ensure value is not empty
-    const sendButton = screen.getByTestId("submitSend1"); // Get the send button
-    fireEvent.click(sendButton); // Simulate click
-    expect(mockOnSubmit).toHaveBeenCalled(); // Expect onSubmit to be called
+test("does NOT call onSubmit when loading", () => {
+  setup({ value: "text", loading: true });
+  fireEvent.keyDown(screen.getByTestId("input_comp"), { key: "Enter" });
+  expect(mockOnSubmit).not.toHaveBeenCalled();
 });
 
+test("disables input while loading", () => {
+  setup({ loading: true });
+  expect(screen.getByTestId("input_comp")).toBeDisabled();
+});
+
+test("shows error when qerror=true", () => {
+  setup({ qerror: true });
+  expect(screen.getByText("Please type the question first.")).toBeInTheDocument();
+});
+
+test("Generate button click triggers submit", () => {
+  setup({ value: "hello" });
+  fireEvent.click(screen.getByTestId("submitSend1"));
+  expect(mockOnSubmit).toHaveBeenCalled();
+});
+
+test("Stop button click triggers submit while loading", () => {
+  setup({ loading: true, value: "hello" });
+  fireEvent.click(screen.getByTestId("submitSend2"));
+  expect(mockOnSubmit).not.toHaveBeenCalled();
+});
+
+test("Clear button triggers onClear when ansLength > 0", () => {
+  const mockOnClear = jest.fn();
+
+  setup({ loading: false, ansLength: 5, onClear: mockOnClear });
+
+  fireEvent.click(screen.getByTestId("clearButton"));
+
+  expect(mockOnClear).toHaveBeenCalled();
+});
+test("model dropdown triggers API on change", async () => {
+  window.sessionStorage.getItem.mockReturnValue("testUser");
+
+  fetchApi.mockResolvedValueOnce({ success: true });
+
+  setup({});
+
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "gpt-4o" } });
+
+  expect(fetchApi).toHaveBeenCalledWith(
+    "POST",
+    expect.any(String),
+    false,
+    expect.objectContaining({
+      selected_model: "gpt-4o",
+      username: "testUser"
+    })
+  );
+});
+
+
+test("default model value is gpt-5-mini", () => {
+  setup();
+  expect(screen.getByRole("combobox")).toHaveValue("gpt-5-mini");
+});
