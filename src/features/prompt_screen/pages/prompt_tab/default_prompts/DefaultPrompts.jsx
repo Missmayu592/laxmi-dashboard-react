@@ -326,7 +326,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
     }
 
     const getPaginatedQueries = () => {
-        const queries = Array.isArray(defaultData.queries) ? defaultData.queries : [];
+        const queries = Array.isArray(defaultData?.queries) ? defaultData.queries : [];
         const startIndex = currentPage * queriesPerPage;
         const endIndex = startIndex + queriesPerPage;
         const paginatedQueries = queries.slice(startIndex, endIndex);
@@ -386,7 +386,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         }, 100);
 
         return () => clearTimeout(timer);
-    }, [defaultData.queries, currentPage]);
+    }, [defaultData?.queries, currentPage]);
 
     useEffect(() => {
         const row1 = row1Ref.current;
@@ -402,7 +402,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
             if (row1) row1.removeEventListener('scroll', handleRow1Scroll);
             if (row2) row2.removeEventListener('scroll', handleRow2Scroll);
         };
-    }, [defaultData.queries, currentPage]);
+    }, [defaultData?.queries, currentPage]);
 
     useEffect(() => {
         const fetchData = async () => {

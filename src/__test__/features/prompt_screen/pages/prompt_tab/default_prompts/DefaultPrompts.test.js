@@ -7,6 +7,9 @@ import { act } from "react"
 import { fetchApi } from "../../../../../../shared/services/http/HttpMethod"
 
 // Mock dependencies
+jest.mock("../../../../../../features/prompt_screen/pages/prompt_tab/PromptTab", () => ({
+  fetchAllQuestions: jest.fn()
+}));
 jest.mock("../../../../../../shared/services/http/HttpMethod")
 jest.mock("react-router", () => ({
     ...jest.requireActual("react-router"),
@@ -19,16 +22,25 @@ const consoleLogMock = jest.spyOn(console, "log").mockImplementation()
 const consoleErrorMock = jest.spyOn(console, "error").mockImplementation()
 
 const testDefaultPrompts = (props = {}) => {
-    return render(
-        <ThemeContext>
-            <MainContext>
-                <HashRouter>
-                    <DefaultPrompts {...props} />
-                </HashRouter>
-            </MainContext>
-        </ThemeContext>
-    )
-}
+  return render(
+    <ThemeContext>
+      <MainContext>
+        <HashRouter>
+          <DefaultPrompts
+            handleSubmiQuery={jest.fn()}
+            loadingState={false}
+            currentPath="/main/prompt/loan-performance"
+            refreshQueries={jest.fn()}
+            defaultData={{ queries: [] }}
+            setDefaultData={jest.fn()}
+            {...props}  
+          />
+        </HashRouter>
+      </MainContext>
+    </ThemeContext>
+  );
+};
+
 
 describe("DefaultPrompts Component Tests", () => {
     beforeEach(() => {
@@ -116,7 +128,7 @@ describe("handleCloseAfterSuccess function", () => {
         })
     })
 })
-
+ 
 describe("fetchAllQuestions function", () => {
     let params
 
@@ -311,6 +323,14 @@ describe("Chart Click Handlers", () => {
         useLocation.mockReturnValue({ state: true, pathname: '/main/prompt/loan-performance' })
         jest.useRealTimers()
     })
+
+global.ResizeObserver = class {
+  constructor(callback) {}
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 
     test("handles DoubleStackBar chart click", () => {
         const handleInsights = jest.fn()
