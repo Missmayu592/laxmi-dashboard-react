@@ -11,7 +11,7 @@
 }
  
 .input-box {
-    width: 56vw;
+    width: 100% !important;
 }
  
 .input-box-hoverable {
@@ -38,7 +38,8 @@
 .gen-button {
     display: flex;
     justify-content: center;
-    background: linear-gradient(to right, rgba(160, 116, 255, 1), rgb(116, 52, 255), rgba(101, 31, 251, 1));
+    background-color: #E9B339;
+    /* background: linear-gradient(to right, rgba(160, 116, 255, 1), rgb(116, 52, 255), rgba(101, 31, 251, 1)); */
     border: none;
     font-size: 1em;
     cursor: pointer;
@@ -108,14 +109,14 @@
 
 .input-box,
 .input-box-hoverable {
+        left: 10vw;
     display: flex;
-    align-items: center; /* Changed from center to flex-end for better alignment */
-    padding: 3px 0px;
-    border-radius: 25px;
+    align-items: center;
+    padding: 0px 0px;
+    border-radius: 15px;
     background: rgba(255, 255, 255, 1);
-    border: 1px solid rgba(227, 227, 227, 1);
-    min-height: 50px;
-    max-height: none; /* Remove max-height constraint to allow expansion */
+    border: 1px solid #FFEB3B;
+    height: 10vh;
 }
 
 .input-field {
@@ -150,15 +151,16 @@
     appearance: none;
     
     /* 2. Make it look like the Gemini button */
-    background: #f0f4f9; /* Light grey-blue */
+    /* background: #f0f4f9; Light grey-blue */
     border: none; /* ✅ Ensure no border on default state */
-    border-radius: 10px;
-    padding: 10px 8px;
+    /* border-radius: 10px; */
+    /* padding: 10px 8px; */
     font-size: 10pt;
     font-weight: 500;
-    color: #444; /* Default text color */
-    cursor: pointer;
-    transition: background-color 0.2s ease, box-shadow 0.2s ease; /* Added box-shadow to transition */
+    /* color: #444; Default text color */
+    cursor: pointer; 
+     /* transition: background-color 0.2s ease, box-shadow 0.2s ease;  */
+  /* Added box-shadow to transition */
 
     /* 3. Remove the default focus outline */
     outline: none; /* ✅ Remove default browser focus outline */
@@ -172,15 +174,15 @@
 }
 
 .model-select-dropdown:hover {
-    background: #e4e9ef; /* Slightly darker on hover */
+    /* background: #e4e9ef; Slightly darker on hover */
 }
 
 /* ✅ Style for when the dropdown is focused (e.g., clicked or tabbed to) */
 .model-select-dropdown:focus {
     /* outline: none;  Already handled above, but good to re-iterate if needed */
     box-shadow: none;/* ✅ A subtle blue glow, like some modern UIs */
-    background-color: #e4e9ef; /* Keep hover background when focused */
-    color: #222; /* ✅ Slightly darker text on focus for better contrast */
+    /* background-color: #e4e9ef; Keep hover background when focused */
+    /* color: #222; ✅ Slightly darker text on focus for better contrast */
 }
 
 /* This styles the <option> elements, but only in some browsers */

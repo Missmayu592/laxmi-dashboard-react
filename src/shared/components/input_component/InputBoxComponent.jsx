@@ -35,7 +35,6 @@ const InputBoxComponent = ({
 }) => {
     const { theme } = useTheme();
     const textareaRef = useRef(null);
-    
     const [selectedModel, setSelectedModel] = useState("gpt-5-mini");
     const modelOptions = ["gpt-4o", "gpt-5-mini"];
 
@@ -89,10 +88,13 @@ const InputBoxComponent = ({
         <div
             className={Styles['input-box']}
             style={{
-                height: 'auto',
-                width: width || '',
-                margin: centered ? '0 auto' : '',
-                transition: 'all ease-in-out 0.5s'
+                position: "fixed",
+                bottom: "1vh",
+                left: "calc(50% + 5vw)",  // ⬅ adjusts center to ignore sidebar
+                transform: "translateX(-50%)",
+                maxWidth: "55vw",            // ⬅ same width as cards area
+                width: "55vw",
+                height:"45px"
             }}
         >
             {/* Magic Button */}
@@ -128,12 +130,12 @@ const InputBoxComponent = ({
                 }}
             />
 
-             {/* ✅ Dropdown MOVED to the right side */}
+            {/* ✅ Dropdown MOVED to the right side */}
             <div className={Styles["model-dropdown-container"]}>
-                <select 
+                <select
                     className={Styles["model-select-dropdown"]}
-                    value={selectedModel} 
-                    onChange={handleModelChange} 
+                    value={selectedModel}
+                    onChange={handleModelChange}
                 >
                     {modelOptions.map((model) => (
                         <option key={model} value={model}>
@@ -156,7 +158,7 @@ const InputBoxComponent = ({
                 </button>
             </Show>
 
-            
+
 
             {/* Generate/Stop Buttons */}
             <Show when={!loading}>

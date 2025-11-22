@@ -1,5 +1,5 @@
 .main-container {
-    width: calc(85vw - 13.5vw);
+    width: calc(92vw - 13.5vw);
     margin: 0 auto;
     height: calc(96vh - 10px);
     padding: 0px;
@@ -25,6 +25,7 @@
 .prompt-scroll-container {
     overflow-y: auto;
     transition: all ease-in-out 1s;
+    width:103%
 }
 
 .answer-container {
@@ -295,6 +296,7 @@
 
 
 .recent-trending-container {
+    /* margin-left: 83px;
     position: absolute;
     width: 100%;
     padding: 10px 10px 10px 15px;
@@ -303,17 +305,17 @@
     background: rgba(255, 255, 255, 1);
     /* backdrop-filter: blur(30px) saturate(180%);
     -webkit-backdrop-filter: blur(30px) saturate(180%); */
-    border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    /* border-radius: 10px;
+    border: 1px solid #FFEB3B;;
     box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px,
         rgba(0, 0, 0, 0.06) 0px 1px 2px 0px;
     overflow-y: auto;
-    z-index: 12;
+    z-index: 12; */ 
 }
 
 
 .top-recent-trending {
-    top: 9vh;
+    top: -24vh;
 }
 
 .bottom-recent-trending {
@@ -358,7 +360,7 @@
     all: unset;
     float: right;
     font-weight: 600;
-    color: #7A2C8B;
+    color: #0e0d0d;
     /* text-decoration: underline; */
     font-size: 7pt;
 }
@@ -398,7 +400,7 @@
 .scroll-button-container{
     position: absolute;
     top: -42px;
-    right: 140px;
+    right: 85px;
     width: 29px;
     height: 29px;
     border-radius: 50px;
@@ -425,5 +427,23 @@
 
 .scroll-button-container:hover .scroll-hover-title{
     visibility: visible;
+}
+.question-type-container {
+  /* background-color: #FFFFFF;
+  display: flex;
+  position: fixed;
+  bottom: 20px;
+  left: calc(50% + 5vw);
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 10px;
+
+  width: max-content;
+  /* max-width: 350px; */
+  /* padding: 16px 20px;
+
+  border-radius: 14px;
+  /* box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.15); */
+  /* z-index: 1000;  */
 }
 

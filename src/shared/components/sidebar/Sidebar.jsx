@@ -250,7 +250,7 @@ const Sidebar = () => {
                 ))}
             </div>
 
-            <div className={Styles['sidebar-acitveTab-info']}>
+            {/* <div className={Styles['sidebar-acitveTab-info']}>
                 <div>
                     <img src={activetabICon} alt="" />
                 </div>
@@ -258,7 +258,7 @@ const Sidebar = () => {
                     <div><p className={Styles['sidebar-acitveTab-subinfo1']}>Current Dataset</p></div>
                     <div><p className={Styles['sidebar-acitveTab-subinfo2']}>{dataSetName}</p></div>
                 </div>
-            </div>
+            </div> */}
         </div>
     );
 };

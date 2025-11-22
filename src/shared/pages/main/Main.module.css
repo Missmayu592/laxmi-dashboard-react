@@ -2,7 +2,7 @@
     width: 100vw;
     height: 100vh;
     background: #FAFAFA;
-    /* background: linear-gradient(to bottom, #FFFFFF, #F8E08E4D, #F277C640) */
+     background: linear-gradient(180deg,#F8F9FA 0%,#e4daa9 100%);
 }
 
 .layout {

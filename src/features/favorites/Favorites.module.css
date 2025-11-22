@@ -1,7 +1,7 @@
 .main-container {
     width: calc(85vw - 10vw);
-    margin: 0 auto;
-    height: calc(100vh - (4vh + 5px));
+    margin-top: 38px;
+    height: calc(93vh - (4vh + 5px));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -96,7 +96,7 @@
 .favoriteIcon {
     cursor: pointer;
     font-size: 18px;
-    color: #a32cc4;
+        color: #5e5d5d;
 }
 
 .searchIcon {

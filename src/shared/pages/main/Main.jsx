@@ -43,6 +43,7 @@ const Main = () => {
             {/* <Header /> */}
             <div className={Styles['layout']}>
                 <Sidebar />
+                 <FeatureBar />
                 <div className={Styles['content-main-container']}>
                     <Routes>
                         <Route path="/" element={<Navigate to={"/main/prompt"} />} />
@@ -70,7 +71,6 @@ const Main = () => {
                     </Routes>
                     <Footer />
                 </div>
-                <FeatureBar />
             </div>
         </div>
     )

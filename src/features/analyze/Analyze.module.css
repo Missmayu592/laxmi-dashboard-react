@@ -1,11 +1,12 @@
 .main-container {
+    margin-top: 44px;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
     background-color: transparent;
     overflow: auto;
-    height: calc(100vh - (4vh + 5px));
+    height: calc(92vh - (4vh + 5px));
 }
 
 

@@ -1,7 +1,7 @@
-import React, { useLayoutEffect, useRef, useState } from 'react'
+import React, { useLayoutEffect,useEffect, useRef, useState } from 'react'
 import Loader from '../components/loader/Loader';
 import Styles from "./ChatHistory.module.css"
-import { useLocation, useNavigate } from 'react-router-dom';
+import { UNSAFE_createClientRoutesWithHMRRevalidationOptOut, useLocation, useNavigate } from 'react-router-dom';
 import { RiSparkling2Line } from 'react-icons/ri';
 import Show from '../components/show/Show';
 import Descriptive from '../components/common_charts/descriptive_answer/Descriptive';
@@ -30,11 +30,13 @@ export const toggleInsight = (i, setExpandedInsights) => {
     }));
 };
 
+ 
 const ChatHistory = () => {
     const [isLoading, setIsLoading] = useState(false);
     const location = useLocation();
     const historyData = location?.state?.item;
     const [showInsights, setShowInsights] = useState(false);
+    const [firstName, setFirstName] = useState("");
     const navigate = useNavigate()
     const scrollContainerRef = useRef(null);
     const [copid, setCopied] = useState({
@@ -43,6 +45,13 @@ const ChatHistory = () => {
         isQuestionClicked: false,
         copiedIndex: null
     })
+
+    useEffect(() => {
+  const storedName = sessionStorage.getItem("firstName");
+  if (storedName) {
+    setFirstName(storedName);
+  }
+}, []);
 
     useLayoutEffect(() => {
         if (scrollContainerRef.current) {
@@ -130,7 +139,7 @@ const ChatHistory = () => {
 
 
     return (
-        <div className={Styles['main-container']}>
+        <div className={Styles['main-container'] }style={{ marginTop: '40px' }}>
             <div className={Styles["info-container"]}>
                 <div className={Styles["breadcrums"]}>
                     <span
@@ -148,7 +157,7 @@ const ChatHistory = () => {
                         style={{ all: 'unset', cursor: 'pointer' }}
                         onClick={handleBackNavigation}
                     >
-                        History &gt; Users
+                        History &gt; User &gt;{firstName}
                     </button>
                 </div>
             </div>

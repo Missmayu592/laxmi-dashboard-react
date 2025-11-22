@@ -299,10 +299,12 @@ export const handleClickFavourite = async ({
         onSuccess();
       }
     }
-    setFavouriteStars((prev) => ({
-      ...prev,
-      [item.chat_history_id]: !prev[item.chat_history_id],
-    }));
+    setFavouriteStars((prev) => {
+      const updated = { ...prev };
+      const id = item.chat_history_id;
+      updated[id] = !prev[id];
+      return updated;
+    });
     await fetchAllQuestions({
       setIsLoading,
       setDefaultData,
@@ -445,9 +447,6 @@ export const fetchQueryResponse = async ({
         };
 
 
-       
-    
-
         if (!prevData[key]) prevData[key] = [];
         const lastIndex = prevData[key].length - 1;
 
@@ -464,7 +463,7 @@ export const fetchQueryResponse = async ({
       setLoaderState(false);
       return;
     }
- fetchHistory(fetchApi, url, tabId, setHistory);
+    fetchHistory(fetchApi, url, tabId, setHistory);
     const responseQuestion = raw.question ?? raw.Question ?? bodyToSend.question;
     const new_chat_id = raw.new_chat_id ?? raw.newChatId ?? null;
     const chat_history_id = raw.chat_history_id ?? raw.ChatHistory_id ?? null;
@@ -473,7 +472,7 @@ export const fetchQueryResponse = async ({
 
     const visualization = raw.visualization ?? null;
     const visualization_status = raw.visualization_status ?? null;
-    const model = raw.model?? null;
+    const model = raw.model ?? null;
     let responseText = raw.response || raw.responseText || raw.response_text || "";
 
     const mainResponse = typeof responseText === 'string' ? responseText :
@@ -610,7 +609,7 @@ export const fetchQueryResponse = async ({
         data: normalizedData,
         chat_history_id: chat_history_id,
         visualization_status: visualization_status,
-        model:model,
+        model: model,
         message: mainResponse,
         multiLine: multiLine,
         response: response.response
@@ -642,13 +641,13 @@ export const fetchQueryResponse = async ({
             query_status: Success,
             visualization_type: finalVizType,
             chat_history_id: chat_history_id,
-            
+
           },
         ],
       };
     });
 
-   
+
     if (new_chat_id && !storedSessionId) {
       sessionStorage.setItem(sessionIdKey, new_chat_id);
       setSessionId(new_chat_id);
@@ -686,6 +685,8 @@ export const handleScrollBtn = (
   setScrollPosition
 ) => {
   let targetElement;
+  console.log(direction);
+
 
   if (direction === "bottom") {
     targetElement = document.getElementById("last-answer");
@@ -714,7 +715,7 @@ export const handleRefresh = () => {
 const PromptTab = () => {
   const {
     fetchLeftHistory,
-    
+
     setAnalyzedata,
     analyzeData,
     answers,
@@ -834,7 +835,7 @@ const PromptTab = () => {
     "Processing the customer service information for visualization...",
     "Visualizations are being generated and will be displayed soon...",
   ];
- console.log('anaylze data->',analyzeData)
+  console.log('anaylze data->', analyzeData)
   const LoaderMsg3 = [
     "Your request is being received and queued for analysis...",
     "We're analyzing the bank reconciliation data to extract insights...",
@@ -858,13 +859,23 @@ const PromptTab = () => {
   };
 
   const handleInputFocus = () => {
-    setRecentTrendingQueries((prevState) => ({
-      ...prevState,
-      open: !prevState.open,
+    // fetch new recent questions every time input is clicked
+    fetchRecentAndTrendingQueries({
+      fetchApi,
+      url,
+      allPaths,
+      currentPath,
+      setRecentTrendingQueries,
+    });
+
+    // always open menu — do NOT toggle
+    setRecentTrendingQueries(prev => ({
+      ...prev,
+      open: true,
     }));
+
     setisRefreshed(true);
   };
-
   const RecentTrending = () => {
     const [expandedSections, setExpandedSections] = useState({
       recent: false,
@@ -884,37 +895,53 @@ const PromptTab = () => {
       },
     ];
 
+
     const toggleViewAll = (key) => {
       setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-    return (
-      <div
-        key={showDashboard}
-        style={{
-          width:
-            currentTabAnswers?.length === 0 && showDashboard
-              ? "58vw"
-              : currentTabAnswers?.length === 0 && !showDashboard
-                ? "47.8vw"
-                : "58vw",
-          left:
-            currentTabAnswers?.length === 0 && showDashboard
-              ? "5.2vw"
-              : currentTabAnswers?.length === 0 && !showDashboard
-                ? "4.3vw"
-                : "5.2vw",
-        }}
-        className={`${Styles["recent-trending-container"]} ${currentTabAnswers?.length === 0
-          ? Styles["top-recent-trending"]
-          : Styles["bottom-recent-trending"]
-          }`}
-      >
+   return (
+  <div
+    key={showDashboard}
+    className={`${Styles["recent-trending-container"]} ${
+      currentTabAnswers?.length === 0
+        ? Styles["top-recent-trending"]
+        : Styles["bottom-recent-trending"]
+    }`}
+    style={{
+      top:"65vh",
+     position: "fixed",
+  bottom: "20px",
+  left: "calc(50% + 5vw)",
+  transform: "translateX(-50%)",
+  display: "flex",
+  flexDirection: "column",
+  gap: "12px",
+
+  background: "#FFFFFF",
+  padding: "16px 20px",
+  borderRadius: "14px",
+  boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.15)",
+  zIndex: 2000,
+
+  width: "max-content",
+  maxWidth: "650px",        // prevents oversizing
+  transition: "max-height 0.3s ease",
+
+  overflowY: "auto",
+  maxHeight:
+    expandedSections.recent || expandedSections.trending
+      ? "420px" // shows 5 questions
+      : "260px" // shows 3 questions
+    }}
+  >
+
         {questionsObj?.map((ques, index) => {
           const isExpanded = expandedSections[ques.key];
-          const displayedQuestions = isExpanded
-            ? ques?.questionList
-            : ques?.questionList?.slice(0, 3);
+          const displayedQuestions = expandedSections[ques.key]
+  ? ques?.questionList.slice(0, 5)  // show 5 on View More
+  : ques?.questionList.slice(0, 3); 
+
 
           return (
             <div className={Styles["question-type-container"]} key={index}>
@@ -947,13 +974,13 @@ const PromptTab = () => {
                 ))}
               </div>
               {ques.questionList.length > 3 && (
-                <button
-                  className={Styles["view-all-button"]}
-                  onClick={() => toggleViewAll(ques.key)}
-                >
-                  {isExpanded ? "View Less" : "View All"}
-                </button>
-              )}
+  <button
+    className={Styles["view-all-button"]}
+    onClick={() => toggleViewAll(ques.key)}
+  >
+    {expandedSections[ques.key] ? "View Less" : "View More"}
+  </button>
+)}
             </div>
           );
         })}
@@ -963,6 +990,7 @@ const PromptTab = () => {
 
   const scrollContainerRef = useRef(null);
   const prevTabIdRef = useRef(tabId);
+  console.log("recentQ", recentTrendingQueries);
 
   useEffect(() => {
     if (prevTabIdRef.current !== tabId) {
@@ -1012,7 +1040,6 @@ const PromptTab = () => {
       sessionStorage.setItem("tabId", tabId);
     }
   }, [tabId]);
- 
   const getFavoritesList = async ({ empId, setfavoriteList }) => {
     try {
       const tabId = sessionStorage.getItem("tabId")
@@ -1020,7 +1047,7 @@ const PromptTab = () => {
         "POST",
         url.favorites.favorite_chat,
         false,
-        { "username": empId , dataset_id:tabId }
+        { "username": empId, dataset_id: tabId }
       );
 
       if (Array.isArray(favouriteRespo)) {
@@ -1056,27 +1083,30 @@ const PromptTab = () => {
 
     setisRefreshed(false);
   }, [allPaths[currentPath]]);
-
   useEffect(() => {
     const currentTabAnswers = answers[`answerTab${tabId}`] || [];
-    const matchedFavorites = {};
 
-    currentTabAnswers.forEach((item, index) => {
-      const key = item?.chat_history_id;
+    setFavouriteStars(prev => {
+      const updated = { ...prev };
 
-      if (item?.chat_history_id) {
-        const isFavorite = favoriteList.some(
-          (fav) =>
-            Number(fav?.ChatHistory_id) === Number(item?.chat_history_id)
+      currentTabAnswers.forEach(item => {
+        const id = item?.chat_history_id;
+        if (!id) return;
+
+        const isFavInAPI = favoriteList.some(
+          fav => Number(fav?.ChatHistory_id) === Number(id)
         );
-        matchedFavorites[key] = isFavorite;
-      } else {
-        matchedFavorites[key] = false;
-      }
-    });
 
-    setFavouriteStars(matchedFavorites);
-  }, [answers, favoriteList, currentPath]);
+        // ⚠️ Only set favourite if not already stored in state
+        // (Prevents wiping manually toggled stars)
+        if (prev[id] === undefined) {
+          updated[id] = isFavInAPI;
+        }
+      });
+
+      return updated;
+    });
+  }, [favoriteList, answers, tabId]);
 
   useEffect(() => {
     const answerLast = document.getElementById("lastAnswer");
@@ -1174,31 +1204,34 @@ const PromptTab = () => {
       <div
         key={`answerTab${allPaths[currentPath]}`}
         className={Styles["prompt-scroll-container"]}
+
         style={{
           height: showDashboard ? "calc(82vh - 38px)" : "auto",
           transition: "height 1s ease-in-out",
-          maxHeight: "calc(82vh - 38px)",
+          maxHeight: "calc(82vh + 50px)",
         }}
       >
         <h1 className={Styles["Welcome-msg"]} id={"top-container"}>
-          {" "}
-          {`How can I help you, ${userFirstName}`}
-        </h1>
 
+        </h1>
+        <DefaultPrompts
+          showDashboard={showDashboard} handleSubmiQuery={submitQuery} loadingState={loading} refreshQueries={refreshQueries} defaultData={defaultData} setDefaultData={setDefaultData}
+        />
         <Show when={currentTabAnswers.length === 0}>
           <div
             className="input-container"
             ref={inputContainerRef}
             id={Styles["top-input-container"]}
             style={{
-              width: showDashboard ? "70.5vw" : "58.5vw",
-              margin: "0 auto",
-              position: "relative",
+
+
+              // height: "58px",
+              zIndex: 999,
             }}
           >
-            <Show when={recentTrendingQueries?.open && promptText?.length < 1}>
-              <RecentTrending />
-            </Show>
+           {recentTrendingQueries?.open && promptText?.length < 1 && (
+  <RecentTrending />
+)}
 
             <InputBoxComponent
               loading={loading}
@@ -1219,13 +1252,11 @@ const PromptTab = () => {
           </div>
         </Show>
 
-        <DefaultPrompts
-          showDashboard={showDashboard} handleSubmiQuery={submitQuery} loadingState={loading} refreshQueries={refreshQueries} defaultData={defaultData} setDefaultData={setDefaultData}
-        />
+
 
         {currentTabAnswers.map((item, i) => {
           const lastAnswer = i === currentTabAnswers.length - 1;
-          console.log("item->",item)
+          console.log("item->", item)
 
           return (
             <div
@@ -1345,7 +1376,7 @@ const PromptTab = () => {
                     columnWidth={"40%"}
                     bgWhite={true}
                     chartData={Array.isArray(item?.data) ? item.data : []}
-                    chartName= {item?.model}
+                    chartName={item?.model}
                     dataLabels={true}
                     legends={true}
                     showLabels={true}
@@ -1491,7 +1522,7 @@ const PromptTab = () => {
                     columnWidth={"40%"}
                     bgWhite={true}
                     chartName={item?.model}
-                    chartData={ Array.isArray(item?.data) ? item.data : []}
+                    chartData={Array.isArray(item?.data) ? item.data : []}
                     content={item?.chart_description}
                     autoStart={lastAnswer}
                     dataLabels={true}
@@ -1761,6 +1792,9 @@ const PromptTab = () => {
             position: "relative",
           }}
         >
+           {recentTrendingQueries?.open && promptText?.length < 1 && (
+    <RecentTrending />
+  )}
           <InputBoxComponent
             loading={loading}
             value={promptText}
@@ -1770,10 +1804,6 @@ const PromptTab = () => {
             height={"7vh"}
             onSubmit={() => {
               submitQuery(promptText);
-              setRecentTrendingQueries((prevState) => ({
-                ...prevState,
-                open: false,
-              }));
             }}
             onClear={() => handleClearChat(setAnswers, allPaths, currentPath, tabId)}
             hoverable={
@@ -1807,7 +1837,7 @@ const PromptTab = () => {
           </button>
         </div>
       </Show>
-      <Loader loading={isLoading}/>
+      <Loader loading={isLoading} />
     </div>
   );
 };
