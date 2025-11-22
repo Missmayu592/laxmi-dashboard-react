@@ -17,24 +17,25 @@
 // ];
 
 export const colors1 = [
-  "#28A745", // ✅ Green (for High)
-  "#FF4D4D", // 🔴 Red (for Low)
-  "#FFA500", // 🟠 Orange (for Average)
-  "rgb(252, 183, 29)",
-  "#FFE6A2",
-  "#FCA12C", // Golden Orange
-  "#C91429", // Red
-  "#EED833", // Yellow
-  "#FCB71D", // Orange (base color)
-  "#FF4D56", // Pinkish Red
-  "#E86C30", // Deep Orange
-  "#FCA636", // Lighter Orange
-  "#FCA046", // Warm Orange
-  "#FCB02F", // Muted Orange
-  "#FCAB19", // Vibrant Orange
-  "#FFBB2A",
-  "#FFE9AB",
-  "#FFC57F",
+  "#E9B339", // ✅ Green (for High)
+  "#B8B8B9", // 🔴 Red (for Low)
+   '#E9B339',
+    '#A0A0A1',
+    '#707072',
+    '#B8B8B9',
+    '#E2E2E2',
+    "#414143",
+    "#707072", 
+  '#E9B339',
+    '#A0A0A1',
+    '#707072',
+    '#B8B8B9',
+    '#E2E2E2',
+    "#414143",
+    "#707072", // Vibrant Orange
+   '#E9B339',
+    '#A0A0A1',
+    '#707072',
 ];
 
 
@@ -56,16 +57,17 @@ export const colors2 = [
 ];
 
 export const colors3 = [
-    '#E78F00',
-    '#FCB71D',
-    '#D5293D',
-    '#FFA352',
-    '#FF6274',
-    "#FADD5E"
+    '#E9B339',
+    '#A0A0A1',
+    '#707072',
+    '#B8B8B9',
+    '#E2E2E2',
+    "#414143",
+    "#707072",
 ];
 
 export const colors4 = [
-    '#FF4D56',
+    '#111114',
     '#FCB71D',
     '#C91429',
     '#E86C30',
@@ -73,11 +75,11 @@ export const colors4 = [
 ];
 
 export const colors5 = [
-    '#EED833',
-    '#FF4D56',
-    '#C91429',
-    '#FCB71D',
-    '#E86C30',
+    '#828282',
+    '#E9B339',
+    '#828282',
+    '#E9B339',
+    '#828282',
 ];
 
 export const colors6 = [

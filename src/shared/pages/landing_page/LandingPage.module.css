@@ -1,12 +1,10 @@
 .main-container {
-    background-color: lavender;
-    width: 100vw;
-    height: calc(100vh - 5vh);
+  background: linear-gradient(180deg,#ffea83 0%,#F8F9FA 100%);
 }
 
 
 .logoImg {
-    width: 127px;
+    width: 40px;
     margin: 5px;
 }
 
@@ -147,7 +145,7 @@ hr {
     display: flex;
     align-items: center;
     flex-direction: column;
-    margin-top: 3rem;
+     margin-top: 6px;
     position: relative;
 }
 
@@ -168,7 +166,7 @@ hr {
 .colliding-div {
     width: 90vw;
     max-width: 1200px;
-    height: 32vh;
+    height: 20vh;
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -196,7 +194,7 @@ hr {
     left: 50%;
     transform: translate(-50%, -50%);
     border-radius: 5px;
-    background: #651FFB;
+    background:#111114;
     width: 200px;
     text-align: center;
     height: 45px;
@@ -208,7 +206,8 @@ hr {
 .span-text-button {
     background-color: transparent;
     padding: 8px 16px;
-    color: #FFFFFF;
+    color:  #FAFAFA;
+;
     border: none;
     font-size: 11pt;
     cursor: pointer;
@@ -258,7 +257,7 @@ hr {
 }
 
 .modalContent {
-    background-color: white;
+     background-color: white;
     border-radius: 12px;
     width: 100%;
     max-width: 700px;
@@ -267,8 +266,8 @@ hr {
 }
 
 .modalHeader {
-    background: linear-gradient(90deg, #a074ff, #7434ff, #e51ffb);
-    color: white;
+    background: linear-gradient(180deg,#F8F9FA 0%,#e4daa9 100%);
+    color:black;
     padding: 24px 32px;
     border-top-left-radius: 12px;
     border-top-right-radius: 12px;
@@ -347,12 +346,13 @@ hr {
 }
 
 .submitButton {
-    width: 100%;
-    padding: 16px;
-    font-size: 16px;
+    width: 35%;
+    padding: 11px;
+    font-size: 12px;
     font-weight: 600;
-    color: #651ffb;
-    border: 1px solid #8a2be2;
+    background-color: black;
+    color: white;
+    border: 1px solid;
     border-radius: 8px;
     cursor: pointer;
     display: flex;
@@ -360,11 +360,12 @@ hr {
     justify-content: center;
     gap: 10px;
     transition: background-color 0.3s;
+    margin: 0 auto;
 }
 
 .submitButton:hover {
     color: whitesmoke;
-    background-color: #8a2be2;
+    /* background-color: #8a2be2; */
 }
 
 .closeButton {
@@ -373,7 +374,7 @@ hr {
     right: 32px;
     background-color: transparent;
     border: none;
-    color: white;
+    color:  black;
     font-size: 28px;
     cursor: pointer;
     padding: 0;
@@ -387,7 +388,7 @@ hr {
 }
 
 .closeButton:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    /* background-color:  black; */
 }
 
 

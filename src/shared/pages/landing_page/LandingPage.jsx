@@ -11,7 +11,7 @@ import { contextData } from '../../../contexts/MainContext'
 import { actBody } from '../../constants/activityBody'
 import LogoutModal from '../../modals/logout/LogoutModal'
 import { handleLogout } from '../../components/feature_bar/FeatureBar'
-import RntLogo from "../../../assets/svgs/RntLogo.svg"
+import LaxmiLogo from "../../../assets/svgs/LaxmiLogo.png"
 import Loader from '../../components/loader/Loader'
 import { FaTrash } from "react-icons/fa"
 import Fail from '../../modals/fail/Fail'
@@ -194,7 +194,7 @@ const LandingPage = () => {
             <div className={Styles['main-container']}>
                 <div className={Styles["navbar"]}>
                     <div className={Styles['Logo-div']}>
-                        <img className={Styles['logoImg']} src={RntLogo} alt="Logo" />
+                        <img className={Styles['logoImg']} src={LaxmiLogo} alt="Logo" />
                     </div>
 
                     <div className={Styles["profile-div"]}>

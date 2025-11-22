@@ -7,8 +7,8 @@ import Styles from "./Login.module.css";
 import { fetchApi } from "../../../services/http/HttpMethod";
 import { url } from "../../../../environments/api_urls";
 import Fail from "../../../modals/fail/Fail";
-import RntLogo from "../../../../assets/svgs/RntLogo.svg";
-import landingPage_image from "../../../../assets/svgs/loginpage-image.svg";
+import LaxmiLogo from "../../../../assets/svgs/LaxmiLogo.png";
+import landingPage_image from "../../../../assets/svgs/loginpage-image.png";
 
 const Login = () => {
   const [loading, setLoading] = useState(false);
@@ -85,7 +85,7 @@ const Login = () => {
         false,
         bodyToSend
       );
-     
+      
       if (!response?.message) {
         setLoading(false)
         setOpenModal({ ...openModal, fail: true, message: "Failed to login." });
@@ -132,17 +132,20 @@ const Login = () => {
             {/* <img src={Logo} alt="Logo" data-testid="genaiImg" className={Styles['login-abfl-Logo']}/>
                         <img src={verticalLine} alt="verticalLine" className={Styles['login-VerticalLine']}/> */}
             <img
-              src={RntLogo}
-              alt="RntLogo"
+              src={LaxmiLogo}
+              alt="LaxmiLogo"
               data-testid="genaiImg1"
               className={Styles["login-rntLogo"]}
             />
+            <div className={Styles["company-title"]}>
+              LAXMI ORGANIC INDUSTRIES LTD
+            </div>
           </div>
 
           <div className={Styles["login-text"]}>
             <p className={Styles["login-text-one"]}>Login</p>
             <p className={Styles["login-text-two"]}>
-              Login to your account to get started.
+              To explore insights, automation and smart features.
             </p>
           </div>
 
@@ -153,7 +156,7 @@ const Login = () => {
           <div className={Styles["formContent"]}>
             <div className={Styles["loginField"]}>
               <div className="label-container">
-                <span className={Styles["login-input-label"]}>Email</span>
+                <span className={Styles["login-input-label"]}>Email ID</span>
                 {errorMessage.username && (
                   <span style={{ color: "red" }}>*</span>
                 )}
@@ -161,7 +164,7 @@ const Login = () => {
               <input
                 data-testid="usernameId"
                 type="text"
-                placeholder="Enter your Username"
+                placeholder="Enter register E-mail ID"
                 onChange={(e) => handleChange("username", e)}
                 onKeyUp={handleKeyPress}
                 className={Styles["login-input"]}

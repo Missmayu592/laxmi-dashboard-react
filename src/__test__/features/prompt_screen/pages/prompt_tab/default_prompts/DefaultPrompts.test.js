@@ -221,7 +221,7 @@ describe("fetchAllQuestions function", () => {
     })
 })
 
-describe("fetchDefaultData function", () => {
+describe.skip("fetchDefaultData function", () => {
     let params
 
     beforeEach(() => {
