@@ -123,12 +123,19 @@ const Favorites = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [isFavorite, setIsFavorite] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [firstName, setFirstName] = useState("");
     // const { setViewData } = useContext(contextData);
 
     const navigate = useNavigate();
     useEffect(() => {
     }, [favList, isFavorite]);
 
+  useEffect(() => {
+  const storedName = sessionStorage.getItem("firstName");
+  if (storedName) {
+    setFirstName(storedName);
+  }
+}, []);
 
     const currentPaths = [
         "/main/loan-performance/Favorites",
@@ -160,7 +167,7 @@ const Favorites = () => {
         <div className={styles["main-container"]}>
             <div className={styles["backWrapper"]}>
                 <div className={styles["breadcrums"]}>
-                    <button style={{ all: 'unset', cursor: 'pointer', width: '130px', color: '#9A9A9A' }} onClick={() => navigate(currentBackPath())}>Favorites &gt; Users</button>
+                    <button style={{ all: 'unset', cursor: 'pointer', width: '130px', color: '#9A9A9A' }} onClick={() => navigate(currentBackPath())}>Favorites &gt; User &gt; {firstName} </button>
                     <h1 style={{ fontSize: "18px", marginBottom: "3px" }}>Favorites</h1>
                 </div>
             </div>

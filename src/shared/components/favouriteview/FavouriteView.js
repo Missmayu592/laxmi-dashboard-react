@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 // import { contextData } from '../../../contexts/MainContext'
 import Styles from '../../../features/prompt_screen/PromptScreen.module.css';
 import StylesView from './FavouriteView.module.css'
@@ -25,7 +25,7 @@ const FavouriteView = () => {
     // Normalize data structure to handle both old and new API formats
     const normalizeViewData = (data) => {
         if (!data) return null;
-        
+
         return {
             chat_question: data.question || data.chat_question || '',
             chat_answer_json: {
@@ -34,7 +34,7 @@ const FavouriteView = () => {
                 insight_title: data.chat_answer_json?.insight_title || 'Key Insights',
                 visualization_type: data.visualization?.visualization_type || data.chat_answer_json?.visualization_type || 'No Visualization',
                 chart_description: data.visualization?.data_description || data.chat_answer_json?.data_description || '',
-                data: data.visualization.data || data.chat_answer_json?.data ,
+                data: data.visualization.data || data.chat_answer_json?.data,
                 data_description: data.response || data.chat_answer_json?.data_description || '',
                 message: data.response || data.chat_answer_json?.message || '',
                 multiLine: data.visualization?.multiLine || data.chat_answer_json?.multiLine || false
@@ -43,6 +43,17 @@ const FavouriteView = () => {
     }
 
     const normalizedData = normalizeViewData(viewData);
+    // let storedName = 'abc';
+
+    const [firstName, setFirstName] = useState("");
+    useEffect(() => {
+        const storedName = sessionStorage.getItem("firstName");
+
+        if (storedName) {
+            setFirstName(storedName);
+        }
+    }, []);
+
 
     console.log('viewData', normalizedData);
 
@@ -57,7 +68,7 @@ const FavouriteView = () => {
             </Show>
             <Show when={preference == "favorites"}>
                 <BreadcrumbHeader
-                    breadcrumbs={["Favorites", "Users"]}
+                    breadcrumbs={["Favorites", "User", firstName]}
                     title="Favorites"
                     backPath="/main/loan-performance/Favorites"
                 />
@@ -76,7 +87,7 @@ const FavouriteView = () => {
                                 style={{ cursor: "pointer" }}
                             >
                                 <span><RiSparkling2Line size={16} />&nbsp;</span>
-                                <span style={{fontWeight:"600"}}>{normalizedData?.chat_answer_json?.insight_title || ''} </span> 
+                                <span style={{ fontWeight: "600" }}>{normalizedData?.chat_answer_json?.insight_title || ''} </span>
                             </p>
 
                             <p>{normalizedData?.chat_answer_json?.insights}</p>
@@ -119,7 +130,7 @@ const FavouriteView = () => {
                     </div>
                 </Show>
 
-                <Show when={normalizedData?.chat_answer_json?.visualization_type === "pie chart"|| normalizedData?.chat_answer_json?.visualization_type === "pie"}>
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "pie chart" || normalizedData?.chat_answer_json?.visualization_type === "pie"}>
                     <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "560px" }}>
                         <PieChart chartData={normalizedData?.chat_answer_json?.data} bgWhite={true} chartName={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} reduceMinHeight={true} download={false} />
@@ -147,7 +158,7 @@ const FavouriteView = () => {
                     </div>
                 </Show>
 
-                <Show when={normalizedData?.chat_answer_json?.visualization_type === "table" || normalizedData?.chat_answer_json?.visualization_type === null  }>
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "table" || normalizedData?.chat_answer_json?.visualization_type === null}>
                     <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <TableChart
                         chartData={normalizedData?.chat_answer_json?.data}
@@ -160,7 +171,7 @@ const FavouriteView = () => {
                     <Descriptive fontWeight={'400'} width={'80%'} content={normalizedData?.chat_answer_json?.data_description} showIcon={true} />
                 </Show>
 
-                <Show when={normalizedData?.chat_answer_json?.visualization_type === "gauge" || normalizedData?.chat_answer_json?.visualization_type === null }>
+                <Show when={normalizedData?.chat_answer_json?.visualization_type === "gauge" || normalizedData?.chat_answer_json?.visualization_type === null}>
                     <div className={StylesView.chartTitle}>{normalizedData?.chat_answer_json?.chart_description}</div>
                     <div className={StylesView.graphWrapper} style={{ width: "550px" }}>
                         <BarChart chartWidth={550} columnWidth={'30%'} bgWhite={true} chartData={normalizedData?.chat_answer_json?.data} chartName={normalizedData?.chat_answer_json?.chart_description} dataLabels={true} legends={true} showLabels={true} zoomFeature={true} download={false} />

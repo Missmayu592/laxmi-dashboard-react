@@ -1,13 +1,14 @@
 .main-container {
-    height: 4vh;
-    margin-top: 5px;
-    border-radius: 10px 10px 0px 0px;
+   height: 2vh;
+    margin-top: -8px;
+    border-radius: 7px 10px 46px 0px;
     display: flex;
     justify-content: center;
     align-items: center;
     font-size: 9pt;
     text-transform: capitalize;
-    /* box-shadow: var(--global-shadow); */
+    box-shadow: var(--global-shadow);
     color: rgba(195, 195, 195, 1);
+    /* background: var(--global-white-to-dark-gray-bg-color);
     /* background: var(--global-white-to-dark-gray-bg-color); */
 }

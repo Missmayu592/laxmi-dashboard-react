@@ -377,7 +377,7 @@ const LandingPage = () => {
                 message={failModal.message}
                 handleOnCancel={handleCloseFailModal}
             />
-            <Footer />
+            {/* <Footer /> */}
         </>
     )
 }
