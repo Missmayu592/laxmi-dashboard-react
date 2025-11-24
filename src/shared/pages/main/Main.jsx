@@ -69,7 +69,7 @@ const Main = () => {
 
 
                     </Routes>
-                    <Footer />
+                    {/* <Footer /> */}
                 </div>
             </div>
         </div>
