@@ -89,7 +89,7 @@ const InputBoxComponent = ({
             className={Styles['input-box']}
             style={{
                 position: "fixed",
-                bottom: "1vh",
+                bottom: "-0.3vh",
                 left: "calc(50% + 5vw)",  // ⬅ adjusts center to ignore sidebar
                 transform: "translateX(-50%)",
                 maxWidth: "55vw",            // ⬅ same width as cards area
