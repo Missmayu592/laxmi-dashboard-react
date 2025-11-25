@@ -354,11 +354,11 @@ textarea {
         position: absolute;
         top: 50%;
         /* left: -56px; */
-        left: -31px;
+        left: -26px;
         transform: translateY(-55%);
         z-index: 15;
         box-sizing: border-box;
-        padding: 0px 15px;
+        padding: 0px 18px;
     }
 
 
@@ -367,7 +367,7 @@ textarea {
         justify-content: flex-start;
         align-items: center;
         margin-bottom: 10px;
-        gap: 7px;
+        gap: 12px;
         overflow-x: auto;
         overflow-y: hidden;
         padding: 0px 0px;

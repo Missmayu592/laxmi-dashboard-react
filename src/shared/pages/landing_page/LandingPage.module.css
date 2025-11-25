@@ -1,5 +1,5 @@
 .main-container {
-  background: linear-gradient(180deg,#ffea83 0%,#F8F9FA 100%);
+   background: linear-gradient(180deg,#F8F9FA 0%,#e4daa9 100%);
 }
 
 
@@ -166,7 +166,7 @@ hr {
 .colliding-div {
     width: 90vw;
     max-width: 1200px;
-    height: 20vh;
+    height: 50vh;
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -538,7 +538,7 @@ hr {
         width: 100%;
         max-width: 1200px;
         margin: 0 auto;
-        padding: 0px 0px 0px 191px;
+        padding: 0px 0px 11px 191px;
     }
 
 }
