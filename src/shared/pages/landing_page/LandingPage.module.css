@@ -1,8 +1,10 @@
 .main-container {
    background: linear-gradient(180deg,#F8F9FA 0%,#e4daa9 100%);
-       height: 100vh;
+   height: 100vh;
+   display: flex;
+   flex-direction: column;
+   overflow: hidden;
 }
-
 
 .logoImg {
     width: 40px;
@@ -23,7 +25,6 @@
 }
 
 .profile-subDiv {
-    /* width: 110px; */
     position: absolute;
     top: 30px;
     right: 10px;
@@ -31,6 +32,7 @@
     flex-direction: column;
     box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;
     border-radius: 4px;
+    z-index: 100;
 }
 
 hr {
@@ -38,7 +40,6 @@ hr {
     margin: 0px auto;
     background: #BABABA;
 }
-
 
 .profile-p-name1 {
     font-size: 12px;
@@ -62,7 +63,6 @@ hr {
     align-items: center;
     gap: 10px;
     padding: 7px 5px;
-
 }
 
 .profile-subDiv-logout {
@@ -70,7 +70,6 @@ hr {
     align-items: center;
     gap: 15px;
     padding: 7px 5px;
-
 }
 
 .profile_icons {
@@ -95,36 +94,34 @@ hr {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 12px 20px;
+    flex-shrink: 0;
 }
 
 .tab {
-    width: 23rem;
+    width: 100%;
+    max-width: 23rem;
     box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
     border-radius: 10px;
     background-color: rgba(255, 255, 255, 1);
     height: 22vh;
     display: grid;
     transition: transform 0.3s ease-in-out;
+    position: relative;
 }
 
 .tab:hover {
     cursor: pointer;
+    transform: scale(1.02);
 }
-
 
 .tab-text {
     padding: 10px;
     font-size: 12pt;
     font-weight: 600;
     cursor: pointer;
-
     display: grid;
     justify-content: center;
-}
-
-
-.tab:hover {
-    transform: scale(1.02);
 }
 
 .tab-logo {
@@ -133,67 +130,62 @@ hr {
 }
 
 .module-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr 676px;
-    gap: 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
     width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0px 0px 0px 245px;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    overflow-y: auto;
 }
 
 .tabs-div {
     display: flex;
     align-items: center;
     flex-direction: column;
-     margin-top: 6px;
+    flex: 1;
     position: relative;
+    overflow-y: auto;
+    width: 100%;
 }
 
 .no-datasets {
-    grid-column: 1 / -1;
     text-align: center;
     font-size: 14pt;
     color: #666;
     padding: 60px 40px;
     font-weight: 500;
-    position: absolute;
-    top: 120px;
-    left: 50%;
-    transform: translateX(-50%);
     width: 100%;
 }
 
 .colliding-div {
-    width: 90vw;
-    max-width: 1200px;
-    height: 50vh;
+    width: 90%;
+    max-width: 500px;
+    height: auto;
+    min-height: 120px;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* margin-top: 4rem; */
     position: relative;
+    margin: 20px auto;
+    flex-shrink: 0;
 }
 
 .landingPage_image {
-    /* width: 80%; */
     height: 292px;
 }
 
 .logo-wrapper {
     display: flex;
     align-items: center;
-    justify-content: end;
+    justify-content: flex-end;
 }
 
 .span-text {
     font-size: 11pt;
     color: rgba(197, 197, 197, 1);
-    position: absolute;
-    top: 30%;
-    left: 50%;
-    transform: translate(-50%, -50%);
     border-radius: 5px;
     background:#111114;
     width: 200px;
@@ -208,7 +200,6 @@ hr {
     background-color: transparent;
     padding: 8px 16px;
     color:  #FAFAFA;
-;
     border: none;
     font-size: 11pt;
     cursor: pointer;
@@ -220,7 +211,9 @@ hr {
     align-items: center;
     flex-direction: column;
     gap: 15px;
-    margin-top: 3rem;
+    padding: 15px 20px;
+    flex-shrink: 0;
+    text-align: center;
 }
 
 .welcome-div {
@@ -233,7 +226,9 @@ hr {
 
 .hello-user {
     font-size: 15pt;
-    color: linear-gradient(89.95deg, #6A2280 27.55%, #000000 99.95%);
+    background: linear-gradient(89.95deg, #6A2280 27.55%, #000000 99.95%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
     font-weight: 600;
 }
 
@@ -264,6 +259,8 @@ hr {
     max-width: 700px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 .modalHeader {
@@ -275,6 +272,7 @@ hr {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-shrink: 0;
 }
 
 .modalTitle {
@@ -347,7 +345,8 @@ hr {
 }
 
 .submitButton {
-    width: 35%;
+    width: 100%;
+    max-width: 300px;
     padding: 11px;
     font-size: 12px;
     font-weight: 600;
@@ -366,7 +365,6 @@ hr {
 
 .submitButton:hover {
     color: whitesmoke;
-    /* background-color: #8a2be2; */
 }
 
 .closeButton {
@@ -388,28 +386,21 @@ hr {
     transition: background-color 0.3s;
 }
 
-.closeButton:hover {
-    /* background-color:  black; */
-}
-
-
-/* --- ADDED --- Pagination Styles */
-
 .pagination {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
-    margin-top: 2rem;
-    /* Adds space between the grid and the controls */
+    margin-top: 1rem;
     width: 100%;
+    flex-wrap: wrap;
+    flex-shrink: 0;
 }
 
 .pagination button {
     background-color: #f0f0f0;
     border: 1px solid #ddd;
     color: #651FFB;
-    /* Using your app's theme color */
     padding: 8px 16px;
     border-radius: 4px;
     cursor: pointer;
@@ -428,7 +419,6 @@ hr {
     background-color: #f9f9f9;
 }
 
-/* This is the style for the active page number button */
 .pagination button.active {
     background-color: #651FFB;
     color: white;
@@ -445,51 +435,41 @@ hr {
         opacity: 0;
         transform: translateY(10px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* Pagination */
 .pagination-controls {
     position: relative;
     width: 100%;
     text-align: center;
-    margin-top: 2rem;
+    margin-top: 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 20px;
+    flex-shrink: 0;
 }
 
 .arrow-left,
 .arrow-right {
-    position: fixed;
-    top: 50%;
-    transform: translateY(-50%);
     background-color: white;
     border: none;
-    font-size: 2rem;
+    font-size: 1.5rem;
     cursor: pointer;
     z-index: 1000;
     padding: 0.5rem 1rem;
     border-radius: 50%;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     transition: background 0.3s;
+    position: relative;
 }
 
 .arrow-left:hover,
 .arrow-right:hover {
     background-color: #e2e1e1;
-}
-
-.arrow-left {
-    left: 14%;
-}
-
-.arrow-right {
-    right: 12%;
 }
 
 .page-info {
@@ -506,6 +486,9 @@ hr {
     font-size: 14px;
     transition: color 0.2s ease;
     visibility: hidden;
+    position: absolute;
+    top: 5px;
+    left: 5px;
 }
 
 .tab:hover .delete-icon {
@@ -514,125 +497,222 @@ hr {
 }
 
 
+/* ================== RESPONSIVE MEDIA QUERIES ================== */
 
-
-
-@media screen and (max-width: 1280px) {
-    .module-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr 676px;
-        gap: 30px;
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0px 0px 0px 35px;
+/* Small Devices (Phones) - max 576px */
+@media (max-width: 576px) {
+    .navbar {
+        padding: 12px 15px;
     }
 
-}
-
-@media (min-width:1024px) {
-
     .module-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr 676px;
-        gap: 30px;
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0px 0px 11px 191px;
-    }
-
-}
-
-@media (min-width:1536px) {
-    .module-tabs {
-        display: grid;
-        grid-template-columns: 1fr 1fr 676px;
-        gap: 40px;
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0px 0px 0px 245px;
-    }
-
-}
-
-
-
-
-/* -------------------- SMALL DEVICES (Mobiles) -------------------- */
-@media (max-width: 767px) {
-
-    .module-tabs {
-        grid-template-columns: 1fr;
-        gap: 20px;
-        padding: 0px 10px !important;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
     }
 
     .tab {
         width: 100%;
-        height: auto;
-    }
-
-    .landingPage_image {
+        max-width: 100%;
         height: 180px;
     }
 
+    .tab-text {
+        font-size: 11pt;
+        padding: 8px;
+    }
+
+    .tab-logo {
+        width: 20px;
+        padding: 8px;
+    }
+
+    .message-div {
+        gap: 10px;
+        padding: 12px 15px;
+    }
+
+    .hello-user {
+        font-size: 13pt;
+    }
+
+    .hello-msg {
+        font-size: 8pt;
+    }
+
     .span-text {
-        width: 150px;
-        font-size: 10pt;
+        width: 140px;
+        font-size: 9pt;
         height: 40px;
+    }
+
+    .span-text-button {
+        padding: 6px 12px;
+        font-size: 9pt;
     }
 
     .arrow-left,
     .arrow-right {
-        display: none; /* arrows not good on small screens */
+        display: none;
+    }
+
+    .colliding-div {
+        width: 95%;
+        min-height: 100px;
+    }
+
+    .modalHeader {
+        padding: 16px 20px;
+    }
+
+    .modalTitle {
+        font-size: 18px;
+    }
+
+    .modalBody {
+        padding: 20px;
+    }
+
+    .uploadLabel {
+        font-size: 13px;
+    }
+
+    .submitButton {
+        font-size: 11px;
+        padding: 10px;
+    }
+
+    .closeButton {
+        top: 16px;
+        right: 16px;
+        width: 28px;
+        height: 28px;
+        font-size: 24px;
     }
 }
 
-
-/* -------------------- MEDIUM DEVICES (Tablets / iPads / Small laptops) -------------------- */
-@media (min-width: 768px) and (max-width: 1279px) {
+/* Medium Devices (Tablets / ThinkPad) - 577px to 768px */
+@media (min-width: 577px) and (max-width: 768px) {
+    .navbar {
+        padding: 12px 20px;
+    }
 
     .module-tabs {
-        grid-template-columns: 1fr 1fr;
-        gap: 25px;
-        padding: 0px 20px !important;
+        justify-content: center;
+        gap: 18px;
+        padding: 20px;
     }
 
     .tab {
-        width: 100%;
-        height: 20vh;
+        width: calc(50% - 9px);
+        max-width: 280px;
+        height: 200px;
     }
 
-    .landingPage_image {
-        height: 240px;
+    .tab-text {
+        font-size: 11pt;
+        padding: 8px;
     }
 
-    .arrow-left {
-        left: 5%;
+    .message-div {
+        gap: 12px;
+        padding: 15px 20px;
     }
 
+    .hello-user {
+        font-size: 14pt;
+    }
+
+    .hello-msg {
+        font-size: 8.5pt;
+    }
+
+    .span-text {
+        width: 160px;
+        font-size: 10pt;
+        height: 42px;
+    }
+
+    .arrow-left,
     .arrow-right {
-        right: 5%;
+        position: relative;
+        display: inline-block;
+        font-size: 1.2rem;
+    }
+
+    .colliding-div {
+        width: 90%;
+        min-height: 110px;
+    }
+
+    .modalContent {
+        max-width: 95%;
+    }
+
+    .submitButton {
+        width: 80%;
+        max-width: 280px;
     }
 }
 
-
-/* -------------------- LARGE DEVICES (Desktops / Wide screens) -------------------- */
-@media (min-width: 1280px) {
-
+/* Large Devices (Desktops) - 769px and up */
+@media (min-width: 769px) {
     .module-tabs {
-        grid-template-columns: 1fr 1fr 676px;
-        gap: 40px;
-        padding: 0px 0px 0px 245px !important;
+        justify-content: center;
+        gap: 30px;
+        padding: 20px 30px;
     }
 
     .tab {
-        width: 23rem;
+        width: calc(33.333% - 20px);
+        max-width: 23rem;
+        height: 22vh;
     }
 
-    .landingPage_image {
-        height: 292px;
+    .arrow-left,
+    .arrow-right {
+        position: relative;
+        display: inline-block;
+        font-size: 1.5rem;
+    }
+
+    .message-div {
+        padding: 15px 20px;
+    }
+
+    .colliding-div {
+        width: 90%;
+        max-width: 500px;
+        min-height: 120px;
+    }
+}
+
+/* Extra Large Devices - 1200px and up */
+@media (min-width: 1200px) {
+    .module-tabs {
+        justify-content: center;
+        gap: 40px;
+        padding: 20px 40px;
+    }
+
+    .tab {
+        width: calc(33.333% - 26.67px);
+        max-width: 23rem;
+        height: 22vh;
+    }
+
+    .navbar {
+        padding: 12px 30px;
+    }
+
+    .message-div {
+        padding: 20px;
+    }
+
+    .colliding-div {
+        width: 90%;
+        max-width: 500px;
+        min-height: 120px;
     }
 }

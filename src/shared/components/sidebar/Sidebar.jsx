@@ -149,6 +149,10 @@ const Sidebar = () => {
         }));
     };
 
+     useEffect(() => {
+        fetchHistory(fetchApi, url, tabId, setHistory);
+    }, [fetchLeftHistory , tabId]);
+
     const HistoryTab = ({ historyName }) => {
         console.log("History->",history[historyName])
 

@@ -900,47 +900,21 @@ const PromptTab = () => {
       setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
-   return (
-  <div
-    key={showDashboard}
-    className={`${Styles["recent-trending-container"]} ${
-      currentTabAnswers?.length === 0
-        ? Styles["top-recent-trending"]
-        : Styles["bottom-recent-trending"]
-    }`}
-    style={{
-      top:"65vh",
-     position: "fixed",
-  bottom: "20px",
-  left: "calc(50% + 5vw)",
-  transform: "translateX(-50%)",
-  display: "flex",
-  flexDirection: "column",
-  gap: "12px",
-
-  background: "#FFFFFF",
-  padding: "16px 20px",
-  borderRadius: "14px",
-  boxShadow: "0px 4px 14px rgba(0, 0, 0, 0.15)",
-  zIndex: 2000,
-
-  width: "max-content",
-  maxWidth: "650px",        // prevents oversizing
-  transition: "max-height 0.3s ease",
-
-  overflowY: "auto",
-  maxHeight:
-    expandedSections.recent || expandedSections.trending
-      ? "420px" // shows 5 questions
-      : "260px" // shows 3 questions
-    }}
-  >
+    return (
+      <div
+        key={showDashboard}
+        className={`${Styles["recent-trending-container"]} ${currentTabAnswers?.length === 0
+            ? Styles["top-recent-trending"]
+            : Styles["bottom-recent-trending"]
+          }`}
+       
+      >
 
         {questionsObj?.map((ques, index) => {
           const isExpanded = expandedSections[ques.key];
           const displayedQuestions = expandedSections[ques.key]
-  ? ques?.questionList.slice(0, 5)  // show 5 on View More
-  : ques?.questionList.slice(0, 3); 
+            ? ques?.questionList.slice(0, 5)  // show 5 on View More
+            : ques?.questionList.slice(0, 3);
 
 
           return (
@@ -974,13 +948,13 @@ const PromptTab = () => {
                 ))}
               </div>
               {ques.questionList.length > 3 && (
-  <button
-    className={Styles["view-all-button"]}
-    onClick={() => toggleViewAll(ques.key)}
-  >
-    {expandedSections[ques.key] ? "View Less" : "View More"}
-  </button>
-)}
+                <button
+                  className={Styles["view-all-button"]}
+                  onClick={() => toggleViewAll(ques.key)}
+                >
+                  {expandedSections[ques.key] ? "View Less" : "View More"}
+                </button>
+              )}
             </div>
           );
         })}
@@ -1148,6 +1122,33 @@ const PromptTab = () => {
       });
     }
   }, [hitQuestion.clicked]);
+  const handleNewSession = () => {
+    const tabId = sessionStorage.getItem("tabId");
+
+    // ✅ Clear backend session mapping
+    sessionStorage.removeItem(`chat_id_${tabId}`);
+    sessionStorage.removeItem(`session_id_${tabId}`);
+
+    // ✅ Clear chat UI for this tab (new session)
+    setAnswers(prev => ({
+      ...prev,
+      [`answerTab${tabId}`]: []
+    }));
+
+    // ✅ Reset input
+    setPromptText("");
+
+    // ✅ Stop loader if running
+    setLoading(false);
+    setLoaderState(false);
+
+    console.log("✅ New session started");
+  };
+  const handleStop = () => {
+    setLoading(false);
+    setLoaderState(false);
+    console.log("🛑 Query stopped");
+  };
 
   const inputContainerRef = useRef(null);
 
@@ -1199,6 +1200,10 @@ const PromptTab = () => {
     }
   }, [currentTabAnswers]);
 
+
+
+
+
   return (
     <div className={Styles["main-container"]}>
       <div
@@ -1229,15 +1234,17 @@ const PromptTab = () => {
               zIndex: 999,
             }}
           >
-           {recentTrendingQueries?.open && promptText?.length < 1 && (
-  <RecentTrending />
-)}
+            {recentTrendingQueries?.open && promptText?.length > 0 && (
+              <RecentTrending />
+            )} 
 
             <InputBoxComponent
               loading={loading}
               value={promptText}
               from={"PromptScreen"}
               onChange={setPromptText}
+              onRefresh={handleNewSession}
+              onStop={handleStop}
               centered={true}
               height={"7vh"}
               onSubmit={() => {
@@ -1792,14 +1799,16 @@ const PromptTab = () => {
             position: "relative",
           }}
         >
-           {recentTrendingQueries?.open && promptText?.length < 1 && (
-    <RecentTrending />
-  )}
+          {recentTrendingQueries?.open && promptText?.length < 1 && (
+            <RecentTrending />
+          )}
           <InputBoxComponent
             loading={loading}
             value={promptText}
             from={"PromptScreen"}
             onChange={setPromptText}
+             onRefresh={handleNewSession}    
+              onStop={handleStop}  
             centered={true}
             height={"7vh"}
             onSubmit={() => {

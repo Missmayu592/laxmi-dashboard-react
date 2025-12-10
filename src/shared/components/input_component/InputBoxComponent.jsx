@@ -21,6 +21,8 @@ const InputBoxComponent = ({
     placeholder = "Need some more information?",
     onClear,
     onSubmit,
+    onStop,
+    onRefresh,
     value,
     onChange,
     qerror,
@@ -94,8 +96,8 @@ const InputBoxComponent = ({
                 transform: "translateX(-50%)",
                 maxWidth: "55vw",
                 width: "55vw",
-                minHeight: "45px",
-                height: "auto",
+              minHeight: "21px",
+    height: "48px",
                 padding: "6px 10px",
                 alignItems: "flex-start"
             }}
@@ -157,7 +159,7 @@ const InputBoxComponent = ({
             </Show>
 
             <Show when={ansLength > 0 && !loading}>
-                <button className={Styles['add-button']} style={{ width: "20px" }} onClick={onClear}>
+                <button className={Styles['add-button']} style={{ width: "20px" }} onClick={onRefresh}>
                     <img src={refresh} alt="" className={Styles['send-img']} />
                 </button>
             </Show>
@@ -183,7 +185,7 @@ const InputBoxComponent = ({
             </Show>
 
             <Show when={loading}>
-                <button data-testid='submitSend2' className={Styles['send-button']} onClick={handleSendClick}>
+                <button data-testid='submitSend2' className={Styles['send-button']} onClick={onClear}>
                     <FaStopCircle size={20} color={'#000000e6'} />
                 </button>
             </Show>

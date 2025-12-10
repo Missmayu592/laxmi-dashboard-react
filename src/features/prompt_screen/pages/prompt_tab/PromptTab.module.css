@@ -429,22 +429,38 @@
 .scroll-button-container:hover .scroll-hover-title{
     visibility: visible;
 }
-.question-type-container {
-  /* background-color: #FFFFFF;
-  display: flex;
+
+
+.recent-trending-container {
+  top: 65vh;
   position: fixed;
-  bottom: 20px;
+     bottom: 76px;
   left: calc(50% + 5vw);
   transform: translateX(-50%);
+  display: flex;
   flex-direction: column;
-  gap: 10px;
-
-  width: max-content;
-  /* max-width: 350px; */
-  /* padding: 16px 20px;
-
+  gap: 12px;
+  background: #FFFFFF;
+  padding: 16px 20px;
   border-radius: 14px;
-  /* box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.15); */
-  /* z-index: 1000;  */
+  box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.15);
+  z-index: 2000;
+  width: 60%;
+  max-width: calc(100vw - 40px);
+  max-height: 260px;
+  transition: max-height 0.3s ease;
+  overflow-y: auto;
+  border: 1px solid #f0f0f0;
 }
 
+.recent-trending-container.bottom-recent-trending {
+  max-height: 260px;
+}
+
+.recent-trending-container.top-recent-trending {
+  max-height: 420px;
+}
+
+.recent-trending-container.expanded {
+  max-height: 420px;
+}
