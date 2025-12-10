@@ -693,7 +693,8 @@
     } */
 
     .loginPage_image {
-        height: 450px;
+               height: 100vh;
+        width: 71vw;
     }
 
     .login-text {
@@ -750,7 +751,8 @@
     }
 
     .loginPage_image {
-        height: 99vh;
+           height: 99vh;
+        width: 65vw;
     }
 
     .login-text {
