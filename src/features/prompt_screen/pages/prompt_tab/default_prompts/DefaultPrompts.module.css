@@ -63,7 +63,7 @@
 
 .query-row-wrapper {
     position: relative;
-    margin-bottom: 15px;
+    /* margin-bottom: 15px; */
 }
 
 .query-row {
@@ -215,7 +215,7 @@ ease; */
 
 .query-row-wrapper {
     position: relative;
-    margin-bottom: 15px;
+    /* margin-bottom: 15px; */
 }
 
 .query-card {
@@ -227,7 +227,7 @@ ease; */
     /* min-height: 20vh; */
     height: 35vh;
     font-size: 10pt;
-    border-radius: 0px;
+       border-radius: 10px;
     background-clip: border-box;
     -webkit-background-clip: border-box;
     cursor: pointer;

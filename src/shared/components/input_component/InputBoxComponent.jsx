@@ -90,13 +90,17 @@ const InputBoxComponent = ({
             style={{
                 position: "fixed",
                 bottom: "1.7vh",
-                left: "calc(50% + 5vw)",  // ⬅ adjusts center to ignore sidebar
+                left: "calc(50% + 5vw)",
                 transform: "translateX(-50%)",
-                maxWidth: "55vw",            // ⬅ same width as cards area
+                maxWidth: "55vw",
                 width: "55vw",
-                height:"45px"
+                minHeight: "45px",
+                height: "auto",
+                padding: "6px 10px",
+                alignItems: "flex-start"
             }}
         >
+
             {/* Magic Button */}
             <Show when={!loading}>
                 <button data-testid='submitSend' className={Styles['magic-button']}>

@@ -556,3 +556,83 @@ hr {
     }
 
 }
+
+
+
+
+/* -------------------- SMALL DEVICES (Mobiles) -------------------- */
+@media (max-width: 767px) {
+
+    .module-tabs {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding: 0px 10px !important;
+    }
+
+    .tab {
+        width: 100%;
+        height: auto;
+    }
+
+    .landingPage_image {
+        height: 180px;
+    }
+
+    .span-text {
+        width: 150px;
+        font-size: 10pt;
+        height: 40px;
+    }
+
+    .arrow-left,
+    .arrow-right {
+        display: none; /* arrows not good on small screens */
+    }
+}
+
+
+/* -------------------- MEDIUM DEVICES (Tablets / iPads / Small laptops) -------------------- */
+@media (min-width: 768px) and (max-width: 1279px) {
+
+    .module-tabs {
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        padding: 0px 20px !important;
+    }
+
+    .tab {
+        width: 100%;
+        height: 20vh;
+    }
+
+    .landingPage_image {
+        height: 240px;
+    }
+
+    .arrow-left {
+        left: 5%;
+    }
+
+    .arrow-right {
+        right: 5%;
+    }
+}
+
+
+/* -------------------- LARGE DEVICES (Desktops / Wide screens) -------------------- */
+@media (min-width: 1280px) {
+
+    .module-tabs {
+        grid-template-columns: 1fr 1fr 676px;
+        gap: 40px;
+        padding: 0px 0px 0px 245px !important;
+    }
+
+    .tab {
+        width: 23rem;
+    }
+
+    .landingPage_image {
+        height: 292px;
+    }
+}

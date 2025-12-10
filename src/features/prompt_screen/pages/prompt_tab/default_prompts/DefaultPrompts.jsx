@@ -243,21 +243,21 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
 
         return {
             heights: {
-                stack: Math.round(300 * scale),
-                bar: Math.round(408 * scale),
+                stack: Math.round(400 * scale),
+                bar: Math.round(400 * scale),
                 donute: Math.round(400 * scale),
                 line: Math.round(400 * scale),
                 multiline: Math.round(400 * scale),
-                comparision: Math.round(300 * scale),
+                comparision: Math.round(400 * scale),
                 // pie: Math.round(980 * scale)
             },
             widths: {
-                stack: Math.round(500 * scale),
-                bar: Math.round(500 * scale),
-                donute: Math.round(480 * scale),
-                line: Math.round(500 * scale),
-                multiline: Math.round(500 * scale),
-                comparision: Math.round(500 * scale),
+                stack: Math.round(550 * scale),
+                bar: Math.round(550 * scale),
+                donute: Math.round(550 * scale),
+                line: Math.round(550 * scale),
+                multiline: Math.round(550 * scale),
+                comparision: Math.round(550 * scale),
                 pie: Math.round(550 * scale)
             }
         };
@@ -434,38 +434,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         fetchData();
     }, [path],[defaultData]);
 
-    const handleDeleteQuery = async (queryObj) => {
-        const token = sessionStorage.getItem('token');
-        const currentTab = sessionStorage.getItem("tabId");
-        const empId = sessionStorage.getItem('user_id');
-
-        try {
-            const body = {
-                "question_id": queryObj.question_id,
-                "tab_id": currentTab,
-                "emp_id": empId
-            }
-            const response = await fetchApi("DELETE", `${url.prompt.delete_question}`, token, body)
-            // await fetchAllQuestions({
-            //     setLoading,
-            //     setDefaultData,
-            //     fetchApi,
-            //     url,
-            //     path,
-            //     defaultData,
-            //     actBody,
-            //     moduleNames,
-            // });
-
-            if (response.status) {
-                setOpenModal({ success: true, message: response?.message, fail: false });
-            } else {
-                setOpenModal({ success: false, message: response?.message, fail: true });
-            }
-        } catch (error) {
-            console.log(error)
-        }
-    }
+    
 
     const handleUpdateQuery = async (newQuestion, questionId) => {
         const token = sessionStorage.getItem('token');

@@ -1,27 +1,61 @@
+/* ------------------- MAIN INPUT WRAPPER ------------------- */
 .input-box,
 .input-box-hoverable {
+    left: 10vw;
     display: flex;
-    align-items: center;
-    padding: 3px 0px;
-    border-radius: 25px;
-    background: rgba(255, 255, 255, 1);
-    border: 1px solid rgba(227, 227, 227, 1);
+    align-items: flex-start;
+    padding: 0px;
+    border-radius: 15px;
+    background: #fff;
+    border: 1px solid #FFEB3B;
     min-height: 50px;
-    max-height: 250px;
-}
- 
-.input-box {
-    width: 100% !important;
-}
- 
-.input-box-hoverable {
+    max-height: 200px;
     width: 60%;
+    transition: width 0.25s ease;
 }
- 
+
 .input-box-hoverable:hover {
     width: 100%;
 }
- 
+
+/* ------------------- TEXTAREA (ChatGPT style) ------------------- */
+.input-field {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 8px 15px;
+    font-size: 11pt;
+    border-radius: 14px;
+
+    min-height: 24px;             /* 1 line */
+    max-height: calc(1.5em * 2);  /* 3 lines before scroll */
+    overflow-y: auto;
+
+    resize: none;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.5;
+}
+
+/* ------------------- SCROLLBAR ------------------- */
+.input-field::-webkit-scrollbar {
+    width: 6px;
+}
+
+.input-field::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.input-field::-webkit-scrollbar-thumb {
+    background: rgba(200, 200, 200, 0.5);
+    border-radius: 3px;
+}
+
+.input-field::-webkit-scrollbar-thumb:hover {
+    background: rgba(150, 150, 150, 0.7);
+}
+
+/* ------------------- BUTTONS ------------------- */
 .add-button,
 .send-button {
     display: flex;
@@ -32,24 +66,22 @@
     cursor: pointer;
     width: 50px;
     flex-shrink: 0;
-        /* margin-bottom: 15px; */
 }
- 
+
 .gen-button {
     display: flex;
     justify-content: center;
     background-color: #E9B339;
-    /* background: linear-gradient(to right, rgba(160, 116, 255, 1), rgb(116, 52, 255), rgba(101, 31, 251, 1)); */
     border: none;
     font-size: 1em;
     cursor: pointer;
     padding: 7px;
     border-radius: 20px;
-    color: rgba(255, 255, 255, 1);
+    color: #fff;
     margin: 15px;
     flex-shrink: 0;
 }
- 
+
 .magic-button {
     display: flex;
     justify-content: center;
@@ -59,133 +91,45 @@
     width: 50px;
     cursor: default;
     flex-shrink: 0;
-    /* margin-bottom: 26px; */
 }
- 
-.input-field {
-    flex: 1;
-    border: none;
-    outline: none;
-    padding: 8px 15px;
-    font-size: 11pt;
-    border-radius: 14px;
-    height: auto;
-    max-height: calc(250px - 16px);
-    overflow-y: auto;
-    resize: none;
-    word-wrap: break-word;
-    white-space: pre-wrap;
-}
- 
-/* Custom scrollbar styling */
-.input-field::-webkit-scrollbar {
-    width: 6px;
-}
- 
-.input-field::-webkit-scrollbar-track {
-    background: transparent;
-}
- 
-.input-field::-webkit-scrollbar-thumb {
-    background: rgba(200, 200, 200, 0.5);
-    border-radius: 3px;
-}
- 
-.input-field::-webkit-scrollbar-thumb:hover {
-    background: rgba(150, 150, 150, 0.7);
-}
- 
+
+/* ------------------- ICONS ------------------- */
 .send-img {
     width: 25px;
 }
- 
+
 .magic-pen {
     width: 20px;
     cursor: default;
 }
 
-
-
-
-.input-box,
-.input-box-hoverable {
-        left: 10vw;
-    display: flex;
-    align-items: center;
-    padding: 0px 0px;
-    border-radius: 15px;
-    background: rgba(255, 255, 255, 1);
-    border: 1px solid #FFEB3B;
-    height: 10vh;
-}
-
-.input-field {
-    flex: 1;
-    border: none;
-    outline: none;
-    padding: 8px 15px;
-    font-size: 11pt;
-    border-radius: 14px;
-    min-height: 24px; /* Minimum height for single line */
-    max-height: 200px; /* Maximum height before scrolling */
-    overflow-y: auto;
-    resize: none;
-    word-wrap: break-word;
-    white-space: pre-wrap;
-    line-height: 1.5; /* Better line spacing */
-}
-
-/* Container to keep it aligned (unchanged) */
+/* ------------------- DROPDOWN ------------------- */
 .model-dropdown-container {
     display: flex;
     align-items: center;
-    flex-shrink: 0; 
-    margin: 0 5px; /* Adds space around it */
+    flex-shrink: 0;
+    margin: 0 5px;
 }
 
-/* Updated style for your <select> */
 .model-select-dropdown {
-    /* 1. Reset default browser style */
-    -webkit-appearance: none;
-    -moz-appearance: none;
     appearance: none;
-    
-    /* 2. Make it look like the Gemini button */
-    /* background: #f0f4f9; Light grey-blue */
-    border: none; /* ✅ Ensure no border on default state */
-    /* border-radius: 10px; */
-    /* padding: 10px 8px; */
+    border: none;
     font-size: 10pt;
     font-weight: 500;
-    /* color: #444; Default text color */
-    cursor: pointer; 
-     /* transition: background-color 0.2s ease, box-shadow 0.2s ease;  */
-  /* Added box-shadow to transition */
+    cursor: pointer;
+    outline: none;
 
-    /* 3. Remove the default focus outline */
-    outline: none; /* ✅ Remove default browser focus outline */
-
-    /* 4. Add back a custom arrow */
-    padding-right: 20px; /* Make room for the arrow */
+    padding-right: 20px;
     background-image: url('data:image/svg+xml;utf8,<svg fill="gray" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
     background-repeat: no-repeat;
     background-position: right 2px center;
     background-size: 16px;
 }
 
-.model-select-dropdown:hover {
-    /* background: #e4e9ef; Slightly darker on hover */
-}
-
-/* ✅ Style for when the dropdown is focused (e.g., clicked or tabbed to) */
 .model-select-dropdown:focus {
-    /* outline: none;  Already handled above, but good to re-iterate if needed */
-    box-shadow: none;/* ✅ A subtle blue glow, like some modern UIs */
-    /* background-color: #e4e9ef; Keep hover background when focused */
-    /* color: #222; ✅ Slightly darker text on focus for better contrast */
+    box-shadow: none;
 }
 
-/* This styles the <option> elements, but only in some browsers */
 .model-select-dropdown option {
     font-size: 11pt;
     color: #000;
