@@ -1,5 +1,6 @@
 .main-container {
    background: linear-gradient(180deg,#F8F9FA 0%,#e4daa9 100%);
+       height: 100vh;
 }
 
 

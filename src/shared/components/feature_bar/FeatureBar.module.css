@@ -203,7 +203,8 @@
 /* -------------------------------------------- */
 @media (min-width: 1440px) and (max-width: 1919px) {
   .featurebar-container {
-    width: calc(100vw - 20vw);
+    /* width: calc(100vw - 20vw); */
+    width: calc(100vw - 21.3vw);
   }
 }
 
@@ -213,7 +214,8 @@
 /* -------------------------------------------- */
 @media (min-width: 1200px) and (max-width: 1439px) {
   .featurebar-container {
-    width: calc(100vw - 22vw);
+    /* width: calc(100vw - 21.3vw); */
+    width: calc(100vw - 21.8vw);
     padding: 0 24px;
   }
   

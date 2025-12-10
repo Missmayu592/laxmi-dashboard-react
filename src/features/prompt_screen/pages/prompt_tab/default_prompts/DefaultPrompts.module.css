@@ -1,9 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
 
 .outer-container {
-    padding: 0px;
+    /* padding: 0px; */
     border-radius: 12px;
-    margin-bottom: -17px;
+    /* margin-bottom: -17px; */
     overflow-y: hidden;
     background: transparent;
     margin-top: 47px;
@@ -343,7 +343,7 @@ textarea {
 
     .default-query-container {
         position: relative;
-        margin-left: 15px;
+        margin-left: 33px;
     }
 
     .pagination-controls {
@@ -388,7 +388,7 @@ textarea {
     .default-query-container {
         position: relative;
 
-        margin-left: 45px;
+        margin-left: 33px;
     }
 
     .pagination-controls {

@@ -1,7 +1,8 @@
 .main-container {
     width: calc(92vw - 13.5vw);
     margin: 0 auto;
-    height: calc(96vh - 10px);
+    /* height: calc(96vh - 10px); */
+    height: calc(96vh - 38px);
     padding: 0px;
     box-sizing: border-box;
     display: flex;
