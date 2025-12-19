@@ -75,11 +75,12 @@
   background: none;
   border: none;
   height: 100%;
-  padding: 0 20px;
+     padding: 10px 10px 0px 10px;
   min-width: 70px;
   position: relative;
   transition: all 0.25s ease;
   flex-shrink: 0;
+  padding-bottom: 6px;
 }
 
 .feature-container:focus,
@@ -96,18 +97,17 @@
 }
 
 /* -------------------------------------------- */
-/* HOVER EFFECTS */
+/* HOVER EFFECTS - FIXED NO OVERLAP */
 /* -------------------------------------------- */
 .hoverTab-name {
   position: absolute;
-  bottom: 4px;
+  bottom: -20px;
   font-size: 10px;
   font-weight: 600;
   color: #000;
   background: transparent;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(6px);
   transition: all 0.2s ease;
   pointer-events: none;
   white-space: nowrap;
@@ -117,28 +117,23 @@
 .feature-container-active:hover .hoverTab-name {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  bottom: -12px;
 }
 
 .feature-container:hover .feature-image,
 .feature-container-active:hover .feature-image {
-  transform: translateY(-5px) scale(1.07);
+  transform: scale(1.15);
 }
 
 /* -------------------------------------------- */
 /* ACTIVE TAB INDICATOR */
 /* -------------------------------------------- */
 .acitvesidebar-span {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  display: flex;
-  justify-content: center;
+  display: none;
 }
 
 .acitvesidebar {
-  width: 26px;
-  height: 3px;
+  display: none;
 }
 
 /* -------------------------------------------- */
@@ -203,7 +198,6 @@
 /* -------------------------------------------- */
 @media (min-width: 1440px) and (max-width: 1919px) {
   .featurebar-container {
-    /* width: calc(100vw - 20vw); */
     width: calc(100vw - 21.3vw);
   }
 }
@@ -214,7 +208,6 @@
 /* -------------------------------------------- */
 @media (min-width: 1200px) and (max-width: 1439px) {
   .featurebar-container {
-    /* width: calc(100vw - 21.3vw); */
     width: calc(100vw - 21.8vw);
     padding: 0 24px;
   }

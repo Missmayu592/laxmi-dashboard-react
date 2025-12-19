@@ -1,3 +1,4 @@
+import React from 'react';
 import Styles from './PromptScreen.module.css'
 import { Navigate, Route, Routes, } from 'react-router-dom'
 import PromptTab from './pages/prompt_tab/PromptTab';

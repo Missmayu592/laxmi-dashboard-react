@@ -5,10 +5,10 @@ import { colors1 } from "../../../constants/colorConstants";
 import { PiMicrosoftExcelLogoFill } from "react-icons/pi";
 import { FaDownload, FaLessThanEqual } from "react-icons/fa";
 import { MdOutlineFileDownload } from "react-icons/md";
-import {
-  downloadChart,
-  downloadChart2,
-} from "../../download_chart/DownloadExcel";
+// import {
+//   downloadChart,
+//   downloadChart2,
+// } from "../../download_chart/DownloadExcel";
 
 const BarChart = ({
   chartQuestion,
@@ -23,6 +23,8 @@ const BarChart = ({
   legends,
   reduceMinHeight,
   download,
+  showTooltip = true,
+  showToolbar = true
 }) => {
 
   const { theme } = useTheme();
@@ -55,99 +57,15 @@ const BarChart = ({
     }),
   }));
 
-  // const [chartState] = useState({
-  //   series: seriesData,
-  //   options: {
-  //     chart: {
-  //       type: "bar",
-  //       height: 350,
-  //       toolbar: { show: false },
-  //     },
-  //     colors: [...colors1],
-  //     plotOptions: {
-  //       bar: {
-  //         horizontal: false,
-  //         columnWidth:
-  //           labelsToShow?.length < 3
-  //             ? "20%"
-  //             : labelsToShow?.length < 5
-  //               ? "40%"
-  //               : "30%",
-  //         endingShape: "rounded",
-  //         borderRadius: 3,
-  //       },
-  //     },
-  //     xaxis: {
-  //       categories: labelsToShow || [],
-  //       title: { text: showLabels ? labelKey : "" },
-  //       //     labels: {
-  //       //         style: { colors: theme === "dark" ? "white" : "black" }, rotateAlways: true,
-  //       //     },
-  //       // },
-  //       // ==================== CHANGES ARE HERE ====================
-  //       labels: {
-  //         rotate: 0,
-  //         trim: true,
-  //         hideOverlappingLabels: false,
-  //         style: {
-  //           colors: theme === "dark" ? "white" : "black",
-  //           fontSize: "11px",
-  //         },
-  //         formatter: function (value) {
-  //           // handle undefined, null, or non-string cases safely
-  //           if (!value) return "";
-
-  //           const str = value.toString();
-  //           const maxChars = 30; // adjust this based on chart width
-
-  //           // always show at least 2 characters, even if very short
-  //           if (str.length <= maxChars) {
-  //             return str;
-  //           } else if (str.length > 2) {
-  //             return str.substring(0, Math.max(2, maxChars)) + "..";
-  //           } else {
-  //             return str; // fallback for edge cases
-  //           }
-  //         },
-  //       },
-
-  //       // ================== END OF CHANGES ======================
-  //     },
-
-  //     // ✅ TOOLTIP TO SHOW FULL LABEL ON HOVER
-  //     tooltip: {
-  //       x: {
-  //         show: true,
-  //         formatter: function (val, opts) {
-  //           // ✅ Correct way to access full label for the hovered bar
-  //           const index = opts.dataPointIndex;
-  //           const fullLabel = opts.w.config.xaxis.categories[index];
-  //           return fullLabel || val;
-  //         },
-  //       },
-  //     },
-  //     yaxis: {
-  //       title: { text: showLabels ? valueKeys.join(", ") : "" },
-  //       labels: { style: { colors: theme === "dark" ? "white" : "black" } },
-  //     },
-  //     fill: { opacity: 1 },
-  //     legend: { show: legends || false },
-  //     dataLabels: {
-  //       enabled: false,
-  //     },
-  //   },
-  // });
- 
-
 const [chartState] = useState({
-  series: seriesData, // ✅ Directly use data
+  series: seriesData,
   options: {
     chart: {
       type: "bar",
       height: 350,
-      stacked: false, // ✅ keep it simple
+      stacked: false,
       toolbar: {
-        show: true, // ✅ enabled with download/export
+        show: showToolbar,
         offsetX: 0,
         offsetY: 0,
         tools: {
@@ -168,8 +86,6 @@ const [chartState] = useState({
           },
           svg: { filename: "bar-chart-snapshot" },
           png: { filename:  "bar-chart" },
-
-
         },
       },
       zoom: {
@@ -199,29 +115,21 @@ const [chartState] = useState({
       },
     },
 
-
     title: {
-  text: chartName, // This displays "gpt-5-mini"
-  align: 'left',
-  
-  // This is the equivalent of 'left: 15px'
-  offsetX: 15, 
-
-  style: {
-    // These styles were already correct
-    fontSize: '14px',
-    fontWeight: '500',
-    color: '#333'
-  }
-},
-    
- 
+      text: chartName,
+      align: 'left',
+      offsetX: 15,
+      style: {
+        fontSize: '14px',
+        fontWeight: '500',
+        color: '#333'
+      }
+    },
 
     xaxis: {
       categories: labelsToShow || [],
       title: { text: showLabels ? labelKey : "" },
 
-      // ==================== LABELS HANDLING ====================
       labels: {
         rotate: 0,
         trim: true,
@@ -240,13 +148,13 @@ const [chartState] = useState({
           else return str;
         },
       },
-      // ================== END LABELS HANDLING ======================
     },
 
-    // ✅ TOOLTIP TO SHOW FULL LABEL ON HOVER
+    // ✅ CONDITIONAL TOOLTIP - Show only if showTooltip is true
     tooltip: {
+      enabled: showTooltip,  // ✅ Control tooltip visibility here
       x: {
-        show: true,
+        show: showTooltip,   // ✅ Also control x-axis tooltip
         formatter: function (val, opts) {
           const index = opts.dataPointIndex;
           const fullLabel = opts.w.config.xaxis.categories[index];
@@ -268,7 +176,7 @@ const [chartState] = useState({
 
     dataLabels: {
       enabled: false,
-      style: { marginBottom: 2 }, // ✅ small enhancement
+      style: { marginBottom: 2 },
     },
 
     responsive: [
@@ -279,12 +187,6 @@ const [chartState] = useState({
     ],
   },
 });
-
-
-
-  // const handleDownload = () => {
-  //   downloadChart(chartRef, chartQuestion, chartName);
-  // };
 
   return (
     <div
@@ -302,26 +204,24 @@ const [chartState] = useState({
       }}
     >
     
-  {/* 3. Position the download div in the top-right corner */}
-  <div
-    style={{
-      display: download ? "flex" : "none",
-      alignItems: "center",
-      justifyContent: "end",
-      cursor: "pointer",
-      padding: "5px",
-      opacity: isHovered ? 1 : 0,
-      transition: "opacity 0.3s ease",
-      position: 'absolute', // <-- Add this
-      top: '5px',          // <-- Add this
-      right: '10px',         // <-- Add this
-      zIndex: 10           // <-- Add this
-    }}
-  >
-    {/* <span title="Download Excel" onClick={handleDownload}>
-      <MdOutlineFileDownload size={20} />
-    </span> */}
-  </div>
+      {/* Download button */}
+      <div
+        style={{
+          display: download ? "flex" : "none",
+          alignItems: "center",
+          justifyContent: "end",
+          cursor: "pointer",
+          padding: "5px",
+          opacity: isHovered ? 1 : 0,
+          transition: "opacity 0.3s ease",
+          position: 'absolute',
+          top: '5px',
+          right: '10px',
+          zIndex: 10
+        }}
+      >
+        {/* Download icon here */}
+      </div>
 
       <div>
         <ReactApexChart
@@ -331,7 +231,6 @@ const [chartState] = useState({
           width={chartWidth || 700}
           height={chartHeight || 265}
         />
-        
       </div>
 
     </div>

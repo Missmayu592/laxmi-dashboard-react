@@ -5,7 +5,7 @@ import { colors3 } from "../../../constants/colorConstants";
 import html2canvas from 'html2canvas';
 import ExcelJS from 'exceljs';
 import { MdOutlineFileDownload } from "react-icons/md";
-import { downloadChart, downloadChart2 } from "../../download_chart/DownloadExcel";
+// import { downloadChart, downloadChart2 } from "../../download_chart/DownloadExcel";
 
 // formatterUtils.js
 export const dataLabelFormatter = (val) => {
@@ -21,7 +21,7 @@ export const tooltipFormatter = (value, dataToShow) => {
 
 
 
-const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartData, content, bgWhite, legends, showLabels, reduceMinHeight, download }) => {
+const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartData, content, bgWhite, legends, showLabels, reduceMinHeight, download , showTooltip = true , showToolbar = true}) => {
     const { theme } = useTheme();
     const chartRef = useRef(null);
     const [isHovered, setIsHovered] = useState(false);
@@ -50,7 +50,7 @@ const DonutChart = ({ chartQuestion, chartName, chartWidth, chartHeight, chartDa
             type: 'donut',
             height: 350,
             toolbar: {
-                show: true,
+                show: showToolbar,
                 tools: { download: true },
                 export: {
                     png: { filename: 'donut-chart' },

@@ -18,7 +18,9 @@ const MultiLine = ({
   dataLabels,
   showLabels,
   reduceMinHeight,
-  download
+  download,
+  showTooltip = true,
+  showToolbar = true
 }) => {
  
   const { theme } = useTheme();
@@ -84,7 +86,7 @@ const MultiLine = ({
   stacked: false,
   zoom: { enabled: false },
   toolbar: {
-    show: true,
+    show: showToolbar,
     tools: {
       download: true,
       selection: false,
@@ -132,7 +134,7 @@ const MultiLine = ({
     yaxis: yaxisConfig,
  
     tooltip: {
-      shared: true,
+     enabled: showTooltip,
       intersect: false,
       y: { formatter: (val) => (val != null ? val.toFixed(2) : val) }
     },

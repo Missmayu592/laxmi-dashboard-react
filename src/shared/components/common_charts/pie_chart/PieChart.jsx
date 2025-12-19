@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import { colors3 } from '../../../constants/colorConstants';
 import { MdOutlineFileDownload } from 'react-icons/md'; // Import the download icon
-import { downloadChart, downloadChart2 } from '../../download_chart/DownloadExcel';
+// import { downloadChart, downloadChart2 } from '../../download_chart/DownloadExcel';
 
 
 export const percentageFormatter = (value, dataToShow) => {

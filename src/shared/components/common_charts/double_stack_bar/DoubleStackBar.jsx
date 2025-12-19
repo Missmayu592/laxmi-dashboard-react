@@ -5,10 +5,9 @@ import { colors1 } from '../../../constants/colorConstants';
 import { PiMicrosoftExcelLogoFill } from 'react-icons/pi';
 import { FaDownload } from 'react-icons/fa';
 import { MdOutlineFileDownload } from 'react-icons/md';
-import { downloadChart, downloadChart2 } from '../../download_chart/DownloadExcel';
+// import { downloadChart, downloadChart2 } from '../../download_chart/DownloadExcel';
 
-const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, columnWidth, chartData, content, xEllipse, bgWhite, legends, dataLabels, showLabels, reduceMinHeight, download }) => {
-   
+const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, columnWidth, chartData, content, xEllipse, bgWhite, legends, dataLabels, showLabels, reduceMinHeight, download, showTooltip = true, showToolbar = true }) => {
 
     const { theme } = useTheme();
     const chartRef = useRef(null);
@@ -23,10 +22,10 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
     // Check if chartData is in the new "ApexCharts-ready" format
     // i.e., [{ PrimaryCategory: [...], Series: [...] }]
     const isApexFormat = Array.isArray(chartData) &&
-                         chartData.length > 0 &&
-                         chartData[0] &&
-                         chartData[0].hasOwnProperty('PrimaryCategory') &&
-                         chartData[0].hasOwnProperty('Series');
+        chartData.length > 0 &&
+        chartData[0] &&
+        chartData[0].hasOwnProperty('PrimaryCategory') &&
+        chartData[0].hasOwnProperty('Series');
 
     if (isApexFormat) {
         // --- 1. NEW PATH ---
@@ -34,7 +33,7 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
         const data = chartData[0]; // Get the first object in the array
         labelsToShow = Array.isArray(data.PrimaryCategory) ? data.PrimaryCategory.map(String) : [];
         seriesData = Array.isArray(data.Series) ? data.Series : [];
-        
+
         // Set labels if needed
         if (showLabels) {
             XYlabelKeys = ["Category", "Total Value"]; // Set sensible defaults
@@ -66,21 +65,14 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
 
     // --- END OF NEW LOGIC ---
 
-
-    // The rest of your component logic stays the same.
-    // It now uses the `labelsToShow` and `seriesData` variables,
-    // which are correctly populated by the logic above.
-
     const [options] = useState({
-        // NOTE: ApexCharts will use the `series` prop on the component first.
-        // This `series` key inside `options` acts as an initial default.
-        series: seriesData, 
+        series: seriesData,
         chart: {
             type: 'bar',
             height: 350,
             stacked: true,
             toolbar: {
-                show: true,
+                show: showToolbar,
                 offsetX: 0,
                 offsetY: 0,
                 tools: {
@@ -138,28 +130,27 @@ const DoubleStackBar = ({ chartQuestion, chartName, chartWidth, chartHeight, col
             },
         },
 
-title: {
-  text: chartName, // This displays "gpt-5-mini"
-  align: 'left',
-  
-  // This is the equivalent of 'left: 15px'
-  offsetX: 15, 
+        title: {
+            text: chartName, // This displays "gpt-5-mini"
+            align: 'left',
 
-  style: {
-    // These styles were already correct
-    fontSize: '14px',
-    fontWeight: '500',
-    color: '#333'
-  }
-},
+            // This is the equivalent of 'left: 15px'
+            offsetX: 15,
+
+            style: {
+                // These styles were already correct
+                fontSize: '14px',
+                fontWeight: '500',
+                color: '#333'
+            }
+        },
 
         xaxis: {
             title: {
                 text: showLabels ? XYlabelKeys[0] : "",
             },
             type: 'category',
-            // Use the `labelsToShow` variable
-            categories: labelsToShow, 
+            categories: labelsToShow,
             labels: {
                 style: {
                     colors: theme === "dark" ? "#ECECEC" : "black",
@@ -176,7 +167,7 @@ title: {
             },
             tickPlacement: 'between',
             tooltip: {
-                enabled: true,
+                enabled: showTooltip,
                 formatter: function (val) {
                     return val;
                 },
@@ -200,8 +191,6 @@ title: {
         },
     });
 
-
-
     return (
         <div
             data-testid="chart-testid"
@@ -214,34 +203,34 @@ title: {
                 minWidth: '71%',
                 maxWidth: 'fit-content',
             }}>
- 
 
-  {/* 3. Position the download div in the top-right corner */}
-  <div
-    style={{
-      display: download ? "flex" : "none",
-      alignItems: "center",
-      justifyContent: "end",
-      cursor: "pointer",
-      padding: "5px",
-      opacity: isHovered ? 1 : 0,
-      transition: "opacity 0.3s ease",
-      position: 'absolute', // <-- Add this
-      top: '5px',          // <-- Add this
-      right: '10px',         // <-- Add this
-      zIndex: 10           // <-- Add this
-    }}
-  >
-    {/* <span title="Download Excel" onClick={handleDownload}>
+
+            {/* 3. Position the download div in the top-right corner */}
+            <div
+                style={{
+                    display: download ? "flex" : "none",
+                    alignItems: "center",
+                    justifyContent: "end",
+                    cursor: "pointer",
+                    padding: "5px",
+                    opacity: isHovered ? 1 : 0,
+                    transition: "opacity 0.3s ease",
+                    position: 'absolute', // <-- Add this
+                    top: '5px',          // <-- Add this
+                    right: '10px',         // <-- Add this
+                    zIndex: 10           // <-- Add this
+                }}
+            >
+                {/* <span title="Download Excel" onClick={handleDownload}>
       <MdOutlineFileDownload size={20} />
     </span> */}
-  </div>
+            </div>
 
             <div ref={chartRef}>
                 <ReactApexChart
                     options={options}
                     // Pass the correct `seriesData`
-                    series={seriesData} 
+                    series={seriesData}
                     type="bar"
                     width={chartWidth || 500}
                     height={chartHeight || 350}

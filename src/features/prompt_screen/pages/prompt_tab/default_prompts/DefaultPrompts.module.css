@@ -92,7 +92,7 @@
     border-radius: 10px;
     background-clip: border-box;
     -webkit-background-clip: border-box;
-    cursor: pointer;
+    /* cursor: pointer; */
     position: relative;
     box-shadow: rgb(0 0 0 / 10%) 0px 1px 4px;
     transition: transform 0.3s ease-in-out;
@@ -141,7 +141,7 @@
     border-radius: 8px;
     font-size: 9pt;
     padding: 5px 1px;
-    cursor: pointer;
+    /* cursor: pointer; */
     transition: all 0.2s ease-in-out;
     font-family: 'Montserrat', sans-serif;
     font-weight: 500;
@@ -194,7 +194,7 @@ textarea {
 
 .query-action {
     margin: 0 4px;
-    cursor: pointer;
+    /* cursor: pointer; */
     transition: color 0.2s;
 }
 
@@ -274,7 +274,7 @@ textarea {
     justify-content: space-between;
     position: absolute;
     top: 50%;
-    transform: translateY(-55%);
+    transform: translateY(-53%);
     z-index: 10;
     box-sizing: border-box;
     padding: 0 10px;
@@ -324,25 +324,25 @@ textarea {
         position: fixed;
         top: 50%;
         left: -56px;
-        transform: translateY(-55%);
+        transform: translateY(-53%);
     }
 }
 
 @media (min-width: 1024px) {
     .default-query-container {
         position: relative;
-        margin-left: 33px;
+        margin-left: 26px;
     }
 
     .pagination-controls {
-        width: calc(100% + 46px);
+          box-sizing: border-box;
+        left: -15px;
+        padding: 0 5px;
         position: absolute;
-        top: 50%;
-        left: -26px;
-        transform: translateY(-55%);
-        z-index: 15;
-        box-sizing: border-box;
-        padding: 0px 18px;
+        top: 49%;
+        transform: translateY(-53%);
+        width: calc(100% + 13px);
+        z-index: 10;
     }
 
     .query-row {
@@ -373,11 +373,11 @@ textarea {
     }
 
     .pagination-controls {
-        width: calc(100% + 13px);
+               width: calc(100% + 17px);
         position: absolute;
-        top: 50%;
-        left: -37px;
-        transform: translateY(-55%);
+        top: 49%;
+        left: -19px;
+        transform: translateY(-53%);
         z-index: 10;
         box-sizing: border-box;
         padding: 0 10px;

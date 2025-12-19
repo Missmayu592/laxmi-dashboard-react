@@ -187,7 +187,7 @@ const transformMultilineData = (rawData) => {
             return monthA.localeCompare(monthB);
         });
 
-       
+
         return result;
     }
 
@@ -432,92 +432,9 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         };
 
         fetchData();
-    }, [path],[defaultData]);
-
-    
-
-    const handleUpdateQuery = async (newQuestion, questionId) => {
-        const token = sessionStorage.getItem('token');
-        const currentTab = sessionStorage.getItem("tabId");
-        const empId = sessionStorage.getItem('user_id');
-
-        try {
-            const body = {
-                "question_id": questionId,
-                "tab_id": currentTab,
-                "emp_id": empId,
-                "question": newQuestion
-            }
-            const response = await fetchApi("PUT", `${url.prompt.update_question}`, token, body)
+    }, [path], [defaultData]);
 
 
-            if (response?.status) {
-                // await fetchAllQuestions({
-                //     setLoading,
-                //     setDefaultData,
-                //     fetchApi,
-                //     url,
-                //     path,
-                //     defaultData,
-                //     actBody,
-                //     moduleNames,
-                // });
-
-                setEditingStates(prev => ({ ...prev, [questionId]: false }));
-                setOpenModal({ success: true, message: response?.message, fail: false });
-
-            } else {
-                setEditingStates(prev => ({ ...prev, [questionId]: false }));
-                setOpenModal({ success: false, message: response?.message, fail: true });
-            }
-        } catch (error) {
-            console.log("Update error:", error);
-            throw error;
-        }
-    }
-
-    const handleEditClick = (e, queryObj) => {
-        e.stopPropagation();
-        const questionId = queryObj.question_id;
-        setEditingStates(prev => ({ ...prev, [questionId]: true }));
-        setEditedTexts(prev => ({ ...prev, [questionId]: queryObj.question }));
-
-        setTimeout(() => {
-            if (inputRefs.current[questionId]) {
-                inputRefs.current[questionId].focus();
-                inputRefs.current[questionId].select();
-
-                const textarea = inputRefs.current[questionId];
-                textarea.style.height = 'auto';
-                textarea.style.height = textarea.scrollHeight + 'px';
-            }
-        }, 0);
-    };
-
-    const handleSaveClick = async (e, queryObj) => {
-        e.stopPropagation();
-        const questionId = queryObj.question_id;
-        try {
-            await handleUpdateQuery(editedTexts[questionId], questionId);
-        } catch (error) {
-            console.error('Failed to update query:', error);
-        }
-    };
-
-    const handleCancelClick = (e, queryObj) => {
-        e.stopPropagation();
-        const questionId = queryObj.question_id;
-        setEditingStates(prev => ({ ...prev, [questionId]: false }));
-        setEditedTexts(prev => ({ ...prev, [questionId]: queryObj.question }));
-    };
-
-    const handleKeyPress = (e, queryObj) => {
-        if (e.key === 'Enter') {
-            handleSaveClick(e, queryObj);
-        } else if (e.key === 'Escape') {
-            handleCancelClick(e, queryObj);
-        }
-    };
 
     const handleCardClick = (queryObj) => {
         const questionId = queryObj.question_id;
@@ -561,10 +478,6 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         const chartType = visualization.visualization_type?.toLowerCase();
         const chartData = data_preview;
 
-        // Check if it's multiline from visualization object
-        const multilineRaw = visualization.multiline || "No";
-        const isMultiline = String(multilineRaw).trim().toLowerCase() === "yes";
-
         switch (chartType) {
             case 'simple bar chart':
             case 'comparison bar chart':
@@ -577,10 +490,13 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         chartTitle={visualization.reason || queryObj.question}
                         xEllipse={true}
                         showLabels={true}
+                        showTooltip={false}
+                        showToolbar={false}
                     />
                 );
 
             case "multi line trend chart":
+
                 const transformedData = transformMultilineData(chartData);
                 // Convert flat format to nested format that MultiLine expects
                 const formattedForMultiLine = transformedData.map(item => ({
@@ -601,6 +517,8 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         chartTitle={visualization.reason || queryObj.question}
                         xEllipse={true}
                         showLabels={true}
+                        showTooltip={false}
+                        showToolbar={false}
                     />)
 
 
@@ -609,12 +527,12 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 const transformedTrendData = chartData.map(item => {
                     const keys = Object.keys(item);
                     if (keys.length === 0) return { name: '', value: 0 };
-                    
+
                     // First key (typically time/date field) -> name (x-axis)
                     // Second key (typically numeric value) -> value (y-axis)
                     const xAxisKey = keys[0];
                     const yAxisKey = keys[1] || keys[0];
-                    
+
                     return {
                         name: item[xAxisKey],
                         value: item[yAxisKey]
@@ -630,6 +548,8 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         chartTitle={visualization.reason || queryObj.question}
                         xEllipse={true}
                         showLabels={true}
+                        showTooltip={false}
+                        showToolbar={false}
                     />
                 );
 
@@ -643,6 +563,8 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         chartData={chartData}
                         chartTitle={visualization.reason || queryObj.question}
                         showLabels={true}
+                        showTooltip={false}
+                        showToolbar={false}
                     />
                 );
 
@@ -656,26 +578,12 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         chartData={chartData}
                         chartTitle={visualization.reason || queryObj.question}
                         showLabels={true}
+                        showTooltip={false}
+                        showToolbar={false}
                     />
                 );
 
-            case 'multiline':
-                if (isValidMultilineFormat(chartData)) {
-                    const transformedMultilineData = transformMultilineData(chartData);
-                    return (
-                        <MultiLine
-                            key={key}
-                            chartWidth={chartAssets.widths.multiline}
-                            chartHeight={chartAssets.heights.multiline}
-                            chartData={transformedMultilineData}
-                            chartTitle={visualization.reason || queryObj.question}
-                            xEllipse={true}
-                            showLabels={true}
-                        />
-                    );
-                } else {
-                    return <div className={Styles['no-data']}>Invalid multiline data format</div>;
-                }
+
 
             case 'stacked bar chart':
             case 'stacked bar':
@@ -690,7 +598,9 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                         xEllipse={true}
                         showLabels={true}
                         xAxisLabelPosition="bottom"  // Add this
-    yAxisLabelPosition="bottom"  
+                        yAxisLabelPosition="bottom"
+                        showTooltip={false}
+                        showToolbar={false}
                     />
                 );
 
@@ -712,17 +622,17 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
         }
     };
 
-     useEffect(() => { 
+    useEffect(() => {
         const handleClickOutside = () => {
             handleCardMouseLeave();
         };
         if (tooltipState.visible) {
-           document.addEventListener('click', handleClickOutside);
+            document.addEventListener('click', handleClickOutside);
         }
         return () => {
             document.removeEventListener('click', handleClickOutside);
         };
-    }, [tooltipState.visible]);  
+    }, [tooltipState.visible]);
 
     // Tooltip event handlers - at component level
     const handleCardMouseEnter = (queryObj) => {
@@ -807,6 +717,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                                             {defaultData?.multiStack?.chart_description}
                                         </p>
                                         <Show when={defaultData.multiStack?.data?.length > 0}>
+
                                             <DoubleStackBar
                                                 key={`${theme}-${defaultData.change}`}
                                                 chartWidth={chartAssets.widths.stack}
@@ -815,6 +726,9 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                                                 chartTitle={defaultData?.multiStack?.data_description}
                                                 xEllipse={true}
                                                 showLabels={true}
+                                                showTooltip={false}
+                        showToolbar={false}
+
                                             />
                                         </Show>
                                     </div>
@@ -831,6 +745,8 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                                                 chartData={defaultData.multiBar?.data}
                                                 chartTitle={defaultData?.multiBar?.data_description}
                                                 showLabels={true}
+                                                showTooltip={false}
+                        showToolbar={false}
                                             />
                                         </Show>
                                     </div>
@@ -936,7 +852,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                             left: `${tooltipState.x}px`,
                             top: `${tooltipState.y}px`,
                             transform: 'translateX(-50%) translateY(-100%)',
-                           backgroundColor: '#E9B339',
+                            backgroundColor: '#E9B339',
                             color: '#111114',
                             padding: '10px 12px',
                             borderRadius: '6px',

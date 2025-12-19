@@ -1,12 +1,12 @@
 import React, { useRef, useState } from 'react'
 import ReactApexChart from 'react-apexcharts'
 import useTheme from '../../../hooks/use_theme/useTheme';
-import { colors, colors4 } from '../../../constants/colorConstants';
+import {  colors4 } from '../../../constants/colorConstants';
 import { PiMicrosoftExcelLogoFill } from 'react-icons/pi';
 import { FaDownload } from 'react-icons/fa';
 import { MdOutlineFileDownload } from 'react-icons/md';
 import { downloadChart } from '../../download_chart/DownloadExcel';
-const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartName, xEllipse, bgWhite, dataLabels, legends, showLabels, reduceMinHeight, download }) => {
+const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartName, xEllipse, bgWhite, dataLabels, legends, showLabels, reduceMinHeight, download , showTooltip=true , showToolbar = true}) => {
     const { theme } = useTheme();
     const chartRef = useRef(null);
 
@@ -109,7 +109,7 @@ const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartNam
                 type: "line",
                 zoom: { enabled: false },
                 toolbar: {
-                    show: true,
+                    show: showToolbar,
                     tools: {
                         download: true,
                         selection: true,
@@ -207,7 +207,7 @@ const LineChart = ({ chartQuestion, chartData, chartWidth, chartHeight, chartNam
             },
 
             tooltip: {
-                enabled: true,
+                enabled: showTooltip,
                 shared: true,
                 intersect: false,
                 y: {
