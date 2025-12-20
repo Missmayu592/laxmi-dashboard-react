@@ -645,7 +645,7 @@ const DefaultPrompts = ({ handleSubmiQuery, loadingState, currentPath, refreshQu
                 visible: true,
                 questionId: questionId,
                 x: rect.left + rect.width / 2,
-                y: rect.top - 10,
+                y: rect.top + 10 ,
                 text: queryObj.question
             });
         }

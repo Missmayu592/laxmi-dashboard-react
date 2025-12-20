@@ -1229,7 +1229,6 @@ const PromptTab = () => {
             id={Styles["top-input-container"]}
             style={{
 
-
               // height: "58px",
               zIndex: 999,
             }}

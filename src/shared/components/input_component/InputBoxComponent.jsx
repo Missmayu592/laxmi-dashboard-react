@@ -92,7 +92,7 @@ const InputBoxComponent = ({
             style={{
                 position: "fixed",
                 bottom: "1.7vh",
-                left: "calc(50% + 5vw)",
+                left: "calc(50% + 9vw)",
                 transform: "translateX(-50%)",
                 maxWidth: "55vw",
                 width: "55vw",
